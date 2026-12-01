@@ -124,6 +124,18 @@ async function chooseMedia(container: HTMLElement, files: File[]) {
 }
 
 describe('guest-facing Photo & Video Sharing Upload experience', () => {
+  it('offers a working retry after an initial server error instead of spinning indefinitely', async () => {
+    let failed = true;
+    mocks.rpc.mockImplementation(async (name: string) => {
+      if (name === 'get_event_media_gallery_public') return failed ? { data: null, error: { code: 'P0001' } } : { data: [gallery], error: null };
+      return { data: [usage], error: null };
+    });
+    renderPage();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    failed = false;
+    fireEvent.click(screen.getByRole('button', { name: /retry/i }));
+    expect(await screen.findByRole('heading', { name: gallery.event_name, level: 1 })).toBeInTheDocument();
+  });
   it('hides the disabled Guestbook and its form while retaining other guest features',async()=>{
     mocks.rpc.mockImplementation(async(name:string)=>({data:name==='get_event_media_gallery_public'?[{...gallery,guestbook_text_enabled:false,video_guestbook_enabled:false}]:name==='get_event_media_gallery_usage_public'?[usage]:null,error:null}));
     const {container}=renderPage();await screen.findByRole('heading',{name:gallery.event_name,level:1});

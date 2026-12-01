@@ -346,6 +346,25 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
     startCamera(facingMode);
   }, [startCamera, facingMode]);
 
+  // Safari can pause a camera preview after an interruption without ending its track.
+  // Resume the same stream instead of opening a second camera or losing the strip.
+  const resumePreview = useCallback(async () => {
+    const video = videoRef.current;
+    if (!video || !streamRef.current) return;
+    if (video.srcObject !== streamRef.current) video.srcObject = streamRef.current;
+    if (video.paused) await video.play();
+  }, []);
+
+  useEffect(() => {
+    const resume = () => {
+      if (document.visibilityState === 'visible' && ready && phase === 'preview') {
+        void resumePreview().catch(() => { /* Capture reports a failure if the camera cannot resume. */ });
+      }
+    };
+    document.addEventListener('visibilitychange', resume);
+    return () => document.removeEventListener('visibilitychange', resume);
+  }, [ready, phase, resumePreview]);
+
   // Unmount cleanup only — must not depend on changing values.
   const cleanupRef = useRef<() => void>(() => {});
   cleanupRef.current = () => { uploadSession.current = null; captureRun.current?.abort(); stopStream(); if (capturedUrl) URL.revokeObjectURL(capturedUrl); };
@@ -372,7 +391,12 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
       ctx.scale(-1, 1);
     }
     ctx.drawImage(v, 0, 0, w, h);
-    return await new Promise<Blob | null>(res => canvas.toBlob(b => res(b), 'image/jpeg', 0.9));
+    return await new Promise<Blob | null>(res => canvas.toBlob(b => {
+      // Release the graphics backing buffer after each shot, especially on iOS.
+      canvas.width = 0;
+      canvas.height = 0;
+      res(b);
+    }, 'image/jpeg', 0.9));
   };
 
   const buildComposeOpts = (): ComposeOpts => {
@@ -412,6 +436,9 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
     const photos: Blob[] = [];
     try {
       for (let index = 0; index < STRIP_COUNT; index++) {
+        setCountdown(COUNTDOWN_SECONDS);
+        // Start resuming immediately without delaying the visible countdown.
+        const playback = resumePreview().then(() => true, () => false);
         for (let second = COUNTDOWN_SECONDS; second > 0; second--) {
           if (run.signal.aborted) return;
           setCountdown(second);
@@ -419,6 +446,8 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
         }
         if (run.signal.aborted) return;
         setCountdown(null);
+        if (!await playback) throw new Error(t('photoBoothSession.captureFailed'));
+        if (run.signal.aborted) return;
         const blob = await grabFrameBlob();
         if (run.signal.aborted) return;
         if (!blob) throw new Error(t('photoBoothSession.captureFailed'));
@@ -752,6 +781,11 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
                   className="w-full h-full object-cover"
                   style={facingMode === 'user' ? { transform: 'scaleX(-1)' } : undefined}
                   playsInline muted autoPlay
+                  onPause={() => {
+                    if (phase === 'preview' && streamReady && document.visibilityState === 'visible') {
+                      void resumePreview().catch(() => {});
+                    }
+                  }}
                 />
                 {phase === 'preview' && !streamReady && !cameraError && isCameraSupported && countdown === null && (
                   <div className={`absolute inset-0 flex items-center justify-center text-sm ${publicUploadStyles.photoBoothCameraLoading}`}>

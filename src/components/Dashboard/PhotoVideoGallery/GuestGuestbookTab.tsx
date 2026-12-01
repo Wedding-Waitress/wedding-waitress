@@ -30,6 +30,7 @@ interface Props {
   textEnabled?: boolean;
   onBackToApp?: () => void;
   successStyle?: React.CSSProperties;
+  active?: boolean;
 }
 
 const MAX_SECONDS = 60;
@@ -58,7 +59,7 @@ function extFor(mime: string): string {
 type Phase = 'idle' | 'preview' | 'recording' | 'review';
 
 /** Encapsulated recorder state for one kind (audio or video). */
-function useRecorder(kind: 'audio' | 'video', onError: (m: string) => void) {
+export function useRecorder(kind: 'audio' | 'video', onError: (m: string) => void) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [seconds, setSeconds] = useState(0);
   const [blob, setBlob] = useState<Blob | null>(null);
@@ -71,6 +72,9 @@ function useRecorder(kind: 'audio' | 'video', onError: (m: string) => void) {
   const chunksRef = useRef<BlobPart[]>([]);
   const timerRef = useRef<number | null>(null);
   const startRef = useRef(0);
+  const generation = useRef(0);
+  const starting = useRef(false);
+  const urlRef = useRef<string | null>(null);
 
   const stopStream = useCallback(() => {
     streamRef.current?.getTracks().forEach(t => t.stop());
@@ -79,27 +83,40 @@ function useRecorder(kind: 'audio' | 'video', onError: (m: string) => void) {
   }, []);
 
   useEffect(() => () => {
+    generation.current++;
     if (timerRef.current) window.clearInterval(timerRef.current);
     if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+      recorderRef.current.onstop = null;
+      recorderRef.current.ondataavailable = null;
       try { recorderRef.current.stop(); } catch { /* noop */ }
     }
     streamRef.current?.getTracks().forEach(t => t.stop());
+    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
   }, []);
 
   const start = async () => {
+    if (starting.current || streamRef.current) return;
+    const request = ++generation.current;
+    starting.current = true;
     try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Could not access your device');
       const constraints: MediaStreamConstraints = kind === 'audio'
         ? { audio: true, video: false }
         : { audio: true, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } };
       const s = await navigator.mediaDevices.getUserMedia(constraints);
+      if (request !== generation.current) { s.getTracks().forEach(track => track.stop()); return; }
+      if (!window.MediaRecorder) { s.getTracks().forEach(track => track.stop()); throw new Error('Could not access your device'); }
       streamRef.current = s;
       setStream(s);
       setSeconds(0);
       setPhase('preview');
     } catch (e: any) {
+      if (request !== generation.current) return;
       onError(e?.name === 'NotAllowedError'
         ? `Permission denied. Please allow ${kind === 'audio' ? 'microphone' : 'camera and microphone'} access.`
         : (e?.message || 'Could not access your device'));
+    } finally {
+      if (request === generation.current) starting.current = false;
     }
   };
 
@@ -111,26 +128,36 @@ function useRecorder(kind: 'audio' | 'video', onError: (m: string) => void) {
   }, []);
 
   const record = () => {
-    if (!streamRef.current) return;
+    if (!streamRef.current || recorderRef.current?.state === 'recording') return;
+    const request = generation.current;
     chunksRef.current = [];
     const mt = pickMime(kind);
     let mr: MediaRecorder;
     try { mr = new MediaRecorder(streamRef.current, { mimeType: mt }); }
-    catch { mr = new MediaRecorder(streamRef.current); }
+    catch {
+      try { mr = new MediaRecorder(streamRef.current); }
+      catch (error: any) { onError(error?.message || 'Could not access your device'); return; }
+    }
     setMime(mr.mimeType || mt);
     mr.ondataavailable = ev => { if (ev.data && ev.data.size > 0) chunksRef.current.push(ev.data); };
     mr.onstop = () => {
+      if (request !== generation.current) return;
+      if (timerRef.current) { window.clearInterval(timerRef.current); timerRef.current = null; }
       const finalMime = normalizeMime(mr.mimeType || mt);
       const b = new Blob(chunksRef.current, { type: finalMime });
+      stopStream();
+      if (!b.size) { setPhase('idle'); onError('Could not access your device'); return; }
       setBlob(b);
-      setUrl(URL.createObjectURL(b));
+      if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+      urlRef.current = URL.createObjectURL(b);
+      setUrl(urlRef.current);
       setMime(finalMime);
       setPhase('review');
-      stopStream();
     };
     recorderRef.current = mr;
     startRef.current = Date.now();
-    mr.start(250);
+    try { mr.start(250); }
+    catch (error: any) { recorderRef.current = null; onError(error?.message || 'Could not access your device'); return; }
     setPhase('recording');
     setSeconds(0);
     timerRef.current = window.setInterval(() => {
@@ -141,18 +168,36 @@ function useRecorder(kind: 'audio' | 'video', onError: (m: string) => void) {
   };
 
   const discard = useCallback(() => {
-    setUrl(prev => { if (prev) URL.revokeObjectURL(prev); return null; });
+    generation.current++;
+    starting.current = false;
+    if (timerRef.current) { window.clearInterval(timerRef.current); timerRef.current = null; }
+    const recorder = recorderRef.current;
+    recorderRef.current = null;
+    if (recorder) {
+      recorder.onstop = null;
+      recorder.ondataavailable = null;
+      if (recorder.state !== 'inactive') { try { recorder.stop(); } catch { /* noop */ } }
+    }
+    chunksRef.current = [];
+    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+    urlRef.current = null;
+    setUrl(null);
     setBlob(null);
     setSeconds(0);
     setPhase('idle');
     stopStream();
   }, [stopStream]);
 
-  return { phase, seconds, blob, url, mime, stream, start, record, stop, discard };
+  const suspend = useCallback(() => {
+    if (recorderRef.current?.state === 'recording') stop();
+    else if (streamRef.current || starting.current) discard();
+  }, [discard, stop]);
+
+  return { phase, seconds, blob, url, mime, stream, start, record, stop, discard, suspend };
 }
 
 export const GuestGuestbookTab: React.FC<Props> = ({
-  token, theme, accent: _accent, refreshKey: _refreshKey = 0, onBackToApp, successStyle,
+  token, theme, accent: _accent, refreshKey: _refreshKey = 0, onBackToApp, successStyle, active = true,
 }) => {
   const { t } = useTranslation('common');
   const backToApp = () => onBackToApp && (
@@ -184,6 +229,9 @@ export const GuestGuestbookTab: React.FC<Props> = ({
 
   const audio = useRecorder('audio', setFormError);
   const video = useRecorder('video', setFormError);
+  useEffect(() => {
+    if (!active) { audio.suspend(); video.suspend(); }
+  }, [active, audio.suspend, video.suspend]);
   const { upload, uploading, progress } = useGuestbookUpload();
 
   const videoPreviewRef = useRef<HTMLVideoElement | null>(null);
@@ -283,6 +331,7 @@ export const GuestGuestbookTab: React.FC<Props> = ({
   };
 
   const recordAgain = async (kind: 'audio' | 'video') => {
+    (kind === 'audio' ? video : audio).suspend();
     removeRecording(kind);
     await (kind === 'audio' ? audio : video).start();
   };
@@ -425,7 +474,7 @@ export const GuestGuestbookTab: React.FC<Props> = ({
               <Button
                 type="button"
                 className={`ww-emboss-green ww-emboss-green-no-drop w-full min-h-12 h-auto whitespace-normal py-3 text-base ${publicUploadStyles.primaryAction}`}
-                onClick={() => { setRecordingSubmitted(previous => ({ ...previous, audio: false })); setFormError(null); void audio.start(); }}
+                onClick={() => { video.suspend(); setRecordingSubmitted(previous => ({ ...previous, audio: false })); setFormError(null); void audio.start(); }}
               >
                 <Mic className="h-5 w-5 mr-2 text-white" /> {recordingSubmitted.audio ? t('guestbookMessages.audioAgain') : 'Start Audio Message'}
               </Button>
@@ -509,7 +558,7 @@ export const GuestGuestbookTab: React.FC<Props> = ({
               <Button
                 type="button"
                 className={`ww-emboss-green ww-emboss-green-no-drop w-full min-h-12 h-auto whitespace-normal py-3 text-base ${publicUploadStyles.primaryAction}`}
-                onClick={() => { setRecordingSubmitted(previous => ({ ...previous, video: false })); setFormError(null); void video.start(); }}
+                onClick={() => { audio.suspend(); setRecordingSubmitted(previous => ({ ...previous, video: false })); setFormError(null); void video.start(); }}
               >
                 <VideoIcon className="h-5 w-5 mr-2 text-white" /> {recordingSubmitted.video ? t('guestbookMessages.videoAgain') : 'Start Video Message'}
               </Button>

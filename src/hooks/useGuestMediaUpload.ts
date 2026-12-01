@@ -8,6 +8,7 @@ import { normaliseGalleryAlbum, type ManageableGalleryAlbum } from '@/lib/galler
 import { resumableUploadEndpoint } from '@/lib/resumableUploadEndpoint';
 import { guestUploadCheckpoint, saveGuestUploadCheckpoint, clearGuestUploadCheckpoint, type GuestUploadCheckpoint } from '@/lib/guestUploadCheckpoint';
 import { recordUploadDiagnostic, uploadFailureDetails } from '@/lib/guestUploadDiagnostics';
+import { guestMediaRpcRetry } from '@/lib/guestMediaRpcRetry';
 // In-memory diagnostics contain durations/counts only, never credentials or URLs.
 export interface UploadTimings {
     registrationMs: number;
@@ -20,6 +21,7 @@ export interface UploadTimings {
     retries: number;
 }
 export interface UploadProgress {
+    file?: File;
     fileName: string;
     status: 'pending' | 'uploading' | 'done' | 'error' | 'skipped';
     percent: number;
@@ -46,7 +48,7 @@ async function uploadOne(vf: ValidationResult, opts: UploadOptions, onProgress: 
             timings.registrationWaitMs += performance.now() - queued;
             const started = performance.now();
             try {
-                const { data, error } = await (supabase as any).rpc('register_event_media_upload_v2', {
+                const { data, error } = await guestMediaRpcRetry<any>(() => (supabase as any).rpc('register_event_media_upload_v2', {
                     _token: opts.token,
                     _request_id: checkpoint.requestId,
                     _upload_secret: checkpoint.secret,
@@ -59,7 +61,7 @@ async function uploadOne(vf: ValidationResult, opts: UploadOptions, onProgress: 
                     _guestbook_message: opts.guestbookMessage || null,
                     _filename: vf.file.name,
                     _album: normaliseGalleryAlbum(opts.album),
-                });
+                }));
                 if (error)
                     throw Object.assign(new Error('Could not register upload'), uploadFailureDetails(error));
                 const row = Array.isArray(data) ? data[0] : data;
@@ -156,10 +158,10 @@ async function uploadOne(vf: ValidationResult, opts: UploadOptions, onProgress: 
     onProgress(100);
     onPhase('finalizing');
     try {
-        const { data: okData, error: finErr } = await (supabase as any).rpc('finalize_event_media_upload', {
+        const { data: okData, error: finErr } = await guestMediaRpcRetry<any>(() => (supabase as any).rpc('finalize_event_media_upload', {
             _item_id: item_id,
             _upload_token: upload_token,
-        });
+        }));
         if (finErr || !okData) {
             // A failed response can follow a committed save. Retain the registration;
             // never mark that object failed or create another object on a retry.
@@ -210,11 +212,12 @@ export function useGuestMediaUpload() {
         }));
         } catch {
             recordUploadDiagnostic({ stage: 'checkpoint', kind: 'unknown', bytes: 0, outcome: 'error' });
-            setProgress(validated.map(v => ({ fileName: v.fileName, status: 'error', percent: 0, error: `${t('error')}. ${t('retry')}.` })));
+            setProgress(validated.map(v => ({ file: v.file, fileName: v.fileName, status: 'error', percent: 0, error: `${t('error')}. ${t('retry')}.` })));
             busy.current = false; setUploading(false); return;
         }
         setUploading(true);
         const init: UploadProgress[] = validated.map((v, i) => ({
+            file: v.file,
             fileName: v.fileName,
             status: v.ok ? states[i].done ? 'done' : 'pending' : 'error',
             percent: states[i].done ? 100 : 0,

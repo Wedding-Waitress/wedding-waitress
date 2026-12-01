@@ -1,6 +1,7 @@
 // Guest-side photo booth upload — register → storage upload → finalize
 import { useCallback, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { guestMediaRpcRetry } from '@/lib/guestMediaRpcRetry';
 
 export interface PhotoBoothUploadOptions {
   token: string;
@@ -51,10 +52,10 @@ export function usePhotoBoothUpload() {
       }
       setProgress(100);
 
-      const { data: okData, error: finErr } = await (supabase as any).rpc('finalize_event_media_upload', {
+      const { data: okData, error: finErr } = await guestMediaRpcRetry<any>(() => (supabase as any).rpc('finalize_event_media_upload', {
         _item_id: item_id,
         _upload_token: upload_token,
-      });
+      }));
       if (finErr || !okData) {
         throw new Error('Could not finalize photo');
       }

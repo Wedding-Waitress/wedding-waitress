@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useGuestMediaUpload } from '@/hooks/useGuestMediaUpload';
 import { useFilePicker } from '@/hooks/useFilePicker';
+import { guestMediaRpcRetry } from '@/lib/guestMediaRpcRetry';
 import { Camera, Upload, Loader2, CheckCircle2, AlertCircle, AlertTriangle, X, Heart, Info, Images, BookOpen, ArrowLeft, ChevronDown } from 'lucide-react';
 import { formatBytes, validateFile, ValidationResult, ValidationStage } from '@/lib/mediaValidation';
 import { SeoHead } from '@/components/SEO/SeoHead';
@@ -133,6 +134,8 @@ export const GuestMediaUpload: React.FC = () => {
   const [usage, setUsage] = useState<GalleryUsage | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [unlocked, setUnlocked] = useState(false);
   const [activeTab, setActiveTab] = useState<'upload' | 'gallery' | 'guestbook' | 'booth'>('upload');
   // Tab explicitly requested via a saved direct link (?tab=…), used to explain disabled features.
@@ -194,18 +197,30 @@ export const GuestMediaUpload: React.FC = () => {
   }, [token]);
 
   useEffect(() => {
-    if (!token) return;
+    if (!token) { setNotFound(true); setLoading(false); return; }
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(false);
+    setNotFound(false);
     (async () => {
-      const [{ data }] = await Promise.all([
-        (supabase as any).rpc('get_event_media_gallery_public', { _token: token }),
-        loadUsage(),
-      ]);
-      const row = Array.isArray(data) ? data[0] : data;
-      if (!row) setNotFound(true);
-      else setGallery(row as GalleryPublic);
-      setLoading(false);
+      try {
+        const [{ data, error }] = await Promise.all([
+          guestMediaRpcRetry<any>(() => (supabase as any).rpc('get_event_media_gallery_public', { _token: token })),
+          loadUsage().catch(() => {}),
+        ]);
+        if (cancelled) return;
+        if (error) throw error;
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row) setNotFound(true);
+        else setGallery(row as GalleryPublic);
+      } catch {
+        if (!cancelled) setLoadError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     })();
-  }, [token, loadUsage]);
+    return () => { cancelled = true; };
+  }, [token, loadUsage, loadAttempt]);
 
   // Refresh usage after uploads finish so the gate reflects newly added files.
   useEffect(() => {
@@ -334,6 +349,13 @@ export const GuestMediaUpload: React.FC = () => {
 
   if (loading) {
     return <div className={`min-h-screen flex items-center justify-center ${theme.bgClass}`} style={theme.pageStyle}><Loader2 className="animate-spin h-8 w-8" style={{ color: accent }} /></div>;
+  }
+
+  if (loadError) {
+    return <div className={`min-h-screen flex flex-col gap-4 items-center justify-center ${theme.bgClass}`} style={theme.pageStyle}>
+      <p role="alert">{t('error')}</p>
+      <Button type="button" onClick={() => setLoadAttempt(attempt => attempt + 1)}>{t('retry')}</Button>
+    </div>;
   }
   if (notFound || !gallery) {
     return (
@@ -709,7 +731,7 @@ export const GuestMediaUpload: React.FC = () => {
 
 
         {token && guestbookOn && (
-          <div hidden={current !== 'guestbook'}><GuestGuestbookTab successStyle={LEATHER_STYLE} token={token} theme={lowerTheme} accent={accent} refreshKey={galleryRefresh} onBackToApp={handleGuestbookReturnToApp} /></div>
+          <div hidden={current !== 'guestbook'}><GuestGuestbookTab active={current === 'guestbook'} successStyle={LEATHER_STYLE} token={token} theme={lowerTheme} accent={accent} refreshKey={galleryRefresh} onBackToApp={handleGuestbookReturnToApp} /></div>
         )}
 
 
@@ -783,7 +805,7 @@ export const GuestMediaUpload: React.FC = () => {
             {items.length > 0 && (
               <ul className="mt-4 space-y-2.5">
                 {items.map((it, i) => {
-                  const p = progress[i];
+                  const p = progress.some(entry => entry.file) ? progress.find(entry => entry.file === it.file) : progress[i];
                   const status = p?.status;
                   const stage = stages[i];
                   const errMsg = p?.error || it.reasonText;

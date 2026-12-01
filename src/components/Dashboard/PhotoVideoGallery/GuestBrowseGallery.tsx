@@ -2,6 +2,7 @@
 // Read-only grid of ALL approved photos & videos. Hidden / unapproved items are
 // never returned by the gallery-live-feed edge function.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, X, ChevronLeft, ChevronRight, Play, Pause, Share2, Download, ImageIcon, AlertCircle, Trash2 } from 'lucide-react';
@@ -13,6 +14,8 @@ import type { GalleryTheme } from '@/lib/galleryTheme';
 import { categoryOf, isPublicGalleryMedia } from '@/lib/mediaPrivacy';
 import { orderPhotoBoothItems } from '@/lib/photoBoothSessions';
 import { GuestbookMessageCardPreview } from './GuestbookMessageCardPreview';
+import { GuestGalleryThumbnail } from './GuestGalleryThumbnail';
+import { GuestGalleryMedia } from './GuestGalleryMedia';
 
 export interface BrowseItem {
   id: string;
@@ -62,10 +65,16 @@ interface Props {
 }
 
 export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refreshKey = 0, eventName, eventDate }) => {
+  const { t } = useTranslation('common');
   const [items, setItems] = useState<BrowseItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [mediaAttempt, setMediaAttempt] = useState(0);
+  const openIndex = openId === null ? null : items.findIndex(item => item.id === openId);
+  const feedRequest = useRef(0);
+  const feedController = useRef<AbortController | null>(null);
+  const mediaLinks = useRef(new Map<string, { url: string; expires: number }>());
   const [slideshow, setSlideshow] = useState(false);
   const [isAuthed, setIsAuthed] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -80,7 +89,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       if (mounted.current) setIsAuthed(!!data.user);
-    });
+    }).catch(() => { /* Browsing does not require an organiser session. */ });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       setIsAuthed(!!session?.user);
     });
@@ -88,33 +97,62 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
   }, []);
 
   const load = useCallback(async (showSpinner: boolean) => {
-    if (showSpinner) setLoading(true);
+    const request = ++feedRequest.current;
+    feedController.current?.abort();
+    const controller = new AbortController();
+    feedController.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
+    if (showSpinner && !mediaLinks.current.size) setLoading(true);
     try {
       const body: Record<string, string> = { token };
       try {
         const pw = sessionStorage.getItem(galleryPasswordKey(token));
         if (pw) body.password = pw;
       } catch { /* ignore */ }
-      const { data, error: err } = await supabase.functions.invoke('gallery-live-feed', { body });
+      const { data, error: err } = await supabase.functions.invoke('gallery-live-feed', { body, signal: controller.signal });
       if (err) throw new Error(err.message);
       if ((data as any)?.error) throw new Error((data as any).error);
       const rows = (((data as any)?.items || []) as BrowseItem[]);
-      if (!mounted.current) return;
+      if (!mounted.current || request !== feedRequest.current) return;
       // Newest memories first for browsing, with each Photo Booth session shown strip-first.
 
-      setItems(orderBoothSessionsInPlace(rows.filter(row => isPublicGalleryMedia(row) || row.source_category === 'video_wishes').reverse()));
+      // Polling must not restart every image/video with a fresh URL signature.
+      const now = Date.now();
+      const ttl = Math.max(1, Number(data?.ttl) || 600) * 1000;
+      const nextLinks = new Map<string, { url: string; expires: number }>();
+      const next = rows.filter(row => isPublicGalleryMedia(row) || row.source_category === 'video_wishes').map(row => {
+        const previous = mediaLinks.current.get(row.id);
+        const link = previous && previous.expires > now + 60000
+          ? previous : { url: row.signed_url, expires: now + ttl };
+        nextLinks.set(row.id, link);
+        return { ...row, signed_url: link.url };
+      });
+      mediaLinks.current = nextLinks;
+      setItems(orderBoothSessionsInPlace(next.reverse()));
       setError(null);
     } catch (e) {
-      if (mounted.current && showSpinner) setError((e as Error).message || 'Could not load the gallery');
+      if (mounted.current && request === feedRequest.current && showSpinner && !mediaLinks.current.size) setError((e as Error).message || 'Could not load the gallery');
     } finally {
-      if (mounted.current) setLoading(false);
+      window.clearTimeout(timeout);
+      if (mounted.current && request === feedRequest.current) setLoading(false);
     }
+  }, [token]);
+
+  useEffect(() => {
+    mediaLinks.current.clear();
+    setItems([]);
+    setOpenId(null);
+    setSlideshow(false);
+    setError(null);
+    return () => { feedRequest.current++; feedController.current?.abort(); };
   }, [token]);
 
   useEffect(() => { load(true); }, [load, refreshKey]);
 
   useEffect(() => {
-    const id = window.setInterval(() => load(false), POLL_MS);
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== 'hidden') void load(false);
+    }, POLL_MS);
     return () => window.clearInterval(id);
   }, [load]);
 
@@ -124,14 +162,15 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
     [count],
   );
 
-  const openAt = (i: number) => setOpenIndex(i);
-  const close = useCallback(() => { setOpenIndex(null); setSlideshow(false); }, []);
+  const openAt = (i: number) => setOpenId(items[i]?.id ?? null);
+  const close = useCallback(() => { setOpenId(null); setSlideshow(false); }, []);
   const step = useCallback((dir: 1 | -1) => {
-    setOpenIndex(prev => {
+    setOpenId(prev => {
       if (prev === null || items.length === 0) return prev;
-      return (prev + dir + items.length) % items.length;
+      const index = items.findIndex(item => item.id === prev);
+      return items[(Math.max(0, index) + dir + items.length) % items.length].id;
     });
-  }, [items.length]);
+  }, [items]);
 
   useEffect(() => {
     if (openIndex === null) return;
@@ -150,6 +189,10 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
   }, [openIndex, close, step]);
 
   const current = openIndex !== null ? items[openIndex] : null;
+
+  useEffect(() => {
+    if (openId !== null && openIndex === -1) close();
+  }, [openId, openIndex, close]);
 
   // Auto-advancing slideshow while the lightbox is open.
   // Photos: exactly 6s. Videos: advance only when playback finishes (see onEnded).
@@ -220,11 +263,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
       const removedId = current.id;
       setItems(prev => {
         const next = prev.filter(i => i.id !== removedId);
-        setOpenIndex(oi => {
-          if (oi === null) return oi;
-          if (next.length === 0) return null;
-          return Math.min(oi, next.length - 1);
-        });
+        setOpenId(next.length ? next[Math.min(openIndex ?? 0, next.length - 1)].id : null);
         return next;
       });
       setConfirmDelete(false);
@@ -251,6 +290,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
       <div className={`rounded-2xl border p-6 text-center text-sm ${theme.isDark ? 'border-white/15 bg-white/5' : 'border-[#E8E1D6] bg-white/80'} ${theme.mutedClass}`}>
         <AlertCircle className="h-6 w-6 mx-auto mb-2 text-red-500" />
         {error}
+        <button type="button" onClick={() => void load(true)} className="block mx-auto mt-3 underline">{t('retry')}</button>
       </div>
     );
   }
@@ -279,29 +319,9 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAt(i); } }}
                 className={`relative aspect-square w-full overflow-hidden rounded-xl border cursor-pointer group ${theme.isDark ? 'border-white/10 bg-white/5' : 'border-[#E8E1D6] bg-[#F6F1E9]'}`}
               >
-                {it.source_category === 'guestbook_text' ? (
-                  <GuestbookMessageCardPreview message={{name:it.uploader_name,message:it.caption || ''}} event={{name:eventName,date:eventDate}} firstPageOnly className="h-full items-center justify-center bg-[#faf6ef]" imageClassName="block w-full h-full min-h-0 object-contain"/>
-                ) : it.kind === 'audio' ? <span className="flex h-full items-center justify-center text-white">▶ Audio message</span> : it.kind === 'video' ? (
-                  <>
-                    <video
-                      src={`${it.signed_url}#t=0.1`}
-                      className="w-full h-full object-cover"
-                      muted
-                      playsInline
-                      preload="metadata"
-                    />
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-                      <Play className="h-7 w-7 text-white" fill="white" />
-                    </span>
-                  </>
-                ) : (
-                  <img
-                    src={it.signed_url}
-                    alt={it.caption || 'Shared memory'}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                  />
-                )}
+                {openId === null && <GuestGalleryThumbnail item={it}>
+                  {it.source_category === 'guestbook_text' ? <GuestbookMessageCardPreview message={{name:it.uploader_name,message:it.caption || ''}} event={{name:eventName,date:eventDate}} firstPageOnly className="h-full items-center justify-center bg-[#faf6ef]" imageClassName="block w-full h-full min-h-0 object-contain"/> : undefined}
+                </GuestGalleryThumbnail>}
               </div>
             </li>
           ))}
@@ -316,25 +336,9 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
             <div className="absolute inset-x-0 top-16 bottom-20 overflow-y-auto flex justify-center">
               <GuestbookMessageCardPreview message={{name:current.uploader_name,message:current.caption || ''}} event={{name:eventName,date:eventDate}} className="my-auto flex-shrink-0 w-[min(100%,calc(66.6667dvh_-_96px))]" imageClassName="block w-full h-auto" />
             </div>
-          ) : current.kind === 'audio' ? <audio src={current.signed_url} controls autoPlay onEnded={() => { if(slideshow) step(1); }} className="absolute top-1/2 left-[10%] w-[80%]" /> : current.kind === 'video' ? (
-            <video
-              key={current.id}
-              src={current.signed_url}
-              className="absolute inset-0 w-full h-full object-contain"
-              controls={!slideshow}
-              autoPlay
-              playsInline
-              muted={slideshow}
-              onEnded={() => { if (slideshow) step(1); }}
-            />
-          ) : (
-            <img
-              key={current.id}
-              src={current.signed_url}
-              alt={current.caption || `Shared by ${fullNameOf(current.uploader_name)}`}
-              className="absolute inset-0 w-full h-full object-contain"
-            />
-          )}
+          ) : <GuestGalleryMedia key={`${current.id}:${current.signed_url}:${mediaAttempt}`} item={current} slideshow={slideshow}
+            onEnded={() => { if (slideshow) step(1); }}
+            onRetry={() => { setMediaAttempt(attempt => attempt + 1); mediaLinks.current.delete(current.id); void load(true); }} />}
 
           {/* Counter */}
           <span className="absolute top-3 left-4 z-20 text-white text-lg sm:text-xl font-semibold tracking-wide tabular-nums drop-shadow">

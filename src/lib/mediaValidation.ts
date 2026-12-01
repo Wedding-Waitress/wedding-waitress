@@ -57,6 +57,11 @@ export function getVideoDurationSec(file: File): Promise<number | null> {
     const done = (val: number | null) => {
       if (settled) return;
       settled = true;
+      clearTimeout(timeout);
+      video.onloadedmetadata = null;
+      video.onerror = null;
+      video.removeAttribute('src');
+      video.load();
       try { URL.revokeObjectURL(url); } catch {}
       resolve(val);
     };
@@ -69,9 +74,9 @@ export function getVideoDurationSec(file: File): Promise<number | null> {
       done(isFinite(d) && d > 0 ? d : null);
     };
     video.onerror = () => done(null);
-    try { video.src = url; } catch { done(null); }
     // Hard timeout — some iPhone HEVC MOVs never fire loadedmetadata in Safari
-    setTimeout(() => done(null), 8000);
+    const timeout = setTimeout(() => done(null), 8000);
+    try { video.src = url; } catch { done(null); }
   });
 }
 

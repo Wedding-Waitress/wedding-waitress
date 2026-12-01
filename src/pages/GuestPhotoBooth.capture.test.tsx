@@ -68,6 +68,18 @@ async function captureFour(){
  expect(screen.getByRole('img',{name:'Photo strip preview'})).toBeInTheDocument();
 }
 describe('existing four-photo capture and save sequence (simulated camera)',()=>{
+ it('resumes a paused live preview between shots without replacing its camera stream',async()=>{
+  const view=await open();
+  const video=view.container.querySelector('video')!;
+  const play=vi.mocked(HTMLMediaElement.prototype.play);
+  play.mockClear();
+  fireEvent.pause(video);
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(mocks.getUserMedia).toHaveBeenCalledTimes(1);
+  await captureFour();
+  expect(play.mock.calls.length).toBeGreaterThanOrEqual(5);
+  expect(mocks.getUserMedia).toHaveBeenCalledTimes(1);
+ });
  it('waits for valid name completion, dismisses Done/Start keyboard focus, and centres once without capturing early',async()=>{
   const scroll=vi.spyOn(window,'scrollTo').mockImplementation(()=>{});
   const view=await open();
