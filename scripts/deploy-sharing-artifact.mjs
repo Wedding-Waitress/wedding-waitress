@@ -1,5 +1,5 @@
 // Approved release only. Credentials stay in memory; publishing protection is restored.
-import fs from 'node:fs';import path from 'node:path';import {spawn} from 'node:child_process';
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {spawn} from 'node:child_process';
 const mode=process.argv[2];if(!['draft','prod'].includes(mode))throw Error('Choose draft or prod');
 const evidence='E:/ChatGPT/wedding-waitress/media-stability-20261202';
 const cache='E:/ChatGPT/wedding-waitress/backup-review-20261111/runtime-cache';
@@ -17,6 +17,8 @@ if(mode==='prod'){
   const smoke=JSON.parse(fs.readFileSync(evidence+'/release-candidate-smoke.json','utf8'));
   const database=JSON.parse(fs.readFileSync(evidence+'/storage-verification.json','utf8'));
   const backup=JSON.parse(fs.readFileSync('E:/ChatGPT/wedding-waitress/backup-review-20261111/automatic-backup/STATUS.json','utf8'));
+  const digest=crypto.createHash('sha256').update(fs.readFileSync(artifact.output+artifact.newEntry)).digest('hex');
+  if(digest!==smoke.entrySha256)throw Error('Artifact changed after deployment verification');
   if(!smoke.passed||!smoke.entrySha256Matches||!database.passed||backup.pendingCheckpoints||backup.lastError||backup.readErrors.length)throw Error('Release gates incomplete');
   const site=await api('sites/'+siteId);if(site.published_deploy.id!==previous)throw Error('Production baseline changed');
   if(site.published_deploy.locked)await api('deploys/'+previous+'/unlock','POST');
