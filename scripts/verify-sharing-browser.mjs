@@ -58,7 +58,7 @@ try {
   const cameraChecks=[];
   function gallery(token){return {gallery_id:'00000000-0000-4000-8000-000000000001',event_id:token,event_name:'Synthetic QA Wedding',event_date:'2026-12-01',is_open:true,max_photos:5000,max_videos:100,max_total_bytes:200*1024**3,max_video_bytes:2*1024**3,max_video_duration_sec:300,max_photo_bytes:25*1024**2,allowed_photo_mimes:['image/jpeg','image/png','image/webp'],allowed_video_mimes:['video/mp4','video/quicktime'],gallery_title:null,welcome_message:null,show_event_date:true,password_required:false,theme_color:'#967A59',background_style:'cream',show_branding:false,video_guestbook_enabled:true,guest_upload_enabled:true,gallery_view_enabled:true,guestbook_text_enabled:true,photo_booth_enabled:true,photo_booth_mode:'strip',photo_booth_strip_style:{backgroundMode:'colour'}};}
   const events=new Map();
-  const backend={registrations:new Map(),objects:new Map(),transfers:new Map(),finalizations:0,textMessages:0,patchFailures:0,sequence:0,finalizeDelay:0};
+  const backend={registrations:new Map(),objects:new Map(),transfers:new Map(),finalizations:0,textMessages:0,patchFailures:0,sequence:0,finalizeDelay:0,feedRevision:0};
   const stateFor=token=>{if(!events.has(token))events.set(token,{rows:Array.from({length:500},(_,i)=>({id:token+'-'+i,kind:i%4===1?'video':'photo',mime_type:i%4===1?clipMime:'image/jpeg',source_category:'guest_upload',uploader_name:'Synthetic Guest',caption:'Memory '+i,uploaded_at:new Date(1700000000000+i*1000).toISOString(),signed_url:'https://xytxkidpourwdbzzwcdp.supabase.co/storage/v1/object/sign/event-media/qa/'+(i%4===1?'clip':'photo')+'?token=fixture'}))});return events.get(token);};
   async function createGuest(token,viewport={width:390,height:844}){
     const context=await browser.newContext({viewport,hasTouch:viewport.width<1000,isMobile:viewport.width<600,acceptDownloads:true,permissions:['camera','microphone'],serviceWorkers:'block'});contexts.push(context);
@@ -74,7 +74,7 @@ try {
         if(download)return route.fulfill({status:302,headers:{...cors,location:origin+'/__qa_download'}});
         return route.fulfill({status:200,headers:{...cors,'content-type':video?clipMime:'image/jpeg',...(download?{'content-disposition':'attachment; filename="'+download.replaceAll('"','')+'"'}:{})},body:video?clip:download?originalJpeg:smallJpeg});
       }
-      if(url.pathname==='/functions/v1/gallery-live-feed')return send({items:stateFor(token).rows,ttl:600});
+      if(url.pathname==='/functions/v1/gallery-live-feed')return send({items:stateFor(token).rows.map(row=>({...row,signed_url:row.signed_url+'&revision='+backend.feedRevision})),ttl:600});
       const rpc=url.pathname.split('/rpc/')[1];let body={};try{body=request.postDataJSON()||{};}catch{}
       if(rpc==='get_event_media_gallery_public')return send([gallery(token)]);
       if(rpc==='get_event_media_gallery_usage_public')return send([{photos_used:400,videos_used:100,bytes_used:1024,max_photos:5000,max_videos:100,max_total_bytes:200*1024**3}]);
@@ -113,13 +113,27 @@ try {
       if(url.pathname.startsWith('/auth/'))return send({user:null},401);
       throw Error('Unimplemented synthetic backend route '+method+' '+url.pathname);
     });
-    const page=await context.newPage();page.on('crash',()=>{report.crashes++;});page.on('pageerror',error=>{report.pageErrors.push(error.message.slice(0,180));});
+    const page=await context.newPage();if(resumeStage==='renewal')await page.clock.install();page.on('crash',()=>{report.crashes++;});page.on('pageerror',error=>{report.pageErrors.push(error.message.slice(0,180));});
     await page.goto(origin+'/gallery/'+token);await page.getByRole('heading',{name:'Synthetic QA Wedding',exact:true}).waitFor();
     return {context,page,network};
   }
   const {context,page}=await createGuest('qa-main');
   const nav=page.locator('[data-public-upload-navigation]');
-  if(resumeStage==='stability'){
+  if(resumeStage==='renewal'){
+    await nav.getByRole('button',{name:'Gallery',exact:true}).click();await page.getByText('500 memories shared',{exact:true}).waitFor();
+    await page.locator('ul.grid [role=button]').nth(2).click();await page.locator('video').waitFor();
+    const before=await page.locator('video').evaluate(async video=>{
+      video.loop=true;await video.play();window.qaOriginalVideo=video;
+      video.currentTime=0.75;video.dispatchEvent(new Event('timeupdate'));
+      video.addEventListener('loadedmetadata',()=>{window.qaRenewalPosition=video.currentTime;},{once:true});
+      return video.currentTime;
+    });
+    backend.feedRevision=1;await page.clock.fastForward(11*60*1000);
+    await page.waitForFunction(()=>window.qaRenewalPosition!==undefined&&!document.querySelector('video')?.paused);
+    const state=await page.locator('video').evaluate(video=>({same:video===window.qaOriginalVideo,time:window.qaRenewalPosition,paused:video.paused}));
+    assert(state.same);assert(state.time>=before-0.05);assert(!state.paused);
+    record('Renewed secure video links retain the player and playback position',{before,...state});
+  }else if(resumeStage==='stability'){
     backend.finalizeDelay=1500;
     await page.locator('#g-name').fill('Background Upload Guest');
     await page.locator('input[type=file]').setInputFiles({name:'background.jpeg',mimeType:'image/jpeg',buffer:originalJpeg});

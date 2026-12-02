@@ -340,7 +340,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
             <div className="absolute inset-x-0 top-16 bottom-20 overflow-y-auto flex justify-center">
               <GuestbookMessageCardPreview message={{name:current.uploader_name,message:current.caption || ''}} event={{name:eventName,date:eventDate}} className="my-auto flex-shrink-0 w-[min(100%,calc(66.6667dvh_-_96px))]" imageClassName="block w-full h-auto" />
             </div>
-          ) : <GuestGalleryMedia key={`${current.id}:${current.signed_url}:${mediaAttempt}`} item={current} slideshow={slideshow}
+          ) : <GuestGalleryMedia key={`${current.id}:${mediaAttempt}`} item={current} slideshow={slideshow}
             onEnded={() => { if (slideshow) step(1); }}
             onRetry={() => { setMediaAttempt(attempt => attempt + 1); mediaLinks.current.delete(current.id); void load(true); }} />}
 

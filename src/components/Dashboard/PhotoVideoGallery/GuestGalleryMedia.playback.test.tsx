@@ -1,0 +1,24 @@
+import React from 'react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { GuestGalleryMedia } from './GuestGalleryMedia';
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+it.each([['video', true], ['audio', true], ['video', false]] as const)('preserves %s position and play state across signed-link renewal (%s)', (kind, playing) => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+  const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+  const item = { id: 'same-memory', kind, signed_url: 'first-url' } as any;
+  const props = { slideshow: false, onEnded() {}, onRetry() {} };
+  const view = render(<GuestGalleryMedia item={item} {...props} />);
+  const element = view.container.querySelector(kind)!;
+  element.currentTime = 78; fireEvent.timeUpdate(element);
+  if (playing) fireEvent.play(element); else fireEvent.pause(element);
+  pause.mockClear();
+  view.rerender(<GuestGalleryMedia item={{ ...item, signed_url: 'renewed-url' }} {...props} />);
+  expect(view.container.querySelector(kind)).toBe(element);
+  element.currentTime = 0; fireEvent.pause(element); fireEvent.loadedMetadata(element);
+  expect(element.currentTime).toBe(78);
+  expect(play).toHaveBeenCalledTimes(playing ? 1 : 0);
+  expect(pause).toHaveBeenCalledTimes(playing ? 0 : 1);
+});
