@@ -1,5 +1,5 @@
 declare const EdgeRuntime: { waitUntil(task: Promise<unknown>): void };
-import {playbackLinks,refreshPlaybackJobs} from '../_shared/gallery-video-playback.ts';
+import {playbackLinks,refreshPlaybackJobs,cleanupPlaybackJobs} from '../_shared/gallery-video-playback.ts';
 import {createWishAccess} from '../_shared/video-wishes-access.ts';
 import {isGeneralGalleryItem} from '../_shared/gallery-public-media.ts';
 import {guestbookMemoryPoster} from '../_shared/guestbook-memory-poster.ts';
@@ -109,6 +109,8 @@ Deno.serve(async (req) => {
         EdgeRuntime.waitUntil(refreshPlaybackJobs(supabase,videos,jobs || []));
       }
     }
+
+    if (!videos.length) EdgeRuntime.waitUntil(cleanupPlaybackJobs(supabase));
 
     // Video Wishes are private by default and independently approved for each surface.
     const slideshow=body.purpose==='slideshow';

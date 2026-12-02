@@ -1,3 +1,4 @@
+import {signGalleryVideoAccess} from './gallery-video-signing.ts';
 // Owner-approved private Cloudflare viewing copies. Call only after feed authorization.
 const TTL = 600;
 export function streamHost(url: string, uid: string): string {
@@ -6,7 +7,7 @@ export function streamHost(url: string, uid: string): string {
  return parsed.origin;
 }
 export function playbackLinks(job: any, now = Date.now()) {
- if (job?.status !== 'ready' || !job.stream_host || !job.signed_access || !(Date.parse(job.access_expires_at) > now + 30000)) return {};
+ if (job?.status !== 'ready' || !job.stream_host || !job.signed_access || !(Date.parse(job.access_expires_at) > now)) return {};
  const base = streamHost(job.stream_host + '/' + job.processor_id + '/downloads/default.mp4',job.processor_id) + '/' + encodeURIComponent(job.signed_access);
  return {playback_url:base+'/downloads/default.mp4',thumbnail_url:base+'/thumbnails/thumbnail.jpg?time=1s&width=320&height=320&fit=crop'};
 }
@@ -21,11 +22,17 @@ export function pendingPlaybackItems(items:any[],jobs:any[],now=Date.now()) {
  const byId=new Map(jobs.map(job=>[job.item_id,job]));
  return items.filter(item=>item.kind==='video'&&item.source_category!=='video_wishes').filter(item=>{
   const job=byId.get(item.id);
-  return !job||(!playbackLinks(job,now).playback_url&&!(Date.parse(job.lease_until)>now)&&!(Date.parse(job.next_attempt_at)>now)&&job.attempts<3);
+  return !job||(job.status!=='ready'&&!playbackLinks(job,now).playback_url&&!(Date.parse(job.lease_until)>now)&&!(Date.parse(job.next_attempt_at)>now)&&job.attempts<3);
  }).slice(0,2);
 }
 export async function refreshPlaybackJobs(db:any,items:any[],jobs:any[]) {
  await cleanupPlaybackJobs(db);
+ // Renew every due viewing link in bounded batches before expiry; no processor API request per token.
+ const allowed=new Set(items.map(item=>item.id));
+ const due=jobs.filter(job=>allowed.has(job.item_id)&&job.status==='ready'&&!(Date.parse(job.access_expires_at)>Date.now()+120000));
+ for(let offset=0;offset<due.length;offset+=8)await Promise.all(due.slice(offset,offset+8).map(async job=>{
+  try{const token=await signGalleryVideoAccess(db,job.processor_id,cf);await db.from('gallery_video_playback').update({signed_access:token,access_expires_at:new Date(Date.now()+TTL*1000).toISOString(),updated_at:new Date().toISOString()}).eq('item_id',job.item_id).eq('access_expires_at',job.access_expires_at);}catch{console.warn('Gallery viewing link renewal pending');}
+ }));
  for(const item of pendingPlaybackItems(items,jobs))try{await refreshOne(db,item);}catch{console.warn('Gallery viewing copy refresh unavailable');}
 }
 async function refreshOne(db:any,item:any) {
@@ -40,7 +47,11 @@ async function refreshOne(db:any,item:any) {
    const video=await cf('/copy','POST',{url:sign.signedUrl,requireSignedURLs:true,meta:{name:'gallery-playback-'+item.id}});processorId=video.uid;
    if(video.requireSignedURLs!==true){await cf('/'+processorId,'DELETE');throw Error('PROCESSOR_PRIVACY');}
    const {data:saved,error}=await db.from('gallery_video_playback').update({processor_id:processorId,status:'processing'}).eq('item_id',item.id).select('id').maybeSingle();
-   if(error||!saved){await cf('/'+processorId,'DELETE');throw Error('JOB_UNAVAILABLE');}
+   if(error||!saved){
+    const check=await db.from('gallery_video_playback').select('processor_id').eq('item_id',item.id).maybeSingle();
+    if(check.error)throw Error('JOB_UNAVAILABLE');
+    if(check.data?.processor_id!==processorId){await cf('/'+processorId,'DELETE');throw Error('JOB_UNAVAILABLE');}
+   }
   }
   const video=await cf('/'+processorId);if(video.requireSignedURLs!==true)throw Error('PROCESSOR_PRIVACY');
   if(video.status?.state==='error')throw Error('VIDEO_PROCESSING_FAILED');
@@ -49,9 +60,8 @@ async function refreshOne(db:any,item:any) {
   const downloads=await cf('/'+processorId+'/downloads','POST');const mp4=downloads.default;
   if(mp4?.status!=='ready'){await finish(db,item.id,{status:'processing',next_attempt_at:new Date(Date.now()+15000).toISOString()});return;}
   const host=streamHost(mp4.url,processorId);
-  const grant=await cf('/'+processorId+'/token','POST',{exp:Math.floor(Date.now()/1000)+TTL,downloadable:true});
-  if(typeof grant.token!=='string'||!/^[A-Za-z0-9_.-]+$/.test(grant.token))throw Error('INVALID_PROCESSOR_TOKEN');
-  await finish(db,item.id,{status:'ready',stream_host:host,signed_access:grant.token,access_expires_at:new Date(Date.now()+TTL*1000).toISOString(),attempts:0,last_error:null,next_attempt_at:null});
+  const token=await signGalleryVideoAccess(db,processorId,cf);
+  await finish(db,item.id,{status:'ready',stream_host:host,signed_access:token,access_expires_at:new Date(Date.now()+TTL*1000).toISOString(),attempts:0,last_error:null,next_attempt_at:null});
  } catch(error) {
   await finish(db,item.id,{status:'error',attempts:claimed.attempts+1,last_error:error instanceof Error&&/^[A-Z_]+(?:_\d+)?$/.test(error.message)?error.message:'PROCESSOR_UNAVAILABLE',next_attempt_at:new Date(Date.now()+60000).toISOString()});
  }
