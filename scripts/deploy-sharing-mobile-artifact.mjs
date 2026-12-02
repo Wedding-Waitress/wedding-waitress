@@ -5,7 +5,7 @@ const evidence='E:/ChatGPT/wedding-waitress/media-mobile-20261202';
 const cache='E:/ChatGPT/wedding-waitress/backup-review-20261111/runtime-cache';
 const siteId='61e19ca1-620a-4431-9b50-39d90a8c94b6',previous='6b0fd3188ae94ad8cbb9acf5';
 const artifact=JSON.parse(fs.readFileSync(evidence+'/publication-package.json','utf8'));
-if(path.resolve(artifact.output)!==path.resolve('artifacts/media-mobile-20261202/publish-v2'))throw Error('Unexpected artifact');
+if(path.resolve(artifact.output)!==path.resolve('E:/ChatGPT/wedding-waitress/backup-review-20261111/runtime-cache/media-mobile-20261202/publish-v2'))throw Error('Unexpected artifact');
 const stored=JSON.parse(fs.readFileSync(path.join(process.env.APPDATA,'netlify/Config/config.json'),'utf8'));
 const token=stored.users[stored.userId].auth.token;
 async function api(endpoint,method='GET'){

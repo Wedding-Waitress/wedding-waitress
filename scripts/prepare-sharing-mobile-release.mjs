@@ -5,7 +5,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 const evidence='E:/ChatGPT/wedding-waitress/media-mobile-20261202';
 const built=path.resolve('artifacts/media-mobile-20261202/dist-verified');
-const output=path.resolve('artifacts/media-mobile-20261202/'+(process.env.PUBLISH_SUBDIR||'publish'));
+const output=path.resolve('E:/ChatGPT/wedding-waitress/backup-review-20261111/runtime-cache/media-mobile-20261202/'+(process.env.PUBLISH_SUBDIR||'publish'));
 const previous='6b0fd3188ae94ad8cbb9acf5';
 const siteId='61e19ca1-620a-4431-9b50-39d90a8c94b6';
 if(fs.existsSync(output))throw Error('Publish directory already exists; refusing to replace an artifact');
@@ -16,7 +16,7 @@ const site=await get('sites/'+siteId);
 if(site.published_deploy.id!==previous)throw Error('Production changed since baseline verification');
 const files=await get('deploys/'+previous+'/files');
 fs.writeFileSync(evidence+'/pre-publication-files.json',JSON.stringify(files,null,2));
-fs.writeFileSync(evidence+'/pre-publication-rollback.json',JSON.stringify({previousDeploy:previous,sourceCommit:'74adbdc16',productionLocked:site.published_deploy.locked,gitContinuousDeployment:!!site.build_settings?.repo_url,method:'Revert the scoped source changes and redeploy the retained baseline; no media deletion or storage transformation is involved.',databaseRollback:'The migration only raises a per-video allowance. Leave stored media intact; revert allowance defaults separately only if needed.'},null,2));
+fs.writeFileSync(evidence+'/pre-publication-rollback.json',JSON.stringify({previousDeploy:previous,sourceCommit:'74adbdc16',productionLocked:site.published_deploy.locked,gitContinuousDeployment:!!site.build_settings?.repo_url,method:'Revert the scoped source changes and redeploy the retained baseline; no media deletion or storage transformation is involved.',databaseRollback:'Restore retained edge-function versions if needed; keep private processor state until viewing copies can be cleaned up. Original media and limits require no rollback.'},null,2));
 const digest=bytes=>crypto.createHash('sha1').update(bytes).digest('hex');
 const safeTarget=relative=>{const target=path.resolve(output,relative);if(!target.startsWith(output+path.sep))throw Error('Unsafe artifact path');fs.mkdirSync(path.dirname(target),{recursive:true});return target;};
 const put=(relative,source)=>{const target=safeTarget(relative);if(fs.existsSync(target))return;fs.linkSync(source,target);};
@@ -87,6 +87,6 @@ function verify(folder){for(const entry of fs.readdirSync(folder,{withFileTypes:
 }}
 verify(output);
 if(references.length)throw Error('Missing release imports '+JSON.stringify(references.slice(0,5)));
-const summary={previousDeploy:previous,newEntry,newAssets,preservedBaselineFiles:preserved,downloadedBaselineFiles:downloaded,preservedSeoHtmlWithEntryRefsUpdated:htmlFiles,missingImports:references.length,oldHashedAssetsRetained:true,publicCopyAndDesignChanged:false,output};
+const summary={previousDeploy:previous,newEntry,newAssets,preservedBaselineFiles:preserved,downloadedBaselineFiles:downloaded,preservedSeoHtmlWithEntryRefsUpdated:htmlFiles,missingImports:references.length,oldHashedAssetsRetained:true,unrelatedPublicCopyAndDesignChanged:false,output};
 fs.writeFileSync(evidence+'/publication-package.json',JSON.stringify(summary,null,2));
 console.log(JSON.stringify(summary));
