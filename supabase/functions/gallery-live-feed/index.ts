@@ -1,5 +1,5 @@
 declare const EdgeRuntime: { waitUntil(task: Promise<unknown>): void };
-import {playbackLinks,refreshPlaybackJobs,cleanupPlaybackJobs} from '../_shared/gallery-video-playback.ts';
+import {playbackLinks,refreshPlaybackJobs,cleanupPlaybackJobs,ensurePlaybackAccess} from '../_shared/gallery-video-playback.ts';
 import {createWishAccess} from '../_shared/video-wishes-access.ts';
 import {isGeneralGalleryItem} from '../_shared/gallery-public-media.ts';
 import {guestbookMemoryPoster} from '../_shared/guestbook-memory-poster.ts';
@@ -104,6 +104,8 @@ Deno.serve(async (req) => {
     if (videos.length) {
       const {data:jobs,error:jobError} = await supabase.from('gallery_video_playback').select('*').in('item_id',videos.map(item => item.id));
       if (!jobError) {
+        // Local signing is fast: return fresh links on the first request after idle.
+        await ensurePlaybackAccess(supabase,videos,jobs || []);
         const byId = new Map((jobs || []).map((job:any) => [job.item_id, job]));
         signed = signed.map(item => ({...item,...playbackLinks(byId.get(item.id)),...(item.kind === 'video' ? {playback_status:(byId.get(item.id) as any)?.status || 'pending'} : {})}));
         EdgeRuntime.waitUntil(refreshPlaybackJobs(supabase,videos,jobs || []));

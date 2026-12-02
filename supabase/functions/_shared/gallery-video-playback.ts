@@ -27,13 +27,16 @@ export function pendingPlaybackItems(items:any[],jobs:any[],now=Date.now()) {
 }
 export async function refreshPlaybackJobs(db:any,items:any[],jobs:any[]) {
  await cleanupPlaybackJobs(db);
+ await ensurePlaybackAccess(db,items,jobs);
+ for(const item of pendingPlaybackItems(items,jobs))try{await refreshOne(db,item);}catch{console.warn('Gallery viewing copy refresh unavailable');}
+}
+export async function ensurePlaybackAccess(db:any,items:any[],jobs:any[]) {
  // Renew every due viewing link in bounded batches before expiry; no processor API request per token.
  const allowed=new Set(items.map(item=>item.id));
  const due=jobs.filter(job=>allowed.has(job.item_id)&&job.status==='ready'&&!(Date.parse(job.access_expires_at)>Date.now()+120000));
  for(let offset=0;offset<due.length;offset+=8)await Promise.all(due.slice(offset,offset+8).map(async job=>{
-  try{const token=await signGalleryVideoAccess(db,job.processor_id,cf);await db.from('gallery_video_playback').update({signed_access:token,access_expires_at:new Date(Date.now()+TTL*1000).toISOString(),updated_at:new Date().toISOString()}).eq('item_id',job.item_id).eq('access_expires_at',job.access_expires_at);}catch{console.warn('Gallery viewing link renewal pending');}
+  try{const token=await signGalleryVideoAccess(db,job.processor_id,cf);const previousExpiry=job.access_expires_at;const fresh={signed_access:token,access_expires_at:new Date(Date.now()+TTL*1000).toISOString(),updated_at:new Date().toISOString()};Object.assign(job,fresh);const result=await db.from('gallery_video_playback').update(fresh).eq('item_id',job.item_id).eq('access_expires_at',previousExpiry);if(result.error)console.warn('Gallery viewing link cache persistence pending');}catch{console.warn('Gallery viewing link renewal pending');}
  }));
- for(const item of pendingPlaybackItems(items,jobs))try{await refreshOne(db,item);}catch{console.warn('Gallery viewing copy refresh unavailable');}
 }
 async function refreshOne(db:any,item:any) {
  const {error:insertError}=await db.from('gallery_video_playback').upsert({item_id:item.id},{onConflict:'item_id',ignoreDuplicates:true});if(insertError)throw Error('JOB_UNAVAILABLE');

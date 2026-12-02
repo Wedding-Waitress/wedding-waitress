@@ -1,7 +1,7 @@
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 const signing=vi.hoisted(()=>({sign:vi.fn()}));
 vi.mock('../../supabase/functions/_shared/gallery-video-signing',()=>({signGalleryVideoAccess:signing.sign}));
-import {refreshPlaybackJobs} from '../../supabase/functions/_shared/gallery-video-playback';
+import {refreshPlaybackJobs,ensurePlaybackAccess,playbackLinks} from '../../supabase/functions/_shared/gallery-video-playback';
 let rows:Record<string,any>;let requests:{url:string;method:string;body:any}[];let ready:boolean;let privacy:boolean;let lostWrite:boolean;
 function db(){return {storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:'https://private.supabase.co/original.mov'}})})},from:(table:string)=>{
  if(table!=='gallery_video_playback')throw Error('Original table must not be written');
@@ -45,4 +45,10 @@ it('renews all 100 ready viewing links before expiry without processor API calls
 
 it('does not delete or recopy a viewing copy when its processor id was committed but the save response was lost',async()=>{
  lostWrite=true;ready=true;await refreshPlaybackJobs(db(),[item],[]);expect(rows.v.status).toBe('ready');expect(rows.v.processor_id).toBe('private-video');expect(requests.filter(r=>r.url.endsWith('/copy'))).toHaveLength(1);expect(requests.some(r=>r.method==='DELETE')).toBe(false);
+});
+
+it('returns ready viewing links in the first response after an idle cache has expired',async()=>{
+ const job={id:'job-v',item_id:'v',processor_id:'private-video',status:'ready',stream_host:'https://customer-test.cloudflarestream.com',signed_access:'expired.token',access_expires_at:new Date(Date.now()-60000).toISOString(),attempts:0};rows.v=structuredClone(job);const responseJobs=[structuredClone(job)];
+ expect(playbackLinks(responseJobs[0])).toEqual({});await ensurePlaybackAccess(db(),[item],responseJobs);
+ expect(playbackLinks(responseJobs[0]).playback_url).toContain('signed.token.value');expect(playbackLinks(responseJobs[0]).thumbnail_url).toContain('signed.token.value');expect(requests).toHaveLength(0);
 });
