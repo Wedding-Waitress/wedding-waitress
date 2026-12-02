@@ -14,6 +14,7 @@ export async function downloadSignedUrl(url: string, filenameHint: string) {
       const anchor = document.createElement('a');
       anchor.href = signed.toString();
       anchor.download = filenameHint || 'download';
+      anchor.target = '_blank';
       anchor.rel = 'noopener noreferrer';
       document.body.appendChild(anchor);
       anchor.click();

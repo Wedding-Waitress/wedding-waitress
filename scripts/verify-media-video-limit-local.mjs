@@ -17,7 +17,7 @@ await db.exec(`
   insert into public.event_media_limits(max_video_bytes) values(629145600),(104857600),(3221225472);
   insert into storage.buckets values('event-media',null,false),('unrelated',100,false);
 `);
-const sql = fs.readFileSync('supabase/migrations/20261201210642_increase_guest_video_file_allowance.sql','utf8');
+const sql = fs.readFileSync('supabase/migrations/20261202080203_increase_guest_video_file_allowance.sql','utf8');
 await db.exec(sql);
 let rows = (await db.query('select * from public.event_media_limits order by id')).rows;
 assert.deepEqual(rows.map(row => Number(row.max_video_bytes)),[2147483648,104857600,3221225472]);

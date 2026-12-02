@@ -10,7 +10,7 @@ it('streams a signed original without fetching or buffering its bytes in JavaScr
   expect(url.pathname).toBe('/storage/v1/object/sign/event-media/original.mov');
   expect(url.searchParams.get('token')).toBe('signed');
   expect(url.searchParams.get('download')).toBe('Original video.mov');
-  expect(link.target).toBe('');
+  expect(link.target).toBe('_blank');
   expect(link.isConnected).toBe(false);
   expect(fetch).not.toHaveBeenCalled();
 });
