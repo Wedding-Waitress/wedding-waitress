@@ -51,5 +51,20 @@
     "namePlaceholder": "örn. Ayşe Yılmaz",
     "partial": "{{total}} görüntüden {{saved}} tanesi kaydedildi. Kalanları yeniden denemek için İndir ve Kaydet'e dokunun. Kaydedilen fotoğraflar tekrar yüklenmez.",
     "captureFailed": "Kameradan görüntü alınamadı. Lütfen çekimi yeniden deneyin."
+  },
+  "mediaMobile": {
+    "start": "Başlat",
+    "saveTitle": "Orijinali Kaydet",
+    "prepare": "Fotoğraflar / Paylaşım İçin Hazırla",
+    "nativeSave": "Kaydet veya Paylaş",
+    "files": "Dosyalara Kaydet",
+    "saveHint": "Kullanılabilir kaydetme seçeneklerini cihazınız belirler.",
+    "largeHint": "Büyük orijinallerde videonun tamamını belleğe yüklememek için Dosyalara Kaydet seçeneğini kullanın.",
+    "videoError": "Bu video oynatılamadı. Yeniden deneyin veya orijinali kaydedin.",
+    "videoProcessing": "Uyumlu bir video hazırlanıyor…",
+    "downloadStarted": "İndirme istendi. Bu paneli kapatıp göz atmaya devam edebilirsiniz.",
+    "flip": "Çevir",
+    "photoLimits": "Fotoğraflar: en fazla {{bytes}} · {{formats}}",
+    "videoLimits": "Videolar: en fazla {{bytes}} · {{minutes}} dakika · {{formats}}"
   }
 }

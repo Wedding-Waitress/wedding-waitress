@@ -77,7 +77,7 @@ describe('public Photo Booth espresso-glass form', () => {
   it('styles the live form, camera, four slots, and actions without black control borders', async () => {
     const { container } = renderBooth();
 
-    const name = await screen.findByLabelText(/Please add your full name first/i);
+    const name = await screen.findByLabelText(/Please Add Your Full Name First/i);
     await waitFor(() => expect(mocks.getUserMedia).toHaveBeenCalledTimes(1));
     const panel = container.querySelector('[data-public-photo-booth-surface="form"]');
     expect(panel).toHaveClass(publicUploadStyles.uploadPanel, publicUploadStyles.photoBoothPanel);
@@ -88,22 +88,22 @@ describe('public Photo Booth espresso-glass form', () => {
 
     const slots = [...container.querySelectorAll('[data-photo-booth-slot]')];
     expect(slots).toHaveLength(4);
-    const captureNote = screen.getByText('4 photos - 8 seconds countdown');
-    expect(captureNote).toHaveClass('text-base', 'font-medium', publicUploadStyles.sectionHeading);
-    expect(video!.compareDocumentPosition(captureNote) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(captureNote.nextElementSibling).toContainElement(slots[0] as HTMLElement);
-    expect(slots[3].compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const captureNote = screen.getByText('4 Photos – 8 Sec Countdown');
+    expect(captureNote).toHaveClass('text-lg', 'font-bold', publicUploadStyles.sectionHeading);
+    expect(captureNote.compareDocumentPosition(video!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelector('[data-photo-booth-slot="1"]')).toBeInTheDocument();
+    expect(name.compareDocumentPosition(slots[3]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     slots.forEach(slot => {
       expect(slot).toHaveClass(publicUploadStyles.photoBoothSlot, 'min-w-0', 'aspect-[3/4]');
       expect(slot).not.toHaveClass('border-[#472c1d]');
     });
 
-    const start = screen.getByRole('button', { name: 'Start Photo Strip' });
+    const start = screen.getByRole('button', { name: 'Start' });
     // One normal-flow order at every viewport: preview, labelled name, start.
-    expect(video!.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(name.compareDocumentPosition(video!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(name.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(name.parentElement!.nextElementSibling?.firstElementChild).toBe(start);
-    expect(container.querySelector('label[for="pb-name"]')).toHaveTextContent('Please add your full name first');
+    expect([...container.querySelector('[data-photo-booth-actions]')!.children].map(el=>el.textContent)).toEqual([' Flip','Start',' Cancel']);
+    expect(container.querySelector('label[for="pb-name"]')).toHaveTextContent('Please Add Your Full Name First');
     const flip = screen.getByRole('button', { name: 'Flip' });
     const cancel = screen.getByRole('button', { name: 'Cancel' });
     expect(start).toHaveClass(publicUploadStyles.primaryAction);
@@ -112,9 +112,11 @@ describe('public Photo Booth espresso-glass form', () => {
     expect(flip).not.toHaveClass('border-[#472c1d]');
     expect(cancel).not.toHaveClass('border-[#472c1d]');
 
+    Object.defineProperty(video, 'videoWidth', {configurable:true,value:1920});
+    fireEvent.loadedData(video!);
     fireEvent.change(name, { target: { value: 'Mobile Guest' } });
     fireEvent.click(start);
-    expect(await screen.findByText('7')).toBeInTheDocument();
+    expect(await screen.findByText('8', {selector:'span.text-white'})).toBeInTheDocument();
     expect(slots[0]).toHaveClass(publicUploadStyles.photoBoothSlotActive);
   });
 

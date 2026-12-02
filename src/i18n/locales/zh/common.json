@@ -81,5 +81,20 @@
     "namePlaceholder": "例如：王小明",
     "partial": "已保存 {{saved}} 张，共 {{total}} 张。点击“下载并保存”重试剩余图片，已保存的照片不会重复上传。",
     "captureFailed": "无法从相机捕获画面，请重新开始拍摄。"
+  },
+  "mediaMobile": {
+    "start": "开始",
+    "saveTitle": "保存原始文件",
+    "prepare": "准备保存到照片 / 分享",
+    "nativeSave": "保存或分享",
+    "files": "保存到文件",
+    "saveHint": "可用的保存方式由您的设备决定。",
+    "largeHint": "对于较大的原始文件，请使用“保存到文件”，以免将整个视频载入内存。",
+    "videoError": "无法播放此视频。请重试或保存原始文件。",
+    "videoProcessing": "正在准备兼容的视频…",
+    "downloadStarted": "已请求下载。您可以关闭此面板并继续浏览。",
+    "flip": "翻转",
+    "photoLimits": "照片：最大 {{bytes}} · {{formats}}",
+    "videoLimits": "视频：最大 {{bytes}} · {{minutes}} 分钟 · {{formats}}"
   }
 }

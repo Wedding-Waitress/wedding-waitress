@@ -76,10 +76,25 @@
   },
   "photoBoothSession": {
     "capturedPhoto": "Captured photo {{number}}",
-    "captureNote": "4 photos - 8 seconds countdown",
-    "nameLabel": "Please add your full name first",
+    "captureNote": "4 Photos – 8 Sec Countdown",
+    "nameLabel": "Please Add Your Full Name First",
     "namePlaceholder": "e.g. Sarah Jones",
     "partial": "{{saved}} of {{total}} outputs saved. Tap Download and Save to retry the remaining outputs. Already saved photos will not be uploaded again.",
     "captureFailed": "Could not capture a camera frame. Please retry the session."
+  },
+  "mediaMobile": {
+    "start": "Start",
+    "saveTitle": "Save Original",
+    "prepare": "Prepare for Photos / Sharing",
+    "nativeSave": "Save or Share",
+    "files": "Save to Files",
+    "saveHint": "Your device chooses which save options are available.",
+    "largeHint": "For large originals, use Save to Files to avoid loading the whole video into memory.",
+    "videoError": "This video could not be played. Retry or save the original.",
+    "videoProcessing": "Preparing a compatible video…",
+    "downloadStarted": "Download requested. You can close this panel and keep browsing.",
+    "flip": "Flip",
+    "photoLimits": "Photos: {{bytes}} maximum · {{formats}}",
+    "videoLimits": "Videos: {{bytes}} maximum · {{minutes}} minutes · {{formats}}"
   }
 }

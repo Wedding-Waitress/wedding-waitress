@@ -1,3 +1,5 @@
+import commonCopy from '@/i18n/locales/en/common.json';
+vi.mock('react-i18next',()=>({useTranslation:()=>({t:(key:string)=>key.split('.').reduce((v:any,k)=>v?.[k],commonCopy)||key})}));
 import fs from 'node:fs';
 import path from 'node:path';
 import React from 'react';
@@ -206,20 +208,15 @@ describe('guest-facing Photo & Video Sharing Upload experience', () => {
   it('keeps the approved hero and compact four-tab geometry while scoping the new glass form', async () => {
     const { container } = renderPage();
 
-    expect(await screen.findByRole('heading', { name: gallery.event_name, level: 1 })).toHaveClass('text-4xl', 'sm:text-6xl');
+    expect(await screen.findByRole('heading', { name: gallery.event_name, level: 1 })).toHaveClass('text-2xl', 'sm:text-3xl');
     expect(screen.getByRole('img', { name: 'Create and Share the Memories' })).toHaveClass(
       'w-full',
       'h-full',
       'object-contain',
     );
-    expect(screen.getByText('Help us capture every memory from today')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Upload Photos & Videos' })).toHaveClass(
-      'mt-5',
-      'h-14',
-      'rounded-full',
-      publicUploadStyles.heroUploadAction,
-    );
-    expect(screen.getByRole('button', { name: 'Scroll to explore' })).toBeInTheDocument();
+    expect(screen.queryByText('Help us capture every memory from today')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Upload Photos & Videos' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Scroll to explore' })).not.toBeInTheDocument();
     expect(container.querySelector('#gallery-explore')).toHaveStyle({ backgroundColor: '#000000' });
 
     const navigation = container.querySelector('[data-public-upload-navigation]');
@@ -283,7 +280,7 @@ describe('guest-facing Photo & Video Sharing Upload experience', () => {
   it('uses singular and plural photo-or-video wording and preserves album submission and removal', async () => {
     const { container } = renderPage();
     await screen.findByRole('heading', { name: gallery.event_name });
-    fireEvent.change(screen.getByLabelText(/Your Full Name/), { target: { value: 'Ken Wilson' } });
+    fireEvent.change(screen.getByLabelText(/Please Add Your Full Name First/), { target: { value: 'Ken Wilson' } });
     fireEvent.change(screen.getByLabelText(/Album/), { target: { value: 'Reception' } });
 
     const longName = 'a-very-long-mobile-wedding-memory-filename-that-must-not-overflow.jpg';
@@ -363,10 +360,10 @@ describe('guest-facing Photo & Video Sharing Upload experience', () => {
     expect(css).toMatch(/@media \(hover: none\), \(pointer: coarse\)[\s\S]*\.navigationTab:active/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.progressFill[\s\S]*transition:\s*none\s*!important/);
     expect(page).toContain("const DEFAULT_HERO_BG = '/default-hero-bg.png'");
-    expect(page).toContain('w-[80vw] h-[80vw] sm:w-[320px] sm:h-[320px] md:w-[400px] md:h-[400px] lg:w-[460px] lg:h-[460px]');
-    expect(page).toContain('className="mt-5 text-4xl sm:text-6xl font-semibold leading-[1.1] tracking-tight text-white"');
-    expect(page).toContain('shadow-xl ${publicUploadStyles.heroUploadAction}');
-    expect(page).toContain('<div id="gallery-explore" className="px-4 py-10 scroll-mt-4 min-h-screen" style={{ backgroundColor: \'#000000\' }}>');
+    expect(page).toContain('w-24 h-24 sm:w-32 sm:h-32');
+    expect(page).toContain('className="mt-3 text-2xl sm:text-3xl font-semibold leading-[1.1] tracking-tight text-white"');
+    expect(page).not.toContain('shadow-xl ${publicUploadStyles.heroUploadAction}');
+    expect(page).toContain('<div id="gallery-explore" className="px-4 pt-1 pb-6 scroll-mt-4" style={{ backgroundColor: \'#000000\' }}>');
     expect(page).toContain("reasonText: 'Photo or video could not be loaded from device/iCloud'");
     expect(page).not.toContain("reasonText: 'File could not be loaded from device/iCloud'");
   });

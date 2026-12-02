@@ -51,5 +51,20 @@
     "namePlaceholder": "z. B. Sarah Müller",
     "partial": "{{saved}} von {{total}} Bildern gespeichert. Tippe auf Herunterladen und speichern, um die restlichen Bilder erneut zu speichern. Bereits gespeicherte Fotos werden nicht erneut hochgeladen.",
     "captureFailed": "Es konnte kein Kamerabild aufgenommen werden. Bitte starte die Aufnahme erneut."
+  },
+  "mediaMobile": {
+    "start": "Start",
+    "saveTitle": "Original speichern",
+    "prepare": "Für Fotos / Teilen vorbereiten",
+    "nativeSave": "Speichern oder teilen",
+    "files": "In Dateien speichern",
+    "saveHint": "Ihr Gerät bestimmt, welche Speicheroptionen verfügbar sind.",
+    "largeHint": "Speichern Sie große Originaldateien in Dateien, damit nicht das ganze Video in den Arbeitsspeicher geladen wird.",
+    "videoError": "Dieses Video konnte nicht abgespielt werden. Erneut versuchen oder das Original speichern.",
+    "videoProcessing": "Ein kompatibles Video wird vorbereitet…",
+    "downloadStarted": "Download angefordert. Sie können dieses Fenster schließen und weiterblättern.",
+    "flip": "Wechseln",
+    "photoLimits": "Fotos: maximal {{bytes}} · {{formats}}",
+    "videoLimits": "Videos: maximal {{bytes}} · {{minutes}} Minuten · {{formats}}"
   }
 }

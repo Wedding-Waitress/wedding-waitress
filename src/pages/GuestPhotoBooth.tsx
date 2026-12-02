@@ -293,12 +293,16 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         videoRef.current.muted = true;
-        await videoRef.current.play().catch(() => {});
+        await videoRef.current.play();
       }
       if (request !== cameraRequest.current) return;
-      setStreamReady(true);
+      if (videoRef.current && videoRef.current.readyState >= 2 && videoRef.current.videoWidth > 0) setStreamReady(true);
     } catch (e: any) {
       if (request !== cameraRequest.current) return;
+      streamRef.current?.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+      if (videoRef.current) videoRef.current.srcObject = null;
+      setStreamReady(false);
       const name = e?.name || '';
       if (name === 'NotAllowedError' || name === 'SecurityError' || /Permission/i.test(e?.message || '')) {
         setCameraError({
@@ -379,8 +383,12 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
     if (!videoRef.current || !streamReady) return null;
     const v = videoRef.current;
     if (v.readyState < 2 || !v.videoWidth || !v.videoHeight || streamRef.current?.getVideoTracks().some(track => track.readyState === 'ended')) return null;
-    const w = v.videoWidth;
-    const h = v.videoHeight;
+    const frame = cameraFrameRef.current;
+    const targetRatio = frame?.clientWidth && frame.clientHeight ? frame.clientWidth / frame.clientHeight : v.videoWidth / v.videoHeight;
+    const cropWidth = Math.min(v.videoWidth, v.videoHeight * targetRatio);
+    const cropHeight = Math.min(v.videoHeight, v.videoWidth / targetRatio);
+    const w = Math.round(cropWidth);
+    const h = Math.round(cropHeight);
     const canvas = document.createElement('canvas');
     canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext('2d');
@@ -390,7 +398,7 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
       ctx.translate(w, 0);
       ctx.scale(-1, 1);
     }
-    ctx.drawImage(v, 0, 0, w, h);
+    ctx.drawImage(v, (v.videoWidth - cropWidth) / 2, (v.videoHeight - cropHeight) / 2, cropWidth, cropHeight, 0, 0, w, h);
     return await new Promise<Blob | null>(res => canvas.toBlob(b => {
       // Release the graphics backing buffer after each shot, especially on iOS.
       canvas.width = 0;
@@ -675,7 +683,7 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
   const couple = [gallery.partner1_name, gallery.partner2_name].filter(Boolean).join(' & ');
   const title = resolveGalleryTitle(gallery);
   const isCameraSupported = typeof window !== 'undefined' && !!navigator?.mediaDevices?.getUserMedia;
-  const startLabel = mode === 'strip' ? 'Start Photo Strip' : 'Start Photo Booth';
+  const startLabel = t('mediaMobile.start');
   const stripProgress = stripPhotos.length; // 0..STRIP_COUNT
   const stripBusy = stripActive || (mode === 'strip' && countdown !== null);
 
@@ -730,7 +738,12 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
             </div>
           </Card>
         ) : (
-          <Card className={`p-5 space-y-5 border ${theme.surfaceClass} ${theme.textClass} ${publicUploadStyles.uploadPanel} ${publicUploadStyles.photoBoothPanel}`} data-public-photo-booth-surface="form">
+          <Card className={`p-3 space-y-2 border ${theme.surfaceClass} ${theme.textClass} ${publicUploadStyles.uploadPanel} ${publicUploadStyles.photoBoothPanel}`} data-public-photo-booth-surface="form">
+            <div>
+              <Label htmlFor="pb-name" className={`text-lg font-bold ${publicUploadStyles.sectionHeading}`}>{t('photoBoothSession.nameLabel')} <span className={publicUploadStyles.requiredMark}>*</span></Label>
+              <Input id="pb-name" ref={nameRef} enterKeyHint="done" onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); } }} onBlur={e => { if (phase === 'preview' && !stripActive && e.currentTarget.value.trim()) centerCamera(); }} aria-required="true" aria-invalid={nameRequired || undefined} className={`h-12 text-base mt-2 border ${publicUploadStyles.field} ${nameRequired ? publicUploadStyles.photoBoothNameRequired : ''}`} value={name} onChange={e => { setName(e.target.value); if (e.target.value.trim()) setNameRequired(false); }} placeholder={t('photoBoothSession.namePlaceholder')} />
+            </div>
+            {mode === 'strip' && <h2 className={`text-lg font-bold text-center ${publicUploadStyles.sectionHeading}`}>{t('photoBoothSession.captureNote')}</h2>}
 
 
             {!isCameraSupported && (
@@ -778,8 +791,10 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
               <div ref={cameraFrameRef} className={`rounded-lg overflow-hidden bg-black aspect-[3/4] relative border ${publicUploadStyles.photoBoothCameraFrame}`}>
                 <video
                   ref={videoRef}
-                  className="w-full h-full object-cover"
-                  style={facingMode === 'user' ? { transform: 'scaleX(-1)' } : undefined}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  onLoadedData={e => { if (e.currentTarget.videoWidth > 0 && streamRef.current && e.currentTarget.srcObject === streamRef.current) setStreamReady(true); }}
+                  onPlaying={e => { if (e.currentTarget.videoWidth > 0 && streamRef.current) setStreamReady(true); }}
+                  style={{ transform: facingMode === 'user' ? 'scaleX(-1)' : undefined, visibility: streamReady ? 'visible' : 'hidden' }}
                   playsInline muted autoPlay
                   onPause={() => {
                     if (phase === 'preview' && streamReady && document.visibilityState === 'visible') {
@@ -817,7 +832,6 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
             {/* Strip thumbnails progress (during capture) */}
             {mode === 'strip' && phase === 'preview' && (
               <div className="space-y-2">
-                <p className={`text-center text-base font-medium ${publicUploadStyles.sectionHeading}`}>{t('photoBoothSession.captureNote')}</p>
                 <div className="grid grid-cols-4 gap-2">
                 {Array.from({ length: STRIP_COUNT }).map((_, i) => (
                   <div
@@ -834,37 +848,35 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
               </div>
             )}
 
-            <div>
-              <Label htmlFor="pb-name" className={`text-base font-medium ${publicUploadStyles.sectionHeading}`}>{t('photoBoothSession.nameLabel')} <span className={publicUploadStyles.requiredMark}>*</span></Label>
-              <Input id="pb-name" ref={nameRef} enterKeyHint="done" onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); } }} onBlur={e => { if (phase === 'preview' && !stripActive && e.currentTarget.value.trim()) centerCamera(); }} aria-required="true" aria-invalid={nameRequired || undefined} className={`h-12 text-base mt-2 border ${publicUploadStyles.field} ${nameRequired ? publicUploadStyles.photoBoothNameRequired : ''}`} value={name} onChange={e => { setName(e.target.value); if (e.target.value.trim()) setNameRequired(false); }} placeholder={t('photoBoothSession.namePlaceholder')} />
-            </div>
+
 
             {phase === 'preview' && (
-              <div className="space-y-2.5">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className={`w-full h-12 text-white text-base shadow-none ${publicUploadStyles.primaryAction}`}
-                  disabled={!isCameraSupported || !streamReady || countdown !== null || stripActive}
-                  onClick={startCountdown}
-                >
-                  <Camera className="h-5 w-5 mr-2" />
-                  {countdown !== null ? `Get ready… ${countdown || ''}` : startLabel}
-                </Button>
-                <div className="flex gap-2">
+              <div className="flex gap-2" data-photo-booth-actions>
+
+
                   <Button
                     type="button"
                     variant="ghost"
-                    className={`flex-1 h-11 text-base text-white shadow-none ${publicUploadStyles.secondaryAction} ${publicUploadStyles.photoBoothNoBlackBorder}`}
+                    className={`min-w-0 flex-1 h-12 px-2 text-sm text-white shadow-none ${publicUploadStyles.secondaryAction} ${publicUploadStyles.photoBoothNoBlackBorder}`}
                     onClick={flipCamera}
                     disabled={!isCameraSupported || countdown !== null || stripActive}
                   >
-                    <RefreshCw className="h-4 w-4 mr-2" /> Flip
+                    <RefreshCw className="h-4 w-4 mr-1 shrink-0" /> {t('mediaMobile.flip')}
                   </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className={`min-w-0 flex-[1.2] h-12 px-2 text-white text-sm shadow-none ${publicUploadStyles.primaryAction}`}
+                  disabled={!isCameraSupported || !streamReady || countdown !== null || stripActive}
+                  onClick={startCountdown}
+                >
+                  <Camera className="h-4 w-4 mr-1 shrink-0" />
+                  {startLabel}
+                </Button>
                   <Button
                     type="button"
                     variant="ghost"
-                    className={`flex-1 h-11 text-base text-white shadow-none ${publicUploadStyles.guestbookDangerAction} ${publicUploadStyles.photoBoothNoBlackBorder}`}
+                    className={`min-w-0 flex-1 h-12 px-2 text-sm text-white shadow-none ${publicUploadStyles.guestbookDangerAction} ${publicUploadStyles.photoBoothNoBlackBorder}`}
                     onClick={() => {
                       if (countdown !== null || stripActive) {
                         stopCapture();
@@ -874,9 +886,8 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
                       cancel();
                     }}
                   >
-                    <X className="h-4 w-4 mr-2" /> {countdown !== null || stripActive ? 'Stop' : 'Cancel'}
+                    <X className="h-4 w-4 mr-2" /> {t('cancel')}
                   </Button>
-                </div>
               </div>
             )}
 

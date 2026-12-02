@@ -21,6 +21,8 @@ Deno.serve(async req=>{
   for(const name of ['Content-Type','Content-Length','Content-Range','Accept-Ranges']){
    const value=upstream.headers.get(name);if(value)responseHeaders.set(name,value);
   }
+  const filename=new URL(req.url).searchParams.get('download');
+  if(filename)responseHeaders.set('Content-Disposition',"attachment; filename*=UTF-8''"+encodeURIComponent(filename.replace(/[\r\n]/g,'').slice(0,200)));
   return new Response(upstream.body,{status:upstream.status,headers:responseHeaders});
  }catch{return new Response(null,{status:403,headers});}
 });

@@ -51,5 +51,20 @@
     "namePlaceholder": "es. Sarah Jones",
     "partial": "{{saved}} di {{total}} immagini salvate. Tocca Scarica e salva per riprovare con le immagini rimanenti. Le foto già salvate non saranno caricate di nuovo.",
     "captureFailed": "Impossibile acquisire un fotogramma dalla fotocamera. Riprova la sessione."
+  },
+  "mediaMobile": {
+    "start": "Avvia",
+    "saveTitle": "Salva originale",
+    "prepare": "Prepara per Foto / Condivisione",
+    "nativeSave": "Salva o condividi",
+    "files": "Salva su File",
+    "saveHint": "Il dispositivo determina le opzioni di salvataggio disponibili.",
+    "largeHint": "Per gli originali di grandi dimensioni, usa Salva su File per evitare di caricare tutto il video in memoria.",
+    "videoError": "Impossibile riprodurre questo video. Riprova o salva l’originale.",
+    "videoProcessing": "Preparazione di un video compatibile…",
+    "downloadStarted": "Download richiesto. Puoi chiudere questo pannello e continuare a sfogliare.",
+    "flip": "Gira",
+    "photoLimits": "Foto: massimo {{bytes}} · {{formats}}",
+    "videoLimits": "Video: massimo {{bytes}} · {{minutes}} minuti · {{formats}}"
   }
 }

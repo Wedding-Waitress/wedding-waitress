@@ -83,3 +83,23 @@ it('unloads offscreen photo sources and restores them when they reenter the view
   view.unmount();
   expect(observers.every(observer => observer.disconnected)).toBe(true);
 });
+
+it('saving and cancelling stay on the same gallery item, preserve position, and stop slideshow progression',async()=>{
+ const view=render(<GuestBrowseGallery {...props}/>);await screen.findByText('2 memories shared');
+ fireEvent.click(screen.getAllByRole('button').find(element=>element.tabIndex===0)!);
+ const dialog=screen.getByRole('dialog');const source=within(dialog).getByRole('img').getAttribute('src');
+ fireEvent.click(within(dialog).getByRole('button',{name:'Play Slideshow'}));
+ fireEvent.click(within(dialog).getByRole('button',{name:'Download'}));
+ expect(document.querySelector('video')).toBeNull();
+ const panel=screen.getAllByRole('dialog').find(node=>node!==dialog)!;expect(panel).toBeInTheDocument();
+ fireEvent.click(within(panel).getByRole('button',{name:/close/i}));
+ expect(screen.getByRole('dialog')).toBe(dialog);expect(within(dialog).getByRole('img')).toHaveAttribute('src',source);
+ expect(within(dialog).getByRole('button',{name:'Play Slideshow'})).toBeInTheDocument();
+ expect(within(dialog).getByText('1 / 2')).toBeInTheDocument();
+});
+
+it('renders actual video poster images without opening or downloading the video source for grid previews',async()=>{
+ api.invoke.mockResolvedValue({data:{items:[{...photo('v1','large-original.mov'),kind:'video',thumbnail_url:'small-poster.jpg'}]}});
+ const view=render(<GuestBrowseGallery {...props}/>);await screen.findByText('1 memory shared');
+ const image=view.container.querySelector('ul.grid img');expect(image).toHaveAttribute('src','small-poster.jpg');expect(view.container.querySelector('video')).toBeNull();expect(view.container.querySelector('[src="large-original.mov"]')).toBeNull();expect(view.container.querySelector('svg')).toBeTruthy();
+});

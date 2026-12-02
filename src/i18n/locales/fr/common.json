@@ -51,5 +51,20 @@
     "namePlaceholder": "p. ex. Sarah Dupont",
     "partial": "{{saved}} images sur {{total}} ont été enregistrées. Appuyez sur Télécharger et enregistrer pour réessayer les images restantes. Les photos déjà enregistrées ne seront pas téléversées à nouveau.",
     "captureFailed": "Impossible de capturer une image de la caméra. Veuillez recommencer la séance."
+  },
+  "mediaMobile": {
+    "start": "Démarrer",
+    "saveTitle": "Enregistrer l’original",
+    "prepare": "Préparer pour Photos / Partage",
+    "nativeSave": "Enregistrer ou partager",
+    "files": "Enregistrer dans Fichiers",
+    "saveHint": "Votre appareil détermine les options d’enregistrement disponibles.",
+    "largeHint": "Pour les originaux volumineux, utilisez Fichiers pour éviter de charger toute la vidéo en mémoire.",
+    "videoError": "Cette vidéo ne peut pas être lue. Réessayez ou enregistrez l’original.",
+    "videoProcessing": "Préparation d’une vidéo compatible…",
+    "downloadStarted": "Téléchargement demandé. Vous pouvez fermer ce panneau et poursuivre la navigation.",
+    "flip": "Inverser",
+    "photoLimits": "Photos : {{bytes}} maximum · {{formats}}",
+    "videoLimits": "Vidéos : {{bytes}} maximum · {{minutes}} minutes · {{formats}}"
   }
 }

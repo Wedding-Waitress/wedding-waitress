@@ -51,5 +51,20 @@
     "namePlaceholder": "p. ej., Sara García",
     "partial": "Se han guardado {{saved}} de {{total}} imágenes. Pulsa Descargar y guardar para reintentar las restantes. Las fotos ya guardadas no se volverán a subir.",
     "captureFailed": "No se pudo capturar una imagen de la cámara. Vuelve a iniciar la sesión."
+  },
+  "mediaMobile": {
+    "start": "Iniciar",
+    "saveTitle": "Guardar original",
+    "prepare": "Preparar para Fotos / Compartir",
+    "nativeSave": "Guardar o compartir",
+    "files": "Guardar en Archivos",
+    "saveHint": "Tu dispositivo determina las opciones disponibles para guardar.",
+    "largeHint": "Para originales grandes, usa Guardar en Archivos para evitar cargar todo el vídeo en la memoria.",
+    "videoError": "No se pudo reproducir este vídeo. Reintenta o guarda el original.",
+    "videoProcessing": "Preparando un vídeo compatible…",
+    "downloadStarted": "Descarga solicitada. Puedes cerrar este panel y seguir navegando.",
+    "flip": "Girar",
+    "photoLimits": "Fotos: máximo {{bytes}} · {{formats}}",
+    "videoLimits": "Vídeos: máximo {{bytes}} · {{minutes}} minutos · {{formats}}"
   }
 }

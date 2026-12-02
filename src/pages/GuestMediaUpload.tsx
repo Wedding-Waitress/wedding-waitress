@@ -503,33 +503,12 @@ export const GuestMediaUpload: React.FC = () => {
 
   const heroBg = theme.coverImageUrl;
   const heroBackdrop = heroBg || DEFAULT_HERO_BG;
-  const scrollToExplore = () => {
-    document.getElementById('gallery-explore')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-  const scrollToTabSection = () => {
-    const el = document.getElementById('guest-tab-section') || document.getElementById('gallery-explore');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-  // Effective tab (mirrors the availability logic used for the tab bar below)
-  const availableTabs = ([
-    gallery.guest_upload_enabled !== false ? 'upload' : null,
-    gallery.gallery_view_enabled !== false ? 'gallery' : null,
-    gallery.guestbook_text_enabled || gallery.video_guestbook_enabled ? 'guestbook' : null,
-    gallery.photo_booth_enabled ? 'booth' : null,
-  ].filter(Boolean)) as Array<'upload' | 'gallery' | 'guestbook' | 'booth'>;
-  const heroTab = availableTabs.includes(activeTab) ? activeTab : (availableTabs[0] ?? 'upload');
-  const heroButtonLabel =
-    heroTab === 'gallery' ? 'View Photo and Video Gallery'
-      : heroTab === 'guestbook' ? 'Leave Your Message'
-        : heroTab === 'booth' ? 'Start the Photo Booth Fun'
-          : 'Upload Photos & Videos';
-
   return (
     <div className={`min-h-screen overflow-x-hidden ${theme.bgClass} ${theme.textClass}`} style={theme.pageStyle}>
       <SeoHead title={`${gallery.event_name} — Share your photos & videos`} description="Upload photos and short videos to the wedding gallery." />
 
       {/* ---------- HERO ---------- */}
-      <header className="relative min-h-[100svh] flex flex-col items-center justify-center px-5 py-16 text-center overflow-hidden">
+      <header className="relative flex flex-col items-center justify-center px-4 pt-5 pb-3 text-center overflow-hidden">
         <div
           className={`absolute inset-0 bg-center bg-cover ${heroBg ? 'scale-110 blur-[18px]' : ''}`}
           style={{ backgroundImage: `url(${heroBackdrop})` }}
@@ -542,7 +521,7 @@ export const GuestMediaUpload: React.FC = () => {
           {/* Circular event avatar */}
           <div
             className={[
-              "w-[80vw] h-[80vw] sm:w-[320px] sm:h-[320px] md:w-[400px] md:h-[400px] lg:w-[460px] lg:h-[460px] max-w-[520px] max-h-[520px] rounded-full overflow-hidden flex items-center justify-center",
+              "w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden flex items-center justify-center",
               (activeTab !== 'upload' && activeTab !== 'gallery' && activeTab !== 'guestbook' && activeTab !== 'booth') ? "border-[3px] shadow-2xl bg-white/10 backdrop-blur-sm" : ""
             ].join(' ')}
             style={(activeTab !== 'upload' && activeTab !== 'gallery' && activeTab !== 'guestbook' && activeTab !== 'booth') ? { borderColor: accent } : undefined}
@@ -610,7 +589,7 @@ export const GuestMediaUpload: React.FC = () => {
 
           {showDate && (
             <span
-              className="mt-6 inline-block rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-[11px] uppercase tracking-[0.22em] text-white/85 backdrop-blur-sm"
+              className="mt-2 inline-block rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-[11px] uppercase tracking-[0.22em] text-white/85 backdrop-blur-sm"
             >
               {(() => {
                 const d = new Date(gallery.event_date);
@@ -621,37 +600,16 @@ export const GuestMediaUpload: React.FC = () => {
             </span>
           )}
 
-          <h1 className="mt-5 text-4xl sm:text-6xl font-semibold leading-[1.1] tracking-tight text-white">
+          <h1 className="mt-3 text-2xl sm:text-3xl font-semibold leading-[1.1] tracking-tight text-white">
             {displayTitle}
           </h1>
 
-          <p className="mt-4 text-base sm:text-lg text-white/80 max-w-md leading-relaxed">
-            Help us capture every memory from today
-          </p>
-
-          <Button
-            type="button"
-            onClick={scrollToTabSection}
-            className={`lv-premium-shade mt-5 h-14 px-8 rounded-full text-white text-base font-semibold shadow-xl ${publicUploadStyles.heroUploadAction}`}
-          >
-            <Upload className="h-5 w-5 mr-2" />
-            {heroButtonLabel}
-          </Button>
         </div>
 
-        <button
-          type="button"
-          onClick={scrollToExplore}
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 text-white/75 hover:text-white transition-colors"
-          aria-label="Scroll to explore"
-        >
-          <span className="text-[10px] uppercase tracking-[0.35em]">Explore</span>
-          <ChevronDown className="h-5 w-5 animate-bounce" />
-        </button>
       </header>
 
       {/* ---------- TABS + CONTENT ---------- */}
-      <div id="gallery-explore" className="px-4 py-10 scroll-mt-4 min-h-screen" style={{ backgroundColor: '#000000' }}>
+      <div id="gallery-explore" className="px-4 pt-1 pb-6 scroll-mt-4" style={{ backgroundColor: '#000000' }}>
       {(() => {
         const uploadOn = gallery.guest_upload_enabled !== false;
         const galleryOn = gallery.gallery_view_enabled !== false;
@@ -724,11 +682,6 @@ export const GuestMediaUpload: React.FC = () => {
         <div id="guest-tab-section" className="scroll-mt-24" />
 
 
-        {current === 'upload' && (
-          <p className="text-center text-base mb-6 leading-relaxed whitespace-pre-line text-white">
-            {displayWelcome}
-          </p>
-        )}
 
 
         {current === 'gallery' && token && (
@@ -752,7 +705,13 @@ export const GuestMediaUpload: React.FC = () => {
 
 
         {current === 'upload' && (
-        <section className={`p-6 sm:p-7 space-y-7 rounded-2xl ${publicUploadStyles.uploadPanel}`} data-public-upload-surface="form">
+        <section className={`p-4 sm:p-5 space-y-4 rounded-2xl ${publicUploadStyles.uploadPanel}`} data-public-upload-surface="form">
+          <div className="space-y-3">
+            <Label htmlFor="g-name" className={`text-lg font-bold block ${publicUploadStyles.sectionHeading}`}>
+              {t('photoBoothSession.nameLabel')} <span className={publicUploadStyles.requiredMark} aria-hidden="true">*</span>
+            </Label>
+            <Input id="g-name" required aria-required="true" className={`h-14 text-base mt-1 rounded-xl px-4 ${publicUploadStyles.field}`} value={name} onChange={e => setName(e.target.value)} placeholder="Enter your full name" />
+          </div>
 
           {(() => {
             const photosFull = !!usage && usage.photos_used >= usage.max_photos;
@@ -766,7 +725,6 @@ export const GuestMediaUpload: React.FC = () => {
             return (
           <div className="space-y-3">
             <Label className={`text-lg font-bold block ${publicUploadStyles.sectionHeading}`}>Upload Photos and Videos</Label>
-            <p className={`text-sm ${publicUploadStyles.secondaryText}`}>Help the couple or host capture special memories.</p>
 
             {anyFull && (
               <div className={`mb-4 flex items-start gap-2 rounded-xl border p-4 text-sm ${publicUploadStyles.capacityNotice}`}>
@@ -802,6 +760,11 @@ export const GuestMediaUpload: React.FC = () => {
                     ? <><AlertCircle className="h-5 w-5 mr-2" /> Gallery full</>
                     : <><Upload className="h-5 w-5 mr-2" /> Choose Photos or Videos</>}
             </Button>
+
+            <p className={`text-xs leading-relaxed ${publicUploadStyles.secondaryText}`}>
+              {t('mediaMobile.photoLimits', {bytes: formatBytes(gallery.max_photo_bytes), formats: gallery.allowed_photo_mimes.map(type => type.split('/')[1].toUpperCase()).join(', ')})}<br />
+              {t('mediaMobile.videoLimits', {bytes: formatBytes(gallery.max_video_bytes), minutes: gallery.max_video_duration_sec / 60, formats: gallery.allowed_video_mimes.map(type => type.split('/')[1].toUpperCase()).join(', ')})}
+            </p>
 
             {(awaitingPicker || validating) && (
               <div className={`mt-2 text-sm flex items-center gap-1.5 ${publicUploadStyles.secondaryText}`}>
@@ -917,13 +880,7 @@ export const GuestMediaUpload: React.FC = () => {
             </select>
           </div>
 
-          <div className="space-y-3">
-            <Label htmlFor="g-name" className={`text-lg font-bold block ${publicUploadStyles.sectionHeading}`}>
-              Your Full Name <span className={publicUploadStyles.requiredMark} aria-hidden="true">*</span>
-            </Label>
-            <p className={`text-sm ${publicUploadStyles.secondaryText}`}>So the couple knows who shared these memories</p>
-            <Input id="g-name" className={`h-14 text-base mt-1 rounded-xl px-4 ${publicUploadStyles.field}`} value={name} onChange={e => setName(e.target.value)} placeholder="Enter your full name" />
-          </div>
+
 
           <div className="pt-1">
             <Button

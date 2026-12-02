@@ -1,0 +1,11 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {PGlite} from 'file:///E:/ChatGPT/wedding-waitress/backup-review-20261111/runtime-cache/retention-sql-test/node_modules/@electric-sql/pglite/dist/index.js';
+const db=new PGlite();const checks=[];try{
+ await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS; CREATE TABLE public.event_media_items(id uuid PRIMARY KEY, original_bytes text); GRANT USAGE ON SCHEMA public TO anon,authenticated,service_role;');
+ await db.exec(fs.readFileSync('supabase/migrations/20261202084208_gallery_video_playback_derivatives.sql','utf8'));checks.push('Migration applies without changing original tables.');
+ for(const role of ['anon','authenticated']){await db.exec('SET ROLE '+role);await assert.rejects(()=>db.query('SELECT * FROM public.gallery_video_playback'),/permission denied/);await db.exec('RESET ROLE');checks.push(role+' cannot read private processor state.');}
+ const id='00000000-0000-4000-8000-000000000001';await db.query('INSERT INTO public.event_media_items VALUES ($1,$2)',[id,'unchanged original']);await db.exec('SET ROLE service_role');await db.query('INSERT INTO public.gallery_video_playback(item_id,processor_id) VALUES($1,$2)',[id,'private-processor']);await db.exec('RESET ROLE');
+ await assert.rejects(()=>db.query('INSERT INTO public.gallery_video_playback(item_id) VALUES($1)',[id]),/duplicate key/);checks.push('Unique item reservation prevents duplicate viewing-copy jobs.');
+ assert.equal((await db.query('SELECT original_bytes FROM public.event_media_items')).rows[0].original_bytes,'unchanged original');checks.push('Original bytes remain unchanged.');
+ await db.query('DELETE FROM public.event_media_items WHERE id=$1',[id]);const job=(await db.query('SELECT item_id,processor_id FROM public.gallery_video_playback')).rows[0];assert.equal(job.item_id,null);assert.equal(job.processor_id,'private-processor');checks.push('Deletion retains the private processor id for reliable remote cleanup.');
+ fs.writeFileSync('E:/ChatGPT/wedding-waitress/media-mobile-20261202/migration-checks.json',JSON.stringify({passed:true,engine:'local PGlite PostgreSQL',customerData:false,checks},null,2));console.log(JSON.stringify({passed:true,checks:checks.length}));
+}finally{await db.close();}

@@ -1,3 +1,5 @@
+declare const EdgeRuntime: { waitUntil(task: Promise<unknown>): void };
+import {playbackLinks,refreshPlaybackJobs} from '../_shared/gallery-video-playback.ts';
 import {createWishAccess} from '../_shared/video-wishes-access.ts';
 import {isGeneralGalleryItem} from '../_shared/gallery-public-media.ts';
 import {guestbookMemoryPoster} from '../_shared/guestbook-memory-poster.ts';
@@ -95,6 +97,17 @@ Deno.serve(async (req) => {
       signed = items
         .map((r) => ({ ...r, signed_url: map.get(r.storage_path) || '' }))
         .filter((r) => r.signed_url.length > 0);
+    }
+
+    // Process only ids returned by the approved, token/password-authorized feed.
+    const videos = signed.filter(item => item.kind === 'video');
+    if (videos.length) {
+      const {data:jobs,error:jobError} = await supabase.from('gallery_video_playback').select('*').in('item_id',videos.map(item => item.id));
+      if (!jobError) {
+        const byId = new Map((jobs || []).map((job:any) => [job.item_id, job]));
+        signed = signed.map(item => ({...item,...playbackLinks(byId.get(item.id)),...(item.kind === 'video' ? {playback_status:(byId.get(item.id) as any)?.status || 'pending'} : {})}));
+        EdgeRuntime.waitUntil(refreshPlaybackJobs(supabase,videos,jobs || []));
+      }
     }
 
     // Video Wishes are private by default and independently approved for each surface.

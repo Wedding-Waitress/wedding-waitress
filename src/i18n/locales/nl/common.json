@@ -51,5 +51,20 @@
     "namePlaceholder": "bijv. Sara de Vries",
     "partial": "{{saved}} van {{total}} afbeeldingen opgeslagen. Tik op Downloaden en opslaan om de resterende afbeeldingen opnieuw te proberen. Opgeslagen foto's worden niet opnieuw geüpload.",
     "captureFailed": "Er kon geen camerabeeld worden vastgelegd. Probeer de fotosessie opnieuw."
+  },
+  "mediaMobile": {
+    "start": "Start",
+    "saveTitle": "Origineel opslaan",
+    "prepare": "Voorbereiden voor Foto’s / Delen",
+    "nativeSave": "Opslaan of delen",
+    "files": "Opslaan in Bestanden",
+    "saveHint": "Je apparaat bepaalt welke opslagopties beschikbaar zijn.",
+    "largeHint": "Sla grote originelen op in Bestanden om te voorkomen dat de hele video in het geheugen wordt geladen.",
+    "videoError": "Deze video kon niet worden afgespeeld. Probeer opnieuw of sla het origineel op.",
+    "videoProcessing": "Een compatibele video wordt voorbereid…",
+    "downloadStarted": "Download aangevraagd. Je kunt dit venster sluiten en verder bladeren.",
+    "flip": "Wisselen",
+    "photoLimits": "Foto’s: maximaal {{bytes}} · {{formats}}",
+    "videoLimits": "Video’s: maximaal {{bytes}} · {{minutes}} minuten · {{formats}}"
   }
 }

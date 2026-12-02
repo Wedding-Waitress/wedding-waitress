@@ -51,5 +51,20 @@
     "namePlaceholder": "例：山田花子",
     "partial": "{{total}} 枚中 {{saved}} 枚を保存しました。「ダウンロードして保存」をタップして残りを再試行してください。保存済みの写真は再アップロードされません。",
     "captureFailed": "カメラの画像を撮影できませんでした。撮影をやり直してください。"
+  },
+  "mediaMobile": {
+    "start": "開始",
+    "saveTitle": "オリジナルを保存",
+    "prepare": "写真への保存・共有を準備",
+    "nativeSave": "保存または共有",
+    "files": "ファイルに保存",
+    "saveHint": "利用できる保存方法は端末によって異なります。",
+    "largeHint": "大きなオリジナルファイルは、動画全体をメモリに読み込まないよう「ファイルに保存」をご利用ください。",
+    "videoError": "この動画を再生できませんでした。再試行するか、オリジナルを保存してください。",
+    "videoProcessing": "対応する動画を準備しています…",
+    "downloadStarted": "ダウンロードをリクエストしました。この画面を閉じて閲覧を続けられます。",
+    "flip": "切替",
+    "photoLimits": "写真：最大 {{bytes}} · {{formats}}",
+    "videoLimits": "動画：最大 {{bytes}} · {{minutes}} 分 · {{formats}}"
   }
 }

@@ -1,3 +1,4 @@
+import {cleanupPlaybackJobs} from '../_shared/gallery-video-playback.ts';
 import { guardSuspendedCustomer } from '../_shared/suspension-guard.ts';
 // Authoritative deletion for general gallery media (shared photos/videos + Digital Photo Booth).
 //
@@ -72,6 +73,7 @@ Deno.serve(async (req) => {
     const paths = rows.map((r) => r.storage_path).filter(Boolean);
     if (paths.length > 0) {
       const admin = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+      await cleanupPlaybackJobs(admin);
       const { error: storageErr } = await admin.storage.from('event-media').remove(paths);
       if (storageErr) {
         storageFailedPaths = paths;

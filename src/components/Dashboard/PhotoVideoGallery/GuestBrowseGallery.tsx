@@ -15,6 +15,7 @@ import { categoryOf, isPublicGalleryMedia } from '@/lib/mediaPrivacy';
 import { orderPhotoBoothItems } from '@/lib/photoBoothSessions';
 import { GuestbookMessageCardPreview } from './GuestbookMessageCardPreview';
 import { GuestGalleryThumbnail } from './GuestGalleryThumbnail';
+import { GuestSaveOriginal } from './GuestSaveOriginal';
 import { GuestGalleryMedia } from './GuestGalleryMedia';
 
 export interface BrowseItem {
@@ -25,6 +26,10 @@ export interface BrowseItem {
   caption: string | null;
   uploaded_at: string | null;
   signed_url: string;
+  byte_size?: number;
+  playback_url?: string;
+  thumbnail_url?: string;
+  playback_status?: string;
   storage_path?: string;
   source_category?: string | null;
   share_photo_seq?: number | null;
@@ -72,6 +77,8 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [saveOriginal, setSaveOriginal] = useState(false);
+  useEffect(() => setSaveOriginal(false), [openId]);
   const [mediaAttempt, setMediaAttempt] = useState(0);
   const openIndex = openId === null ? null : items.findIndex(item => item.id === openId);
   const feedRequest = useRef(0);
@@ -248,13 +255,8 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
       await downloadGuestbookMessagePdf({ name: current.uploader_name, message: current.caption || '', at: current.uploaded_at }, { name: eventName, date: eventDate });
       return;
     }
-    const shared = sharedMediaFilename(current as any, eventName);
-    if (shared) {
-      downloadSignedUrl(current.signed_url, shared);
-      return;
-    }
-    const ext = current.kind === 'audio' ? (current.mime_type.includes('mp4') ? 'm4a' : 'webm') : current.kind === 'video' ? 'mp4' : 'jpg';
-    downloadSignedUrl(current.signed_url, `memory-${current.id.slice(0, 8)}.${ext}`);
+    setSlideshow(false);
+    setSaveOriginal(true);
   };
 
   const deleteCurrent = async () => {
@@ -335,6 +337,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
 
       {current && createPortal(
         <div ref={lightboxRef} className="fixed inset-0 z-[100] bg-black" role="dialog" aria-modal="true">
+          {saveOriginal && <GuestSaveOriginal key={current.id} item={current} filename={sharedMediaFilename(current as any, eventName) || current.storage_path?.split('/').pop() || ('memory-' + current.id.slice(0, 8) + (current.kind === 'photo' ? '.jpg' : current.kind === 'audio' ? '.webm' : '.mp4'))} onClose={() => setSaveOriginal(false)} />}
           {/* Full-bleed media */}
           {current.source_category === 'guestbook_text' ? (
             <div className="absolute inset-x-0 top-16 bottom-20 overflow-y-auto flex justify-center">

@@ -51,5 +51,20 @@
     "namePlaceholder": "Ví dụ: Nguyễn Thị Lan",
     "partial": "Đã lưu {{saved}} trên {{total}} ảnh. Nhấn Tải xuống và lưu để thử lại các ảnh còn lại. Ảnh đã lưu sẽ không được tải lên lần nữa.",
     "captureFailed": "Không thể chụp ảnh từ camera. Vui lòng thử lại phiên chụp."
+  },
+  "mediaMobile": {
+    "start": "Bắt đầu",
+    "saveTitle": "Lưu bản gốc",
+    "prepare": "Chuẩn bị lưu vào Ảnh / Chia sẻ",
+    "nativeSave": "Lưu hoặc chia sẻ",
+    "files": "Lưu vào Tệp",
+    "saveHint": "Thiết bị của bạn quyết định các tùy chọn lưu khả dụng.",
+    "largeHint": "Với bản gốc lớn, hãy dùng Lưu vào Tệp để tránh tải toàn bộ video vào bộ nhớ.",
+    "videoError": "Không thể phát video này. Hãy thử lại hoặc lưu bản gốc.",
+    "videoProcessing": "Đang chuẩn bị video tương thích…",
+    "downloadStarted": "Đã yêu cầu tải xuống. Bạn có thể đóng bảng này và tiếp tục xem.",
+    "flip": "Đổi",
+    "photoLimits": "Ảnh: tối đa {{bytes}} · {{formats}}",
+    "videoLimits": "Video: tối đa {{bytes}} · {{minutes}} phút · {{formats}}"
   }
 }
