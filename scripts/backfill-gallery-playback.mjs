@@ -3,6 +3,8 @@
 import fs from 'node:fs';import {loadEnv} from 'vite';
 const cache='E:/ChatGPT/wedding-waitress/backup-review-20261111/runtime-cache',evidence='E:/ChatGPT/wedding-waitress/media-mobile-20261202';
 const env=loadEnv('production','E:/Website Projects/wedding-waitress','VITE_');
+if(env.VITE_SUPABASE_URL!=='https://xytxkidpourwdbzzwcdp.supabase.co')throw Error('Unexpected private media project');
+
 const links=JSON.parse(fs.readFileSync(cache+'/media-mobile-gallery-links.private.json','utf8'));
 const report={physicalDevices:false,existingOriginalsModified:false,rounds:[],errors:[]};
 async function read(token){const response=await fetch(env.VITE_SUPABASE_URL+'/functions/v1/gallery-live-feed',{method:'POST',headers:{apikey:env.VITE_SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({token}),signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error('FEED_HTTP_'+response.status);return response.json();}

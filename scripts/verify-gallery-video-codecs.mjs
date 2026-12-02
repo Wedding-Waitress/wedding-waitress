@@ -1,6 +1,8 @@
 // Bounded metadata inspection only: no entire originals, media frames or access links are saved.
 import fs from 'node:fs';import {loadEnv} from 'vite';
 const cache='E:/ChatGPT/wedding-waitress/backup-review-20261111/runtime-cache',env=loadEnv('production','E:/Website Projects/wedding-waitress','VITE_');
+if(env.VITE_SUPABASE_URL!=='https://xytxkidpourwdbzzwcdp.supabase.co')throw Error('Unexpected private media project');
+
 const links=JSON.parse(fs.readFileSync(cache+'/media-mobile-gallery-links.private.json','utf8'));
 const report={originalsModified:false,entireVideosDownloaded:false,examined:0,codecs:{},movieMetadataAfterPayload:0,metadataBytes:0,unclassified:0};
 async function range(url,start,end){const r=await fetch(url,{headers:{Range:'bytes='+start+'-'+end},signal:AbortSignal.timeout(20000)});if(r.status!==206){await r.body?.cancel();throw Error('RANGE_HTTP_'+r.status);}const b=Buffer.from(await r.arrayBuffer());if(b.length>end-start+1)throw Error('RANGE_EXCEEDED');report.metadataBytes+=b.length;return b;}
