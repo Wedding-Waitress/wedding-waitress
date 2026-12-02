@@ -24,6 +24,12 @@ const stamp=fs.statSync(path.join(built,'index.html')).mtimeMs;
 let newAssets=0;
 function collect(folder){for(const entry of fs.readdirSync(folder,{withFileTypes:true})){const source=path.join(folder,entry.name);if(entry.isDirectory())collect(source);else if(fs.statSync(source).mtimeMs>=stamp-60000){put(path.relative(built,source),source);newAssets++;}}}
 collect(path.join(built,'assets'));
+// Netlify consumes these files, so they do not appear in the published file API.
+for(const control of ['_headers','_redirects']){
+  const source=path.resolve('public',control);
+  if(!fs.existsSync(source))throw Error('Missing existing routing control '+control);
+  fs.copyFileSync(source,safeTarget(control));
+}
 const newHtml=fs.readFileSync(path.join(built,'index.html'),'utf8');
 const scriptTag=newHtml.match(/<script\b[^>]*type="module"[^>]*>[\s\S]*?<\/script>/)?.[0];
 const newEntry=scriptTag?.match(/src="([^"]+)"/)?.[1];
