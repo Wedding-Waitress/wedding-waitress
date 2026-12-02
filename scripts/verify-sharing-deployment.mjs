@@ -13,6 +13,7 @@ const response=await fetch(target+packageInfo.newEntry);assert.equal(response.st
 const bytes=Buffer.from(await response.arrayBuffer());const local=fs.readFileSync(packageInfo.output+packageInfo.newEntry);
 assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),crypto.createHash('sha256').update(local).digest('hex'));
 report.entrySha256Matches=true;
+report.entrySha256=crypto.createHash('sha256').update(bytes).digest('hex');
 const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disk-cache-dir='+cache+'/media-final-browser-cache']});
 try{
   for(const width of [390,768,1280]){
