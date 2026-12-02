@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-02",
+  "scope": "Photo & Video Sharing final original-saving and layout corrections",
+  "status": "Published; physical iPhone Photos and Files saving still requires owner testing",
+  "production": {
+    "url": "https://weddingwaitress.com.au",
+    "deploy": "6b0ffacffe38acfa29078e09",
+    "state": "ready",
+    "publishingLocked": true,
+    "entry": "/assets/index-CCMFnDyK.js",
+    "entrySha256": "9c0b31b66dff295ae0be06644523c417a125d863df27a6987655e2c2e0c6d0ce",
+    "codeCommit": "21d28f234d7c6b0a688931a8673178c58df93e54",
+    "verificationCommit": "5fb954f6b",
+    "branch": "codex/media-save-layout-20261202",
+    "githubPushed": true
+  },
+  "fixed": [
+    "Removed the normal Save Original modal. Download invokes native file sharing directly when the selected original is ready. Only one inline action remains when a slow fetch outlasts browser user activation.",
+    "Only the selected photo is prepared, after its visible image loads; preparation aborts on navigation. Slideshow does not prefetch original files. Native file preparation is bounded to 32 MB. Large videos use streaming attachment downloads.",
+    "Original JPEG/PNG bytes are preserved in Blob-backed native Files, with image MIME and signature checks. Native sharing cancellation retains the same gallery item and position.",
+    "Removed hidden download frames; attachment fallbacks use a checked original URL in the same document. The original HTTPS photograph supports native touch-and-hold Save Image.",
+    "Restored the exact earlier responsive round-logo classes across Upload, Gallery, Guestbook and Photo Booth using Git 74adbdc16 and its immutable deployment as the baseline.",
+    "Restored original Photo Booth camera height and all four captured-card dimensions. The live camera spans the brown container width with proportional object-cover rendering and no side borders.",
+    "Preserved name-first input, four photos with eight-second countdown, Flip/Start/Cancel controls and existing branding."
+  ],
+  "tested": {
+    "automated": {
+      "total": 162,
+      "passed": 162,
+      "failed": 0,
+      "applicationTypes": true,
+      "scopedNewTestTypes": true,
+      "publicTranslationStructure": {
+        "catalogues": 101,
+        "languages": 13
+      }
+    },
+    "browser": {
+      "engine": "Installed desktop Chrome, headless; mobile and tablet viewport emulation",
+      "physicalDevices": false,
+      "syntheticData": true,
+      "checks": [
+        "500-item gallery: bounded previews and 180 fullscreen next/previous transitions",
+        "Mixed-photo/video slideshow advances after photos and playable video",
+        "Direct native file-share request preserves JPEG bytes; cancellation retains the same item without a popup",
+        "2.8 MB JPEG and interrupted 14 MB upload: original bytes, final-save retry, no duplicate objects",
+        "Written, audio and video Guestbook: save, native recording, preview and playback",
+        "Repeated Photo Booth reopening and camera flipping keep stable, full-width preview geometry",
+        "Camera remains live for all four captures; distinct captures and final strip complete",
+        "Section switching releases active camera and does not reset the guest route",
+        "Eight simultaneous guests across four 500-item events, tablet and desktop viewports",
+        "Concurrent photo/video uploads while six guests browse, with modeled mobile latency and bandwidth"
+      ],
+      "crashes": 0,
+      "pageErrors": 0,
+      "originalLayoutComparisonWidths": [
+        320,
+        390,
+        768,
+        1280
+      ],
+      "logosComparedInAllFourTabs": true,
+      "originalCameraAndCardDimensionsMatched": true,
+      "nativeShareInterface": "Stubbed to inspect original File payload and cancellation; not an OS share-sheet or Photos-library test",
+      "jpegPayloadSha256Unchanged": true,
+      "existingGuestEnglishLanguageBehaviorPreservedAcross13StoredPublicPreferences": true
+    },
+    "candidate": {
+      "passed": true,
+      "exactAssetSha256": true,
+      "threeActualGalleriesReadOnly": true
+    },
+    "production": {
+      "passed": true,
+      "widths": [
+        390,
+        768,
+        1280
+      ],
+      "exactAssetSha256": true,
+      "threeActualGalleriesReadOnly": true,
+      "actualOriginalJpegSharePayloads": [
+        {
+          "bytes": 1541599,
+          "mime": "image/jpeg",
+          "width": 1848,
+          "height": 4000
+        },
+        {
+          "bytes": 3049337,
+          "mime": "image/jpeg",
+          "width": 4032,
+          "height": 3024
+        },
+        {
+          "bytes": 2586052,
+          "mime": "image/jpeg",
+          "width": 3024,
+          "height": 4032
+        }
+      ],
+      "privateCloudflarePlayback": true,
+      "crashes": 0,
+      "pageErrors": 0
+    }
+  },
+  "protected": {
+    "noBackendChangesInThisCorrection": true,
+    "cloudflareProcessingThumbnailsPrivatePlaybackAndRenewalPreserved": true,
+    "existingVideoLimitBytes": 2147483648,
+    "existingMaximumDurationSeconds": 300,
+    "existingLimitConfigurationAndPriorInfrastructureProofRetained": true,
+    "customerMediaAndGuestbookAndEventsUnchanged": true,
+    "integrity": {
+      "media": {
+        "count": 396,
+        "fingerprint": "b9cfc779cd00791fec1b52ed95144b6a"
+      },
+      "guestbook": {
+        "count": 12,
+        "fingerprint": "b69aa202fb569f86fd399735c2d9868f"
+      },
+      "storageObjects": {
+        "count": 473,
+        "fingerprint": "27b594e9e078eb350d93e62c04e0c218"
+      },
+      "events": {
+        "count": 6,
+        "fingerprint": "42126116483a0d44484b8ee5773f60b1"
+      }
+    },
+    "unrelatedPublicPagesAndDesignPreserved": true,
+    "oldHashedAssetsRetainedForOpenGuestTabs": true,
+    "noAppleRedesign": true,
+    "noNewFeatures": true
+  },
+  "rollback": {
+    "previousDeploy": "6b0fedebd9b8f517143de50c",
+    "previousDeployReady": true,
+    "gitTag": "backup/media-save-layout-before-20261202",
+    "sourceCommit": "3fbeb5c7faebd0368774bb770a958a5167949ba4",
+    "databaseOrOriginalMediaRollbackRequired": false
+  },
+  "backups": {
+    "sourceFilesBeforeReport": 35,
+    "remoteSha256Verified": true,
+    "pendingCheckpointsAtPreCleanup": 0,
+    "unresolvedCaptureOrUploadErrors": false,
+    "evidenceDirectory": "E:/ChatGPT/wedding-waitress/media-save-layout-20261202",
+    "finalReportCheckpoint": "Verify after Git commit using verify-source-backup.mjs and automatic-backup/STATUS.json"
+  },
+  "cleanup": {
+    "completed": true,
+    "reclaimedBytes": 5743669248,
+    "reclaimedGiB": 5.35,
+    "scope": [
+      "E:\\Codex\\approved-qr-seating-20261128\\artifacts\\media-mobile-20261202",
+      "E:\\ChatGPT\\wedding-waitress\\backup-review-20261111\\runtime-cache\\media-mobile-20261202",
+      "E:\\ChatGPT\\wedding-waitress\\backup-review-20261111\\runtime-cache\\media-save-layout-20261202",
+      "E:\\ChatGPT\\wedding-waitress\\backup-review-20261111\\runtime-cache\\media-mobile-browser-cache",
+      "E:\\ChatGPT\\wedding-waitress\\backup-review-20261111\\runtime-cache\\media-mobile-live-cache",
+      "E:\\ChatGPT\\wedding-waitress\\backup-review-20261111\\runtime-cache\\media-mobile-downloads",
+      "E:\\ChatGPT\\wedding-waitress\\backup-review-20261111\\runtime-cache\\media-save-layout-language-cache"
+    ],
+    "temporaryPrivateGalleryLinksRemoved": true,
+    "canonicalSourceGitDependenciesAutomaticBackupAndRecoveryPreserved": true
+  },
+  "requiresPhysicalTesting": [
+    "On the owner iPhone, refresh the existing gallery once, open a photo, tap Download, select Save Image and confirm the original appears in Photos. The OS write cannot be verified from this PC.",
+    "Confirm native Files saving and large original-video downloads in iPhone Safari and Chrome. If browser user activation expires during preparation, one inline Save Original gesture is required.",
+    "Confirm live camera through shots two, three and four, camera flip and Guestbook microphone/camera permissions on the physical iPhone.",
+    "Confirm real Wi-Fi/mobile-data transitions, lock/background/resume and Android/tablet browser behavior. Network throttling and responsive emulation are not physical-device tests."
+  ],
+  "limitsOfEvidence": [
+    "No physical iPhone, Android or tablet was available. Native Photos/Files saving and OS share-sheet actions are unverified.",
+    "No browser crash reproduced in the scoped headless-Chrome checks; this does not certify every OS-level browser condition.",
+    "Concurrent load exercised eight guests across four 500-item synthetic galleries, with two concurrent uploads and modeled bandwidth/latency. A 100-event capacity benchmark was not performed.",
+    "A real 2 GB five-minute upload was not repeated in this correction. Existing infrastructure configuration and previous limit/recovery checks were retained; current 2.8 MB and interrupted 14 MB original upload regressions passed.",
+    "The previous verified 46-video processing/privacy and secure-link renewal evidence was retained; the unchanged backend was not redeployed."
+  ]
+}
