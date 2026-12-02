@@ -1,0 +1,398 @@
+{
+  "date": "2026-12-02",
+  "status": "Published and production smoke checks passed",
+  "url": "https://weddingwaitress.com.au",
+  "applicationCommit": "6879bb00edc2c018e00314dd81516cf59e1ed644",
+  "branch": "codex/media-stability-20261202",
+  "deployment": {
+    "site_id": "61e19ca1-620a-4431-9b50-39d90a8c94b6",
+    "site_name": "weddingwaitress",
+    "deploy_id": "6b0fd3188ae94ad8cbb9acf5",
+    "deploy_url": "https://6b0fd3188ae94ad8cbb9acf5--weddingwaitress.netlify.app",
+    "logs": "https://app.netlify.com/projects/weddingwaitress/deploys/6b0fd3188ae94ad8cbb9acf5",
+    "function_logs": "https://app.netlify.com/projects/weddingwaitress/logs/functions",
+    "edge_function_logs": "https://app.netlify.com/projects/weddingwaitress/logs/edge-functions",
+    "url": "https://weddingwaitress.com.au"
+  },
+  "publishingProtection": {
+    "deploy": "6b0fd3188ae94ad8cbb9acf5",
+    "locked": true,
+    "previousDeploy": "6b0a5dacd77fbff9f0a189f5"
+  },
+  "productionVerification": {
+    "url": "https://weddingwaitress.com.au",
+    "kind": "production",
+    "realDevices": false,
+    "widths": [
+      {
+        "width": 390,
+        "galleryOpened": true,
+        "imageDecoded": true,
+        "fullscreenNavigation": true,
+        "sectionRetainedAfterReload": true
+      },
+      {
+        "width": 768,
+        "galleryOpened": true,
+        "imageDecoded": true,
+        "fullscreenNavigation": true,
+        "sectionRetainedAfterReload": true
+      },
+      {
+        "width": 1280,
+        "galleryOpened": true,
+        "imageDecoded": true,
+        "fullscreenNavigation": true,
+        "sectionRetainedAfterReload": true
+      }
+    ],
+    "pageErrors": [],
+    "customerDataTouched": false,
+    "entrySha256Matches": true,
+    "entrySha256": "658f97f4a085054e7161374ce03673250f3653fcc0c5bef5868de8c19b7661bd",
+    "passed": true
+  },
+  "scope": "Existing Photo & Video Sharing only; no design refresh or unrelated page changes.",
+  "checks": {
+    "appStability": {
+      "fixed": [
+        "Background upload completion no longer forces Gallery visitors back to the upload receipt/home view.",
+        "Selected section retained through reload.",
+        "Offscreen media and inactive players released; metadata and recording resources cleaned up.",
+        "Secure media URL renewal preserves player position and playing/paused state."
+      ],
+      "chrome": "500-item fixture gallery and 180 fullscreen transitions passed without renderer crashes/page errors. Historical physical-device crash cause cannot be conclusively established by this automation."
+    },
+    "uploads": {
+      "fixed": [
+        "Transient upload and finalization retry recovery with stable reservations and no duplicate objects.",
+        "2.8 MB JPEG fixture and interrupted 14 MB JPEG passed original-byte comparison.",
+        "Strict five-minute duration validation including MP4/MOV container metadata; unknown duration no longer bypasses validation.",
+        "Original downloads use the native download path for signed storage URLs without loading up to 2 GB into a JavaScript Blob."
+      ],
+      "limitBytes": 2147483648,
+      "durationSeconds": 300,
+      "storageVerification": {
+        "passed": true,
+        "before": {
+          "existing_migration": null,
+          "media": {
+            "count": 396,
+            "fingerprint": "372a414a9ebd4786f4b99f1dcdb41bd4"
+          },
+          "guestbook": {
+            "count": 12,
+            "fingerprint": "56e8994899ab83f2d7c056368d3ac3ea"
+          },
+          "objects": {
+            "count": 473,
+            "fingerprint": "4d90e23a0c2a42f539b227e85b5b555e"
+          }
+        },
+        "after": {
+          "migration": {
+            "version": "20261202080203",
+            "name": "increase_guest_video_file_allowance"
+          },
+          "limits": [
+            {
+              "max_video_bytes": 2147483648,
+              "max_video_duration_sec": 300,
+              "max_photos": 5000,
+              "max_videos": 100,
+              "max_total_bytes": 214748364800,
+              "events": 5
+            }
+          ],
+          "new_event_default": "'2147483648'::bigint",
+          "media": {
+            "count": 396,
+            "fingerprint": "372a414a9ebd4786f4b99f1dcdb41bd4"
+          },
+          "guestbook": {
+            "count": 12,
+            "fingerprint": "56e8994899ab83f2d7c056368d3ac3ea"
+          },
+          "objects": {
+            "count": 473,
+            "fingerprint": "4d90e23a0c2a42f539b227e85b5b555e"
+          },
+          "bucket": {
+            "file_size_limit": null,
+            "public": false,
+            "allowed_mime_types": null
+          }
+        },
+        "databaseSizeBytes": 2147483648,
+        "maximumDurationSeconds": 300,
+        "globalStorageLimitPreviouslyVerified": "500 GiB",
+        "customerDataFingerprintsUnchanged": true
+      },
+      "limitations": [
+        "No actual 2 GB production upload performed.",
+        "Historical failed selections were not recovered or removed.",
+        "Native file saving could not be verified in this installed headless Chrome environment; the independent attachment control also cancelled."
+      ]
+    },
+    "gallery": {
+      "passed": [
+        "500-item photo/video fixture gallery.",
+        "Fullscreen previous/next and video playback.",
+        "Mixed photo/video slideshow and stable timing during feed refresh.",
+        "Renewed secure URL retains the same player and playback state."
+      ]
+    },
+    "guestbook": {
+      "passed": [
+        "Write message and save.",
+        "Audio recording, preview, save and playback.",
+        "Video recording, preview, save and playback.",
+        "Section changes release camera and microphone."
+      ],
+      "backend": "Isolated synthetic API fixtures; no customer messages submitted."
+    },
+    "photoBooth": {
+      "passed": "All four photographs retain a live camera preview and produce the finished strip using Chrome simulated camera input."
+    },
+    "performanceCompatibility": {
+      "passed": "Eight simultaneous guests across four synthetic 500-item events; two concurrent uploads while six guests browse; modeled 120 ms latency, 1 MB/s download and 256 KB/s upload; 390/768/1280 px viewport checks.",
+      "limitations": [
+        "Not a 100-event production load certification.",
+        "No physical iPhone, Android or tablet testing; no Safari/WebKit test.",
+        "No actual Wi-Fi or mobile-data field testing."
+      ]
+    },
+    "publication": {
+      "passed": [
+        "Production deployment ready and locked.",
+        "Deployed entry SHA-256 matches the tested release candidate.",
+        "85 redirect rules, 32 header rules and existing edge function preserved.",
+        "Production gallery navigation, image decoding, fullscreen and section reload checks passed."
+      ],
+      "customerData": "Migration only raises the video allowance. Before/after migration fingerprints identical for 396 event media records, 12 guestbook messages and 473 event-media storage objects. Post-publication counts reconfirmed unchanged; browser checks used isolated fixtures.",
+      "rollback": {
+        "previousDeploy": "6b0a5dacd77fbff9f0a189f5",
+        "sourceCommit": "99b37ec7cc1a9179a481d0f2cfeac806ed95778d",
+        "productionLocked": true,
+        "gitContinuousDeployment": true,
+        "method": "Revert the scoped source changes and redeploy the retained baseline; no media deletion or storage transformation is involved.",
+        "databaseRollback": "The migration only raises a per-video allowance. Leave stored media intact; revert allowance defaults separately only if needed."
+      }
+    }
+  },
+  "tests": {
+    "previouslyVerifiedReused": 106,
+    "additionalUniqueRegressionTests": 17,
+    "totalUnique": 123,
+    "applicationTypes": "passed",
+    "newTestTypes": "passed",
+    "productionBuild": "passed",
+    "wholeRepositoryTypes": "Not claimed; unrelated existing test-type failures were outside this scope."
+  },
+  "manualDeviceChecks": [
+    "On iPhone/Safari and Android, navigate sections and fullscreen previous/next without reset.",
+    "Upload a near-limit original video of at most five minutes and confirm original download to device.",
+    "Interrupt and resume uploads over actual Wi-Fi/mobile data; check for duplicates.",
+    "Record, preview, save and play audio/video guestbook messages.",
+    "Confirm the live camera remains visible for all four photo booth photographs.",
+    "Exercise a mixed photo/video slideshow and check sustained memory/crash behaviour on physical devices."
+  ],
+  "backup": {
+    "passed": true,
+    "pendingCheckpoints": 0,
+    "lastVerifiedRemoteCheckpoint": "20261202T081341460Z-92d5e383",
+    "files": [
+      {
+        "file": "scripts/deploy-sharing-artifact.mjs",
+        "sha256": "369c6b60ea93a3343462a9b1b3b7f532f03bd67794d8af343a70e888d7cd2e21",
+        "checkpoint": "20261202T080031991Z-a91a9802",
+        "passed": true
+      },
+      {
+        "file": "scripts/prepare-sharing-release.mjs",
+        "sha256": "0a629f117177802a683601d20d147c7e24fde7c248f062f1cdd97e20815d2b53",
+        "checkpoint": "20261202T074659015Z-0a496765",
+        "passed": true
+      },
+      {
+        "file": "scripts/verify-media-video-limit-local.mjs",
+        "sha256": "779f175dd298b4c5cfb2e0600fcbf33a7ad436a5420ca6e6b56630b3ffedb745",
+        "checkpoint": "20261202T080406462Z-7fe9ffcc",
+        "passed": true
+      },
+      {
+        "file": "scripts/verify-sharing-browser.mjs",
+        "sha256": "9eab381b519ba1ebf859915bd1e6186be1882c1c2f61ae6d8cc5657eb354909a",
+        "checkpoint": "20261202T075638919Z-0fb4c80a",
+        "passed": true
+      },
+      {
+        "file": "scripts/verify-sharing-deployment.mjs",
+        "sha256": "c42b85aba84a73186cdfffba23218a4a3339b583b9f92587ca8bdd1b87ee7424",
+        "checkpoint": "20261202T075831477Z-dfc2dbfd",
+        "passed": true
+      },
+      {
+        "file": "src/components/Dashboard/PhotoVideoGallery/GalleryLimitsCard.tsx",
+        "sha256": "ecc283c5c7052590b70b91d208f934c69fbd7bca1de91c33c9fe40cd9d20f147",
+        "checkpoint": "20261201T210925769Z-ed2fa16a",
+        "passed": true
+      },
+      {
+        "file": "src/components/Dashboard/PhotoVideoGallery/GuestBrowseGallery.stability.test.tsx",
+        "sha256": "e63c44b5a6ce1e637a6e6bfcabadfe5af8f62bd7fe3c0af597ee7af1899a5063",
+        "checkpoint": "20261202T073658847Z-094aafc4",
+        "passed": true
+      },
+      {
+        "file": "src/components/Dashboard/PhotoVideoGallery/GuestBrowseGallery.tsx",
+        "sha256": "c752a4a8766378a27cecac887fe67b886426a141ba332d397e9ba2b0f535409f",
+        "checkpoint": "20261202T075638919Z-0fb4c80a",
+        "passed": true
+      },
+      {
+        "file": "src/components/Dashboard/PhotoVideoGallery/GuestGalleryMedia.playback.test.tsx",
+        "sha256": "1040997c0c0277926430576409b3143f0cb9a24d488bb7cb855511720fd890da",
+        "checkpoint": "20261202T075638919Z-0fb4c80a",
+        "passed": true
+      },
+      {
+        "file": "src/components/Dashboard/PhotoVideoGallery/GuestGalleryMedia.tsx",
+        "sha256": "9f98a2617183a540b9f5c3de58940155b452c6fea080512923179f55636c525c",
+        "checkpoint": "20261202T075638919Z-0fb4c80a",
+        "passed": true
+      },
+      {
+        "file": "src/components/Dashboard/PhotoVideoGallery/GuestGalleryThumbnail.tsx",
+        "sha256": "1830605a5c9245ced3eed63bfb2f5fd9f8ff463c76c22faa6547c698d32d477d",
+        "checkpoint": "20261201T212451598Z-24fc429b",
+        "passed": true
+      },
+      {
+        "file": "src/components/Dashboard/PhotoVideoGallery/GuestGuestbookTab.recorder.test.tsx",
+        "sha256": "910154b49fe54e8087716c472d7ca99f4f5438c214c5e36aa9928d995e35c783",
+        "checkpoint": "20261201T211151932Z-f3886aa4",
+        "passed": true
+      },
+      {
+        "file": "src/components/Dashboard/PhotoVideoGallery/GuestGuestbookTab.tsx",
+        "sha256": "988aef5dc87e8e66ac25c41ecd8b1e6fe85925a92e4046770a4dce97c853f14b",
+        "checkpoint": "20261201T210721583Z-80f8792c",
+        "passed": true
+      },
+      {
+        "file": "src/components/Dashboard/PhotoVideoGallery/galleryFile.download.test.ts",
+        "sha256": "e5c030cda8945773cef81ed5561a30a708e6df971b2aaea83668e344231403af",
+        "checkpoint": "20261202T080406462Z-7fe9ffcc",
+        "passed": true
+      },
+      {
+        "file": "src/components/Dashboard/PhotoVideoGallery/galleryFile.ts",
+        "sha256": "b7b54abc8476e32129bf29eba680ffac1addc6b1cdb5c4e53fb46a6ba0afcef2",
+        "checkpoint": "20261202T080406462Z-7fe9ffcc",
+        "passed": true
+      },
+      {
+        "file": "src/hooks/useGuestMediaUpload.ts",
+        "sha256": "479b2cb4a7e85c4da236020539eeb4255e2ec4e869a9998f9f67839d51f9a076",
+        "checkpoint": "20261201T211434257Z-16e687ce",
+        "passed": true
+      },
+      {
+        "file": "src/hooks/useGuestbookUpload.test.ts",
+        "sha256": "e714dfd55efb0271511ca365deb61609acab811f45e8693b525970271ff40a32",
+        "checkpoint": "20261201T211230005Z-72e26c7c",
+        "passed": true
+      },
+      {
+        "file": "src/hooks/useGuestbookUpload.ts",
+        "sha256": "6a95ca5acc63421523bf45363758b3daa43e8deecef78be079047546b646c9d0",
+        "checkpoint": "20261201T212213580Z-214af83f",
+        "passed": true
+      },
+      {
+        "file": "src/hooks/usePhotoBoothUpload.ts",
+        "sha256": "2396cf6e56c95982c8fd808ee7a0de631ca3123b07eee5268a08a84f9e3b8eb1",
+        "checkpoint": "20261201T211434257Z-16e687ce",
+        "passed": true
+      },
+      {
+        "file": "src/lib/guestMediaRpcRetry.test.ts",
+        "sha256": "d1a978c7d37707fd8df5789494e8e82a2a03b4468941cb07c363fe27c7c34f8b",
+        "checkpoint": "20261201T211151932Z-f3886aa4",
+        "passed": true
+      },
+      {
+        "file": "src/lib/guestMediaRpcRetry.ts",
+        "sha256": "a7805a6d3eda50fe4d855cda70ce7bf880ac982b65671ecd84bb2f17ce48e7a1",
+        "checkpoint": "20261201T210725513Z-cd61ee51",
+        "passed": true
+      },
+      {
+        "file": "src/lib/isoMediaDuration.test.ts",
+        "sha256": "b33c472b0efd45f3491c033c31df04c5966f8525e8026904be04d133bcc4b055",
+        "checkpoint": "20261202T073658847Z-094aafc4",
+        "passed": true
+      },
+      {
+        "file": "src/lib/isoMediaDuration.ts",
+        "sha256": "602098093d843f0f834323adb25c75763cc293e3d980289d56789c44e86c6717",
+        "checkpoint": "20261202T073658847Z-094aafc4",
+        "passed": true
+      },
+      {
+        "file": "src/lib/mediaValidation.resources.test.ts",
+        "sha256": "cabbc4bd6b64d34b9b15164bfce7e44becfcace31a10cde3513c9ac60afab1a7",
+        "checkpoint": "20261202T073658847Z-094aafc4",
+        "passed": true
+      },
+      {
+        "file": "src/lib/mediaValidation.ts",
+        "sha256": "acec27f45ce20b950c416821050b310489539ccf00ef2c41f4cfc3c5c60cbcec",
+        "checkpoint": "20261202T073658847Z-094aafc4",
+        "passed": true
+      },
+      {
+        "file": "src/pages/GuestMediaUpload.test.tsx",
+        "sha256": "0690f02a1f969d0797238b06a01a56645d4d1dea4988e0081d452256dabc75e4",
+        "checkpoint": "20261202T073658847Z-094aafc4",
+        "passed": true
+      },
+      {
+        "file": "src/pages/GuestMediaUpload.tsx",
+        "sha256": "ddf4d24df274a80681f444dedca8c37ed1d41e5c0c0c16366adaede8e0c15757",
+        "checkpoint": "20261202T073658847Z-094aafc4",
+        "passed": true
+      },
+      {
+        "file": "src/pages/GuestPhotoBooth.capture.test.tsx",
+        "sha256": "e87823884cdaa84b23488e89b9d0b04d190bf41fb282d278de9a106909a6f892",
+        "checkpoint": "20261201T211230005Z-72e26c7c",
+        "passed": true
+      },
+      {
+        "file": "src/pages/GuestPhotoBooth.tsx",
+        "sha256": "deabb2eac3344884ec357a906b9adfe97fa8a5ff35fa5f425379d44e5f25270e",
+        "checkpoint": "20261201T211732464Z-003dcec6",
+        "passed": true
+      },
+      {
+        "file": "supabase/migrations/20261202080203_increase_guest_video_file_allowance.sql",
+        "sha256": "4d0f6e270e4d69fd2eb4ea8047c3f7442428f40b828089c3c3fa5828ba266e60",
+        "checkpoint": "20261202T080406462Z-7fe9ffcc",
+        "passed": true
+      }
+    ]
+  },
+  "cleanup": {
+    "freeBytesBefore": 3671100436480,
+    "removed": [
+      "E:\\Codex\\approved-qr-seating-20261128\\artifacts\\media-stability-20261202",
+      "E:\\ChatGPT\\wedding-waitress\\media-stability-20261202\\build",
+      "E:\\ChatGPT\\wedding-waitress\\backup-review-20261111\\runtime-cache\\media-final-browser-cache",
+      "E:\\ChatGPT\\wedding-waitress\\backup-review-20261111\\runtime-cache\\media-final-downloads"
+    ],
+    "freeBytesAfter": 3674971488256,
+    "reclaimedBytes": 3871051776
+  }
+}
