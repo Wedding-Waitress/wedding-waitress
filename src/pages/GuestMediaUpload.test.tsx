@@ -124,6 +124,21 @@ async function chooseMedia(container: HTMLElement, files: File[]) {
 }
 
 describe('guest-facing Photo & Video Sharing Upload experience', () => {
+  it('does not replace the Gallery with a receipt when an upload finishes in the background', async () => {
+    const view = renderPage();
+    await screen.findByRole('heading', { name: gallery.event_name, level: 1 });
+    mocks.uploadState.uploading = true;
+    mocks.uploadState.progress = [{ fileName: 'background.jpg', status: 'uploading', percent: 50 }];
+    const app = <MemoryRouter initialEntries={['/gallery/public-token']}><Routes><Route path="/gallery/:token" element={<GuestMediaUpload />} /></Routes></MemoryRouter>;
+    view.rerender(app);
+    fireEvent.click(screen.getByRole('button', { name: 'Gallery' }));
+    expect(screen.getByTestId('guest-gallery')).toBeVisible();
+    mocks.uploadState.uploading = false;
+    mocks.uploadState.progress = [{ fileName: 'background.jpg', status: 'done', percent: 100 }];
+    view.rerender(app);
+    await waitFor(() => expect(screen.getByTestId('guest-gallery')).toBeVisible());
+    expect(screen.queryByRole('button', { name: 'Share More Photos or Videos' })).not.toBeInTheDocument();
+  });
   it('offers a working retry after an initial server error instead of spinning indefinitely', async () => {
     let failed = true;
     mocks.rpc.mockImplementation(async (name: string) => {

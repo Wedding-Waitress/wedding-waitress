@@ -19,7 +19,7 @@ function metadata(duration: number) {
   }) as any);
   return videos;
 }
-it.each([[210, true], [301, false]])('accepts an 822 MB phone video only within five minutes (%s seconds)', async (duration, accepted) => {
+it.each([[210, true], [300.1, false], [301, false]])('accepts an 822 MB phone video only within five minutes (%s seconds)', async (duration, accepted) => {
   const videos = metadata(duration);
   const file = new File(['fixture'], 'phone.mov', { type: 'video/quicktime' });
   Object.defineProperty(file, 'size', { value: Math.round(822.1 * 1024 ** 2) });
@@ -41,4 +41,16 @@ it('continues accepting a 2.8 MB JPEG', async () => {
   const file = new File(['fixture'], 'photo.jpeg', { type: 'image/jpeg' });
   Object.defineProperty(file, 'size', { value: Math.round(2.8 * 1024 ** 2) });
   expect((await validateFile(file, limits)).ok).toBe(true);
+});
+it('does not let an unreadable video duration bypass the five-minute limit', async () => {
+  metadata(Infinity);
+  const result = await validateFile(new File(['fixture'], 'phone.mov', { type: 'video/quicktime' }), limits);
+  expect(result.ok).toBe(false);
+  expect(result.reason).toBe('file_unreadable');
+});
+it.each([[2 * 1024 ** 3, true], [2 * 1024 ** 3 + 1, false]])('checks the exact video byte boundary (%s bytes)', async (size, accepted) => {
+  metadata(210);
+  const file = new File(['fixture'], 'phone.mov', { type: 'video/quicktime' });
+  Object.defineProperty(file, 'size', { value: size });
+  expect((await validateFile(file, limits)).ok).toBe(accepted);
 });

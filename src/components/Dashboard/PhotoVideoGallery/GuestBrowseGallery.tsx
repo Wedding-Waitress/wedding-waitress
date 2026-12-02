@@ -67,6 +67,8 @@ interface Props {
 export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refreshKey = 0, eventName, eventDate }) => {
   const { t } = useTranslation('common');
   const [items, setItems] = useState<BrowseItem[]>([]);
+  const latestItems = useRef(items);
+  latestItems.current = items;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -166,11 +168,12 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
   const close = useCallback(() => { setOpenId(null); setSlideshow(false); }, []);
   const step = useCallback((dir: 1 | -1) => {
     setOpenId(prev => {
-      if (prev === null || items.length === 0) return prev;
-      const index = items.findIndex(item => item.id === prev);
-      return items[(Math.max(0, index) + dir + items.length) % items.length].id;
+      const list = latestItems.current;
+      if (prev === null || list.length === 0) return prev;
+      const index = list.findIndex(item => item.id === prev);
+      return list[(Math.max(0, index) + dir + list.length) % list.length].id;
     });
-  }, [items]);
+  }, []);
 
   useEffect(() => {
     if (openIndex === null) return;
@@ -196,12 +199,13 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
 
   // Auto-advancing slideshow while the lightbox is open.
   // Photos: exactly 6s. Videos: advance only when playback finishes (see onEnded).
+  const canAdvance = items.length > 1;
   useEffect(() => {
-    if (!slideshow || openIndex === null || items.length < 2) return;
+    if (!slideshow || !current || !canAdvance) return;
     if (current?.kind === 'video' || current?.kind === 'audio') return;
     const id = window.setTimeout(() => step(1), 6000);
     return () => window.clearTimeout(id);
-  }, [slideshow, openIndex, items.length, step, current?.kind]);
+  }, [slideshow, current?.id, current?.kind, canAdvance, step]);
 
   // True fullscreen while the slideshow is running.
   useEffect(() => {

@@ -138,6 +138,8 @@ export const GuestMediaUpload: React.FC = () => {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [unlocked, setUnlocked] = useState(false);
   const [activeTab, setActiveTab] = useState<'upload' | 'gallery' | 'guestbook' | 'booth'>('upload');
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
   // Tab explicitly requested via a saved direct link (?tab=…), used to explain disabled features.
   const [requestedTab, setRequestedTab] = useState<'upload' | 'gallery' | 'guestbook' | 'booth' | null>(null);
   // Gallery refresh trigger for the browse tab.
@@ -188,6 +190,17 @@ export const GuestMediaUpload: React.FC = () => {
       if (name.trim()) sessionStorage.setItem(nameStorageKey, name.trim());
     } catch {}
   }, [name, nameStorageKey]);
+
+  useEffect(() => {
+    if (!token || loading) return;
+    try {
+      const url = new URL(window.location.href);
+      if (!url.pathname.endsWith('/gallery/' + encodeURIComponent(token))) return;
+      if (url.searchParams.get('tab') === activeTab) return;
+      url.searchParams.set('tab', activeTab);
+      window.history.replaceState(window.history.state, '', url);
+    } catch { /* Restricted history access must not interrupt sharing. */ }
+  }, [token, loading, activeTab]);
 
   const loadUsage = useCallback(async () => {
     if (!token) return;
@@ -306,9 +319,11 @@ export const GuestMediaUpload: React.FC = () => {
           .filter(p => p.status === 'error' || p.status === 'skipped')
           .map(p => ({ name: p.fileName, reason: p.error || 'Could not be uploaded' }));
         setThanksSummary({ success, failures });
-        setShowThanks(true);
-        // Guests land on the browse gallery once they've shared something.
-        setActiveTab('gallery');
+        // A background upload must not dismiss browsing, recordings or a camera session.
+        if (activeTabRef.current === 'upload') {
+          setShowThanks(true);
+          setActiveTab('gallery');
+        }
         setGalleryRefresh(n => n + 1);
         try { if (token) sessionStorage.setItem(`gallery-has-uploaded:${token}`, '1'); } catch {}
 

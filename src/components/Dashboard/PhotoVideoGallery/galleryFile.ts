@@ -5,8 +5,25 @@ import { guestbookRecordingFilename } from '@/lib/audioGuestbookFilename';
 import { photoBoothFilename } from '@/lib/photoBoothFilename';
 
 export async function downloadSignedUrl(url: string, filenameHint: string) {
+  // Signed Storage supports Content-Disposition through its download query.
+  // Let the browser stream large originals instead of buffering up to 2 GiB in JS.
+  try {
+    const signed = new URL(url);
+    if (signed.protocol === 'https:' && signed.pathname.startsWith('/storage/v1/object/sign/')) {
+      signed.searchParams.set('download', filenameHint || 'download');
+      const anchor = document.createElement('a');
+      anchor.href = signed.toString();
+      anchor.download = filenameHint || 'download';
+      anchor.rel = 'noopener noreferrer';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      return;
+    }
+  } catch { /* Preserve the existing fallback for other media endpoints. */ }
   try {
     const res = await fetch(url);
+    if (!res.ok) throw new Error('Download unavailable');
     const blob = await res.blob();
     const objUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');

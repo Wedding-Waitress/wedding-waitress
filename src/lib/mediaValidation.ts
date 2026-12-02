@@ -1,4 +1,5 @@
 // Photo & Video Sharing — Phase 1 client-side validation
+import { isoMediaDuration } from './isoMediaDuration';
 export const PHOTO_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
 export const VIDEO_MIMES = ['video/mp4', 'video/quicktime'];
 
@@ -50,7 +51,9 @@ export function detectKind(mime: string, fileName?: string): MediaKind | null {
 }
 
 /** Try to read video duration. Resolves null (instead of throwing) on failure or timeout. */
-export function getVideoDurationSec(file: File): Promise<number | null> {
+export async function getVideoDurationSec(file: File): Promise<number | null> {
+  const containerDuration = await isoMediaDuration(file);
+  if (containerDuration !== null) return Math.ceil(containerDuration);
   return new Promise((resolve) => {
     let settled = false;
     const url = URL.createObjectURL(file);
@@ -70,7 +73,7 @@ export function getVideoDurationSec(file: File): Promise<number | null> {
     video.muted = true;
     (video as any).playsInline = true;
     video.onloadedmetadata = () => {
-      const d = Math.round(video.duration);
+      const d = Math.ceil(video.duration);
       done(isFinite(d) && d > 0 ? d : null);
     };
     video.onerror = () => done(null);
@@ -162,8 +165,11 @@ export async function validateFile(
   if (duration != null && duration > limits.max_video_duration_sec) {
     return { ...base, kind, duration, ok: false, reason: 'video_too_long', reasonText: `Video over ${limits.max_video_duration_sec} s` };
   }
+  if (duration === null) {
+    return { ...base, kind, ok: false, reason: 'file_unreadable', reasonText: 'Photo or video could not be loaded from device/iCloud' };
+  }
   onStage?.('ready');
-  // Duration unknown = still allow upload (server accepts null), but flag it for the UI.
+  // An unreadable duration cannot bypass the five-minute upload limit.
   return {
     ...base,
     kind,

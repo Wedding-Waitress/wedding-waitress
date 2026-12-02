@@ -53,6 +53,18 @@ it('ignores a late response from the previous event', async () => {
   await act(async () => { finish({ data: { items: [photo('first'), photo('second')] } }); });
   expect(screen.getByText('1 memory shared')).toBeInTheDocument();
 });
+it('does not restart a six-second slideshow photo when the feed refreshes', async () => {
+  const view = render(<GuestBrowseGallery {...props} />);
+  await screen.findByText('2 memories shared');
+  fireEvent.click(screen.getAllByRole('button').find(element => element.tabIndex === 0)!);
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByRole('button', { name: 'Play Slideshow' }));
+  await act(() => vi.advanceTimersByTimeAsync(4000));
+  view.rerender(<GuestBrowseGallery {...props} refreshKey={1} />);
+  await act(async () => {});
+  await act(() => vi.advanceTimersByTimeAsync(2000));
+  expect(within(screen.getByRole('dialog')).getByText('2 / 2')).toBeInTheDocument();
+});
 it('unloads offscreen photo sources and restores them when they reenter the viewport', async () => {
   const observers: { callback: (entries: any[]) => void; disconnected: boolean }[] = [];
   vi.stubGlobal('IntersectionObserver', class {
