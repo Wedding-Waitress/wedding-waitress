@@ -66,6 +66,14 @@ await Promise.all(Array.from({length:8},async()=>{
     }else fs.writeFileSync(target,bytes);
   }
 }));
+// Reuse the already verified SEO export manifest; do not rerender unrelated pages.
+const seoManifest=path.join(output,'public-seo-pages.json');
+if(fs.existsSync(seoManifest)){
+  const pages=JSON.parse(fs.readFileSync(seoManifest,'utf8'));
+  const original=fs.readFileSync(path.resolve('public/_redirects'),'utf8').replace(/^\/\*\s+\/index\.html\s+200\s*$/gm,'').trim();
+  const routes=pages.filter(page=>page.pathname!=='/').map(page=>page.pathname+' /'+page.file+' 200');
+  fs.writeFileSync(path.join(output,'_redirects'),[original,...routes,'/not-found /404.html 404','/blog/* /404.html 404','/* /app-shell.html 200',''].join('\n'));
+}
 if(!fs.existsSync(path.join(output,'index.html')))throw Error('No preserved site entry');
 const references=[];
 function verify(folder){for(const entry of fs.readdirSync(folder,{withFileTypes:true})){const file=path.join(folder,entry.name);if(entry.isDirectory()){verify(file);continue;}const relative=path.relative(output,file).replaceAll('\\','/');
