@@ -95,6 +95,7 @@
     "downloadStarted": "Download requested. You can close this panel and keep browsing.",
     "flip": "Flip",
     "photoLimits": "Photos: {{bytes}} maximum · {{formats}}",
-    "videoLimits": "Videos: {{bytes}} maximum · {{minutes}} minutes · {{formats}}"
+    "videoLimits": "Videos: {{bytes}} maximum · {{minutes}} minutes · {{formats}}",
+    "holdPhoto": "If needed, touch and hold the photo, then choose Save Image."
   }
 }

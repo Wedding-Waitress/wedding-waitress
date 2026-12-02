@@ -15,7 +15,7 @@ import { categoryOf, isPublicGalleryMedia } from '@/lib/mediaPrivacy';
 import { orderPhotoBoothItems } from '@/lib/photoBoothSessions';
 import { GuestbookMessageCardPreview } from './GuestbookMessageCardPreview';
 import { GuestGalleryThumbnail } from './GuestGalleryThumbnail';
-import { GuestSaveOriginal } from './GuestSaveOriginal';
+import { GuestSaveOriginal, useGuestOriginalSave } from './GuestSaveOriginal';
 import { GuestGalleryMedia } from './GuestGalleryMedia';
 
 export interface BrowseItem {
@@ -77,8 +77,6 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [saveOriginal, setSaveOriginal] = useState(false);
-  useEffect(() => setSaveOriginal(false), [openId]);
   const [mediaAttempt, setMediaAttempt] = useState(0);
   const openIndex = openId === null ? null : items.findIndex(item => item.id === openId);
   const feedRequest = useRef(0);
@@ -199,6 +197,8 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
   }, [openIndex, close, step]);
 
   const current = openIndex !== null ? items[openIndex] : null;
+  const currentFilename = current ? (sharedMediaFilename(current as any, eventName) || current.storage_path?.split('/').pop() || ('memory-' + current.id.slice(0, 8) + (current.kind === 'photo' ? '.jpg' : current.kind === 'audio' ? '.webm' : '.mp4'))) : '';
+  const originalSaving = useGuestOriginalSave(current || null, currentFilename, !slideshow);
 
   useEffect(() => {
     if (openId !== null && openIndex === -1) close();
@@ -256,7 +256,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
       return;
     }
     setSlideshow(false);
-    setSaveOriginal(true);
+    originalSaving.save();
   };
 
   const deleteCurrent = async () => {
@@ -337,7 +337,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
 
       {current && createPortal(
         <div ref={lightboxRef} className="fixed inset-0 z-[100] bg-black" role="dialog" aria-modal="true">
-          {saveOriginal && <GuestSaveOriginal key={current.id} item={current} filename={sharedMediaFilename(current as any, eventName) || current.storage_path?.split('/').pop() || ('memory-' + current.id.slice(0, 8) + (current.kind === 'photo' ? '.jpg' : current.kind === 'audio' ? '.webm' : '.mp4'))} onClose={() => setSaveOriginal(false)} />}
+          <GuestSaveOriginal saving={originalSaving} />
           {/* Full-bleed media */}
           {current.source_category === 'guestbook_text' ? (
             <div className="absolute inset-x-0 top-16 bottom-20 overflow-y-auto flex justify-center">

@@ -65,6 +65,7 @@
     "downloadStarted": "Download aangevraagd. Je kunt dit venster sluiten en verder bladeren.",
     "flip": "Wisselen",
     "photoLimits": "Foto’s: maximaal {{bytes}} · {{formats}}",
-    "videoLimits": "Video’s: maximaal {{bytes}} · {{minutes}} minuten · {{formats}}"
+    "videoLimits": "Video’s: maximaal {{bytes}} · {{minutes}} minuten · {{formats}}",
+    "holdPhoto": "Houd zo nodig de foto ingedrukt en kies Afbeelding opslaan."
   }
 }

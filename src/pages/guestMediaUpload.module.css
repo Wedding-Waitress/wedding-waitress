@@ -411,7 +411,7 @@
 }
 
 .photoBoothPanel {
-  padding: 0.75rem !important;
+  overflow: hidden;
 }
 
 .photoBoothStatePanel {
@@ -419,12 +419,7 @@
 }
 
 .photoBoothCameraFrame {
-  width: calc(100% + 1.5rem);
   max-width: none;
-  margin-inline: -0.75rem;
-  height: clamp(240px, 32svh, 320px);
-  min-height: 240px;
-  aspect-ratio: auto;
   border-inline: 0;
   border-radius: 0;
   border-color: rgba(211, 161, 101, 0.48) !important;
@@ -611,8 +606,4 @@
     transition: none !important;
     transform: none !important;
   }
-}
-
-.photoBoothPanel .photoBoothSlot {
-  max-height: 76px;
 }

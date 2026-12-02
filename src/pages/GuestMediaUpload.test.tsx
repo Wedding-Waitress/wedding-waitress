@@ -360,7 +360,7 @@ describe('guest-facing Photo & Video Sharing Upload experience', () => {
     expect(css).toMatch(/@media \(hover: none\), \(pointer: coarse\)[\s\S]*\.navigationTab:active/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.progressFill[\s\S]*transition:\s*none\s*!important/);
     expect(page).toContain("const DEFAULT_HERO_BG = '/default-hero-bg.png'");
-    expect(page).toContain('w-24 h-24 sm:w-32 sm:h-32');
+    expect(page).toContain('w-[80vw] h-[80vw] sm:w-[320px] sm:h-[320px] md:w-[400px] md:h-[400px] lg:w-[460px] lg:h-[460px] max-w-[520px] max-h-[520px]');
     expect(page).toContain('className="mt-3 text-2xl sm:text-3xl font-semibold leading-[1.1] tracking-tight text-white"');
     expect(page).not.toContain('shadow-xl ${publicUploadStyles.heroUploadAction}');
     expect(page).toContain('<div id="gallery-explore" className="px-4 pt-1 pb-6 scroll-mt-4" style={{ backgroundColor: \'#000000\' }}>');

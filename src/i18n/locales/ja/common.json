@@ -65,6 +65,7 @@
     "downloadStarted": "ダウンロードをリクエストしました。この画面を閉じて閲覧を続けられます。",
     "flip": "切替",
     "photoLimits": "写真：最大 {{bytes}} · {{formats}}",
-    "videoLimits": "動画：最大 {{bytes}} · {{minutes}} 分 · {{formats}}"
+    "videoLimits": "動画：最大 {{bytes}} · {{minutes}} 分 · {{formats}}",
+    "holdPhoto": "必要に応じて写真を長押しし、「画像を保存」を選択してください。"
   }
 }

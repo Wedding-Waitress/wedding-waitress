@@ -65,6 +65,7 @@
     "downloadStarted": "Descarga solicitada. Puedes cerrar este panel y seguir navegando.",
     "flip": "Girar",
     "photoLimits": "Fotos: máximo {{bytes}} · {{formats}}",
-    "videoLimits": "Vídeos: máximo {{bytes}} · {{minutes}} minutos · {{formats}}"
+    "videoLimits": "Vídeos: máximo {{bytes}} · {{minutes}} minutos · {{formats}}",
+    "holdPhoto": "Si hace falta, mantén pulsada la foto y elige Guardar imagen."
   }
 }

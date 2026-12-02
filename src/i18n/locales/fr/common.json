@@ -65,6 +65,7 @@
     "downloadStarted": "Téléchargement demandé. Vous pouvez fermer ce panneau et poursuivre la navigation.",
     "flip": "Inverser",
     "photoLimits": "Photos : {{bytes}} maximum · {{formats}}",
-    "videoLimits": "Vidéos : {{bytes}} maximum · {{minutes}} minutes · {{formats}}"
+    "videoLimits": "Vidéos : {{bytes}} maximum · {{minutes}} minutes · {{formats}}",
+    "holdPhoto": "Si nécessaire, appuyez longuement sur la photo, puis choisissez Enregistrer l’image."
   }
 }

@@ -65,6 +65,7 @@
     "downloadStarted": "Đã yêu cầu tải xuống. Bạn có thể đóng bảng này và tiếp tục xem.",
     "flip": "Đổi",
     "photoLimits": "Ảnh: tối đa {{bytes}} · {{formats}}",
-    "videoLimits": "Video: tối đa {{bytes}} · {{minutes}} phút · {{formats}}"
+    "videoLimits": "Video: tối đa {{bytes}} · {{minutes}} phút · {{formats}}",
+    "holdPhoto": "Nếu cần, hãy chạm và giữ ảnh, rồi chọn Lưu hình ảnh."
   }
 }

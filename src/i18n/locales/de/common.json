@@ -65,6 +65,7 @@
     "downloadStarted": "Download angefordert. Sie können dieses Fenster schließen und weiterblättern.",
     "flip": "Wechseln",
     "photoLimits": "Fotos: maximal {{bytes}} · {{formats}}",
-    "videoLimits": "Videos: maximal {{bytes}} · {{minutes}} Minuten · {{formats}}"
+    "videoLimits": "Videos: maximal {{bytes}} · {{minutes}} Minuten · {{formats}}",
+    "holdPhoto": "Bei Bedarf das Foto gedrückt halten und „Bild sichern“ wählen."
   }
 }

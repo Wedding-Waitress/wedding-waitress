@@ -91,8 +91,7 @@ it('saving and cancelling stay on the same gallery item, preserve position, and 
  fireEvent.click(within(dialog).getByRole('button',{name:'Play Slideshow'}));
  fireEvent.click(within(dialog).getByRole('button',{name:'Download'}));
  expect(document.querySelector('video')).toBeNull();
- const panel=screen.getAllByRole('dialog').find(node=>node!==dialog)!;expect(panel).toBeInTheDocument();
- fireEvent.click(within(panel).getByRole('button',{name:/close/i}));
+ expect(screen.getAllByRole('dialog')).toHaveLength(1);
  expect(screen.getByRole('dialog')).toBe(dialog);expect(within(dialog).getByRole('img')).toHaveAttribute('src',source);
  expect(within(dialog).getByRole('button',{name:'Play Slideshow'})).toBeInTheDocument();
  expect(within(dialog).getByText('1 / 2')).toBeInTheDocument();

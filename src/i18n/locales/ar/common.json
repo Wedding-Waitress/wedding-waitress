@@ -65,6 +65,7 @@
     "downloadStarted": "تم طلب التنزيل. يمكنك إغلاق هذه اللوحة ومتابعة التصفح.",
     "flip": "تبديل",
     "photoLimits": "الصور: الحد الأقصى {{bytes}} · {{formats}}",
-    "videoLimits": "الفيديو: الحد الأقصى {{bytes}} · {{minutes}} دقائق · {{formats}}"
+    "videoLimits": "الفيديو: الحد الأقصى {{bytes}} · {{minutes}} دقائق · {{formats}}",
+    "holdPhoto": "عند الحاجة، المس الصورة مطولاً ثم اختر حفظ الصورة."
   }
 }

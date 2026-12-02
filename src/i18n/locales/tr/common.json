@@ -65,6 +65,7 @@
     "downloadStarted": "İndirme istendi. Bu paneli kapatıp göz atmaya devam edebilirsiniz.",
     "flip": "Çevir",
     "photoLimits": "Fotoğraflar: en fazla {{bytes}} · {{formats}}",
-    "videoLimits": "Videolar: en fazla {{bytes}} · {{minutes}} dakika · {{formats}}"
+    "videoLimits": "Videolar: en fazla {{bytes}} · {{minutes}} dakika · {{formats}}",
+    "holdPhoto": "Gerekirse fotoğrafa basılı tutup Görüntüyü Kaydet seçeneğini seçin."
   }
 }

@@ -43,6 +43,7 @@
     "downloadStarted": "डाउनलोड का अनुरोध किया गया। आप यह पैनल बंद करके देखना जारी रख सकते हैं।",
     "flip": "पलटें",
     "photoLimits": "फ़ोटो: अधिकतम {{bytes}} · {{formats}}",
-    "videoLimits": "वीडियो: अधिकतम {{bytes}} · {{minutes}} मिनट · {{formats}}"
+    "videoLimits": "वीडियो: अधिकतम {{bytes}} · {{minutes}} मिनट · {{formats}}",
+    "holdPhoto": "ज़रूरत हो तो फ़ोटो को दबाकर रखें, फिर इमेज सहेजें चुनें।"
   }
 }

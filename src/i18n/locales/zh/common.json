@@ -95,6 +95,7 @@
     "downloadStarted": "已请求下载。您可以关闭此面板并继续浏览。",
     "flip": "翻转",
     "photoLimits": "照片：最大 {{bytes}} · {{formats}}",
-    "videoLimits": "视频：最大 {{bytes}} · {{minutes}} 分钟 · {{formats}}"
+    "videoLimits": "视频：最大 {{bytes}} · {{minutes}} 分钟 · {{formats}}",
+    "holdPhoto": "如有需要，请长按照片，然后选择“保存图像”。"
   }
 }

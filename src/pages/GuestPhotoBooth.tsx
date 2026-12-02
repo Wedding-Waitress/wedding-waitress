@@ -738,7 +738,7 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
             </div>
           </Card>
         ) : (
-          <Card className={`p-3 space-y-2 border ${theme.surfaceClass} ${theme.textClass} ${publicUploadStyles.uploadPanel} ${publicUploadStyles.photoBoothPanel}`} data-public-photo-booth-surface="form">
+          <Card className={`p-5 space-y-5 border ${theme.surfaceClass} ${theme.textClass} ${publicUploadStyles.uploadPanel} ${publicUploadStyles.photoBoothPanel}`} data-public-photo-booth-surface="form">
             <div>
               <Label htmlFor="pb-name" className={`text-lg font-bold ${publicUploadStyles.sectionHeading}`}>{t('photoBoothSession.nameLabel')} <span className={publicUploadStyles.requiredMark}>*</span></Label>
               <Input id="pb-name" ref={nameRef} enterKeyHint="done" onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); } }} onBlur={e => { if (phase === 'preview' && !stripActive && e.currentTarget.value.trim()) centerCamera(); }} aria-required="true" aria-invalid={nameRequired || undefined} className={`h-12 text-base mt-2 border ${publicUploadStyles.field} ${nameRequired ? publicUploadStyles.photoBoothNameRequired : ''}`} value={name} onChange={e => { setName(e.target.value); if (e.target.value.trim()) setNameRequired(false); }} placeholder={t('photoBoothSession.namePlaceholder')} />
@@ -788,7 +788,8 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
                 />
               </div>
             ) : (
-              <div ref={cameraFrameRef} className={`rounded-lg overflow-hidden bg-black aspect-[3/4] relative border ${publicUploadStyles.photoBoothCameraFrame}`}>
+              <div className="relative aspect-[3/4]" data-photo-booth-camera-reference>
+              <div ref={cameraFrameRef} className={`absolute inset-y-0 -left-5 -right-5 md:-left-6 md:-right-6 overflow-hidden bg-black border ${publicUploadStyles.photoBoothCameraFrame}`}>
                 <video
                   ref={videoRef}
                   className="absolute inset-0 w-full h-full object-cover"
@@ -826,6 +827,7 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
                 {flash && (
                   <div className="absolute inset-0 bg-white opacity-80 pointer-events-none transition-opacity" />
                 )}
+              </div>
               </div>
             )}
 
