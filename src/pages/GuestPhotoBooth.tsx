@@ -1,5 +1,6 @@
 // Public guest Photo Booth page — /gallery-photobooth/:token
 // Four distinct captures composed into the existing duplicated wedding strip.
+import { useGalleryGuestName, useGalleryGuestNameValidation } from '@/hooks/useGalleryGuestName';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -131,15 +132,8 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
-  const [name, setName] = useState('');
-  const [nameRequired, setNameRequired] = useState(false);
-  const nameRef = useRef<HTMLInputElement | null>(null);
-  const validateName = () => {
-    if (name.trim()) return true;
-    setNameRequired(true);
-    nameRef.current?.focus();
-    return false;
-  };
+  const {name, setName, rememberedName, rememberName} = useGalleryGuestName(token);
+  const {nameRef, nameRequired, validateName, onNameBlur, onNameFocus} = useGalleryGuestNameValidation(name, rememberName);
   const [phase, setPhase] = useState<Phase>('preview');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [capturedBlob, setCapturedBlob] = useState<Blob | null>(null);
@@ -160,21 +154,14 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
 
   const { upload, uploading } = usePhotoBoothUpload();
 
-  const nameKey = token ? `gallery-uploader-name:${token}` : '';
 
   useEffect(() => {
     if (!token) return;
     try {
       if (sessionStorage.getItem(galleryPasswordKey(token))) setUnlocked(true);
-      const saved = sessionStorage.getItem(nameKey);
-      if (saved) setName(saved);
     } catch {}
-  }, [token, nameKey]);
+  }, [token]);
 
-  useEffect(() => {
-    if (!nameKey) return;
-    try { if (name.trim()) sessionStorage.setItem(nameKey, name.trim()); } catch {}
-  }, [name, nameKey]);
 
   // ---- Gallery / Photo Booth configuration loading ----------------------------------
   // A failed load is a *recoverable* state (Retry), never a thrown render error.
@@ -706,7 +693,7 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-full mb-3 border border-white/20" style={{ backgroundColor: accentSoftBg }}>
             <Camera className="h-6 w-6" style={{ color: accent }} />
           </div>
-          <h1 className="text-2xl font-semibold leading-tight text-white">Digital Photo Booth</h1>
+          <h1 className={publicUploadStyles.sectionHeading}>Digital Photo Booth</h1>
           <p className="text-lg mt-1 text-white/90">{title}</p>
           <p className="text-sm mt-2 text-white/70">
             {mode === 'strip' ? `Get ready to take ${STRIP_COUNT} photos.` : 'Get ready to take a photo.'}
@@ -719,7 +706,7 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
             <div className={`inline-flex w-16 h-16 rounded-full items-center justify-center mb-4 ${publicUploadStyles.successIconCircle}`}>
               <Heart className="h-8 w-8" style={{ color: accent }} fill={accent} />
             </div>
-            <h2 className="text-xl font-semibold">Thanks{name.trim() ? `, ${name.trim().split(/\s+/)[0]}` : ''}!</h2>
+            <h2 className={publicUploadStyles.sectionHeading}>Thanks{name.trim() ? `, ${name.trim().split(/\s+/)[0]}` : ''}!</h2>
             <p className={`text-sm mt-2 ${publicUploadStyles.secondaryText}`}>
               {mode === 'strip' ? 'Your photo strip has been added to the gallery.' : 'Your photo has been added to the gallery.'}
             </p>
@@ -739,10 +726,10 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
           </Card>
         ) : (
           <Card className={`p-5 space-y-5 border ${theme.surfaceClass} ${theme.textClass} ${publicUploadStyles.uploadPanel} ${publicUploadStyles.photoBoothPanel}`} data-public-photo-booth-surface="form">
-            <div>
+            {!rememberedName && <div className={nameRequired ? publicUploadStyles.guestNameWarning : undefined}>
               <Label htmlFor="pb-name" className={`text-lg font-bold ${publicUploadStyles.sectionHeading}`}>{t('photoBoothSession.nameLabel')} <span className={publicUploadStyles.requiredMark}>*</span></Label>
-              <Input id="pb-name" ref={nameRef} enterKeyHint="done" onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); } }} onBlur={e => { if (phase === 'preview' && !stripActive && e.currentTarget.value.trim()) centerCamera(); }} aria-required="true" aria-invalid={nameRequired || undefined} className={`h-12 text-base mt-2 border ${publicUploadStyles.field} ${nameRequired ? publicUploadStyles.photoBoothNameRequired : ''}`} value={name} onChange={e => { setName(e.target.value); if (e.target.value.trim()) setNameRequired(false); }} placeholder={t('photoBoothSession.namePlaceholder')} />
-            </div>
+              <Input id="pb-name" ref={nameRef} enterKeyHint="done" onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); } }} onFocus={onNameFocus} onBlur={e => { onNameBlur(e); if (phase === 'preview' && !stripActive && e.currentTarget.value.trim()) centerCamera(); }} aria-required="true" aria-invalid={nameRequired || undefined} className={`h-12 text-base mt-2 border ${publicUploadStyles.field} ${nameRequired ? publicUploadStyles.photoBoothNameRequired : ''}`} value={name} onChange={e => setName(e.target.value)} placeholder={t('photoBoothSession.namePlaceholder')} />
+            </div>}
             {mode === 'strip' && <h2 className={`text-lg font-bold text-center ${publicUploadStyles.sectionHeading}`}>{t('photoBoothSession.captureNote')}</h2>}
 
 
@@ -788,11 +775,11 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
                 />
               </div>
             ) : (
-              <div className="relative aspect-[3/4]" data-photo-booth-camera-reference>
+              <div className={publicUploadStyles.photoBoothCameraReference} data-photo-booth-camera-reference>
               <div ref={cameraFrameRef} className={`absolute inset-y-0 -left-5 -right-5 md:-left-6 md:-right-6 overflow-hidden bg-black border ${publicUploadStyles.photoBoothCameraFrame}`}>
                 <video
                   ref={videoRef}
-                  className="absolute inset-0 w-full h-full object-cover"
+                  className={`absolute inset-0 ${publicUploadStyles.photoBoothLiveVideo}`}
                   onLoadedData={e => { if (e.currentTarget.videoWidth > 0 && streamRef.current && e.currentTarget.srcObject === streamRef.current) setStreamReady(true); }}
                   onPlaying={e => { if (e.currentTarget.videoWidth > 0 && streamRef.current) setStreamReady(true); }}
                   style={{ transform: facingMode === 'user' ? 'scaleX(-1)' : undefined, visibility: streamReady ? 'visible' : 'hidden' }}
@@ -834,7 +821,7 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
             {/* Strip thumbnails progress (during capture) */}
             {mode === 'strip' && phase === 'preview' && (
               <div className="space-y-2">
-                <div className="grid grid-cols-4 gap-2">
+                <div className={publicUploadStyles.photoBoothSlots}>
                 {Array.from({ length: STRIP_COUNT }).map((_, i) => (
                   <div
                     key={i}
@@ -863,7 +850,7 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
                     onClick={flipCamera}
                     disabled={!isCameraSupported || countdown !== null || stripActive}
                   >
-                    <RefreshCw className="h-4 w-4 mr-1 shrink-0" /> {t('mediaMobile.flip')}
+                    <RefreshCw className={publicUploadStyles.actionIcon} /> {t('mediaMobile.flip')}
                   </Button>
                 <Button
                   type="button"
@@ -872,7 +859,7 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
                   disabled={!isCameraSupported || !streamReady || countdown !== null || stripActive}
                   onClick={startCountdown}
                 >
-                  <Camera className="h-4 w-4 mr-1 shrink-0" />
+                  <Camera className={publicUploadStyles.actionIcon} />
                   {startLabel}
                 </Button>
                   <Button
@@ -888,7 +875,7 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
                       cancel();
                     }}
                   >
-                    <X className="h-4 w-4 mr-2" /> {t('cancel')}
+                    <X className={publicUploadStyles.actionIcon} /> {t('cancel')}
                   </Button>
               </div>
             )}
@@ -950,7 +937,7 @@ export const GuestPhotoBooth: React.FC<GuestPhotoBoothProps> = ({ tokenProp, onE
 
         {!embedded && theme.showBranding && (
           <div className="mt-8 flex justify-center">
-            <GalleryFooterLogo />
+            <GalleryFooterLogo enlarged />
           </div>
         )}
       </div>

@@ -183,7 +183,7 @@ describe('guest-facing Photo & Video Sharing Upload experience', () => {
     } finally { scroll.mockRestore(); }
   });
   beforeEach(() => {
-    sessionStorage.clear();
+    sessionStorage.clear(); window.localStorage.clear();
     mocks.rpc.mockReset();
     mocks.uploadFiles.mockReset().mockResolvedValue(undefined);
     mocks.reset.mockReset();
@@ -241,9 +241,7 @@ describe('guest-facing Photo & Video Sharing Upload experience', () => {
     expect(screen.getByRole('button', { name: 'Share Photos or Videos' })).toBeDisabled();
     expect(screen.queryByText('Choose files')).not.toBeInTheDocument();
 
-    const album = screen.getByLabelText(/Album/) as HTMLSelectElement;
-    expect(album).toHaveValue('Other');
-    expect(within(album).getAllByRole('option').map(option => option.textContent)).toEqual(['Ceremony', 'Reception', 'Other']);
+    expect(screen.queryByLabelText(/Album/)).toBeNull();
   });
 
   it('keeps one continuous segmented navigation shell with exactly one moving active capsule', async () => {
@@ -281,7 +279,6 @@ describe('guest-facing Photo & Video Sharing Upload experience', () => {
     const { container } = renderPage();
     await screen.findByRole('heading', { name: gallery.event_name });
     fireEvent.change(screen.getByLabelText(/Please Add Your Full Name First/), { target: { value: 'Ken Wilson' } });
-    fireEvent.change(screen.getByLabelText(/Album/), { target: { value: 'Reception' } });
 
     const longName = 'a-very-long-mobile-wedding-memory-filename-that-must-not-overflow.jpg';
     await chooseMedia(container, [new File(['one'], longName, { type: 'image/jpeg' })]);
@@ -292,7 +289,7 @@ describe('guest-facing Photo & Video Sharing Upload experience', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Share 1 Photo or Video' }));
     await waitFor(() => expect(mocks.uploadFiles).toHaveBeenCalledWith(
       expect.arrayContaining([expect.objectContaining({ fileName: longName, ok: true })]),
-      expect.objectContaining({ token: 'public-token', uploaderName: 'Ken Wilson', album: 'Reception' }),
+      expect.objectContaining({ token: 'public-token', uploaderName: 'Ken Wilson', album: 'Other' }),
     ));
 
     const more = [2, 3, 4].map(n => new File([String(n)], `memory-${n}.jpg`, { type: 'image/jpeg' }));
@@ -360,7 +357,8 @@ describe('guest-facing Photo & Video Sharing Upload experience', () => {
     expect(css).toMatch(/@media \(hover: none\), \(pointer: coarse\)[\s\S]*\.navigationTab:active/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.progressFill[\s\S]*transition:\s*none\s*!important/);
     expect(page).toContain("const DEFAULT_HERO_BG = '/default-hero-bg.png'");
-    expect(page).toContain('w-[80vw] h-[80vw] sm:w-[320px] sm:h-[320px] md:w-[400px] md:h-[400px] lg:w-[460px] lg:h-[460px] max-w-[520px] max-h-[520px]');
+    expect(page).toContain('publicUploadStyles.headerArtwork');
+    expect(css).toContain('--gallery-artwork-size: 80vw');
     expect(page).toContain('className="mt-3 text-2xl sm:text-3xl font-semibold leading-[1.1] tracking-tight text-white"');
     expect(page).not.toContain('shadow-xl ${publicUploadStyles.heroUploadAction}');
     expect(page).toContain('<div id="gallery-explore" className="px-4 pt-1 pb-6 scroll-mt-4" style={{ backgroundColor: \'#000000\' }}>');

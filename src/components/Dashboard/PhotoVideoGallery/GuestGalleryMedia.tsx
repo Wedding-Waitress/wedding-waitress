@@ -1,13 +1,14 @@
+import {guestOriginalUrl} from './guestOriginalUrl';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import type { BrowseItem } from './GuestBrowseGallery';
 
-export function GuestGalleryMedia({ item, slideshow, onEnded, onRetry }: {
-  item: BrowseItem; slideshow: boolean; onEnded: () => void; onRetry: () => void;
+export function GuestGalleryMedia({ item, slideshow, onEnded, onRetry, originalFilename }: {
+  item: BrowseItem; slideshow: boolean; originalFilename?: string; onEnded: () => void; onRetry: () => void;
 }) {
   const { t } = useTranslation('common');
-  const source = item.kind === 'video' ? (item.playback_url || item.signed_url) : item.signed_url;
+  const source = item.kind === 'video' ? (item.playback_url || item.signed_url) : item.kind === 'photo' ? guestOriginalUrl(item.signed_url,originalFilename || item.storage_path?.split('/').pop() || 'original.jpg') : item.signed_url;
   const [waiting, setWaiting] = useState(item.kind !== 'photo');
   const media = useRef<HTMLMediaElement | null>(null);
   const failedRef = useRef(false);
@@ -59,7 +60,7 @@ export function GuestGalleryMedia({ item, slideshow, onEnded, onRetry }: {
   return <>
     {item.kind === 'audio' ? <audio {...playbackEvents} ref={element => { media.current = element; }} src={source} controls autoPlay onError={fail} onEnded={onEnded} className="absolute top-1/2 left-[10%] w-[80%]" /> :
       item.kind === 'video' ? <video {...playbackEvents} ref={element => { media.current = element; }} src={source} poster={item.thumbnail_url} preload="metadata" controls={!slideshow} autoPlay playsInline muted={slideshow} onError={fail} onEnded={onEnded} className="absolute inset-0 w-full h-full object-contain" /> :
-      <img data-gallery-original-photo src={source} style={{WebkitTouchCallout: 'default', userSelect: 'auto'}} alt={item.caption || `Shared by ${item.uploader_name?.trim() || 'A guest'}`} onError={fail} className="absolute inset-0 w-full h-full object-contain" />}
+      <img data-gallery-original-photo src={source} style={{WebkitTouchCallout: 'default', WebkitUserSelect: 'auto', userSelect: 'auto', contentVisibility: 'visible'}} alt={item.caption || `Shared by ${item.uploader_name?.trim() || 'A guest'}`} onError={fail} className="absolute inset-0 w-full h-full object-contain" />}
     {waiting && !failed && <div role="status" className="pointer-events-none absolute left-1/2 top-20 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/80 px-4 py-2 text-sm text-white"><Loader2 className="h-4 w-4 animate-spin" />{t('loading')}</div>}
     {failed && <div role="alert" className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black text-white">
       <p className="max-w-sm px-4 text-center">{item.kind === 'video' ? t('mediaMobile.videoError') : t('error')}</p>{item.kind === 'video' && !item.playback_url && ['pending', 'processing'].includes(item.playback_status || '') && <p className="text-sm text-white/75">{t('mediaMobile.videoProcessing')}</p>}<button type="button" className="underline" onClick={onRetry}>{t('retry')}</button>

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useGuestMediaUpload } from '@/hooks/useGuestMediaUpload';
+import { useGalleryGuestName, useGalleryGuestNameValidation } from '@/hooks/useGalleryGuestName';
 import { useFilePicker } from '@/hooks/useFilePicker';
 import { guestMediaRpcRetry } from '@/lib/guestMediaRpcRetry';
 import { Camera, Upload, Loader2, CheckCircle2, AlertCircle, AlertTriangle, X, Heart, Info, Images, BookOpen, ArrowLeft, ChevronDown } from 'lucide-react';
@@ -21,11 +22,7 @@ import { GuestBrowseGallery } from '@/components/Dashboard/PhotoVideoGallery/Gue
 import { GuestGuestbookTab } from '@/components/Dashboard/PhotoVideoGallery/GuestGuestbookTab';
 import { GuestMediaSuccessCard } from '@/components/Dashboard/PhotoVideoGallery/GuestMediaSuccessCard';
 import { GalleryFooterLogo } from '@/components/Dashboard/PhotoVideoGallery/GalleryFooterLogo';
-import {
-  MANAGEABLE_GALLERY_ALBUMS,
-  normaliseGalleryAlbum,
-  type ManageableGalleryAlbum,
-} from '@/lib/galleryAlbumOptions';
+
 import publicUploadStyles from './guestMediaUpload.module.css';
 import uploadHeaderLogo from '@/assets/upload-header-logo.png';
 import galleryHeaderLogo from '@/assets/gallery-header-logo.png';
@@ -150,14 +147,13 @@ export const GuestMediaUpload: React.FC = () => {
   const [validating, setValidating] = useState(false);
   const { awaitingPicker, openPicker: launchPicker, finishPicker } = useFilePicker();
   const [pickerHint, setPickerHint] = useState<string | null>(null);
-  const [name, setName] = useState('');
-  const [album, setAlbum] = useState<ManageableGalleryAlbum>('Other');
+  const {name, setName, rememberedName, rememberName} = useGalleryGuestName(token);
+  const {nameRef, nameRequired, validateName, onNameBlur, onNameFocus} = useGalleryGuestNameValidation(name, rememberName);
   const [showThanks, setShowThanks] = useState(false);
   const [thanksSummary, setThanksSummary] = useState<{ success: number; failures: { name: string; reason: string }[] } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const { uploadFiles, progress, uploading, reset } = useGuestMediaUpload();
 
-  const nameStorageKey = token ? `gallery-uploader-name:${token}` : '';
 
   // Warm the Photo Booth chunk in the background so the first tap on the tab opens instantly.
   useEffect(() => {
@@ -171,8 +167,6 @@ export const GuestMediaUpload: React.FC = () => {
     if (!token) return;
     try {
       if (sessionStorage.getItem(galleryPasswordKey(token))) setUnlocked(true);
-      const savedName = sessionStorage.getItem(nameStorageKey);
-      if (savedName) setName(savedName);
       // ?tab=gallery / ?tab=guestbook always wins; otherwise default to Upload.
       const urlTab = new URLSearchParams(window.location.search).get('tab');
       if (urlTab === 'gallery' || urlTab === 'guestbook' || urlTab === 'upload' || urlTab === 'booth') {
@@ -182,14 +176,8 @@ export const GuestMediaUpload: React.FC = () => {
         setActiveTab('gallery');
       }
     } catch {}
-  }, [token, nameStorageKey]);
+  }, [token]);
 
-  useEffect(() => {
-    if (!nameStorageKey) return;
-    try {
-      if (name.trim()) sessionStorage.setItem(nameStorageKey, name.trim());
-    } catch {}
-  }, [name, nameStorageKey]);
 
   useEffect(() => {
     if (!token || loading) return;
@@ -299,13 +287,13 @@ export const GuestMediaUpload: React.FC = () => {
   };
 
   const onSubmit = async () => {
-    if (!gallery || !token || items.length === 0) return;
+    if (!gallery || !token || items.length === 0 || !validateName()) return;
     await uploadFiles(items, {
       token,
       uploaderName: name.trim(),
       caption: '',
       guestbookMessage: '',
-      album,
+      album: 'Other',
       limits: gallery,
     });
   };
@@ -338,22 +326,12 @@ export const GuestMediaUpload: React.FC = () => {
     setThanksSummary(null);
     setItems([]);
     setStages({});
-    setAlbum('Other');
     reset();
   };
 
-  const returnToStart = (preserveGuestbookName: boolean) => {
-    handleShareMore();
-    if (!preserveGuestbookName) {
-      setName('');
-      try { if (nameStorageKey) sessionStorage.removeItem(nameStorageKey); } catch {}
-    } else {
-      try { setName(sessionStorage.getItem(nameStorageKey) || name); } catch {}
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-  const handleBackToStart = () => returnToStart(false);
-  const handleGuestbookReturnToApp = () => returnToStart(true);
+  const returnToStart = () => { handleShareMore(); window.scrollTo({top: 0, behavior: 'smooth'}); };
+  const handleBackToStart = returnToStart;
+  const handleGuestbookReturnToApp = returnToStart;
 
 
   const theme = resolveGalleryTheme(gallery);
@@ -521,7 +499,7 @@ export const GuestMediaUpload: React.FC = () => {
           {/* Circular event avatar */}
           <div
             className={[
-              "w-[80vw] h-[80vw] sm:w-[320px] sm:h-[320px] md:w-[400px] md:h-[400px] lg:w-[460px] lg:h-[460px] max-w-[520px] max-h-[520px] rounded-full overflow-hidden flex items-center justify-center",
+              publicUploadStyles.headerArtwork,
               (activeTab !== 'upload' && activeTab !== 'gallery' && activeTab !== 'guestbook' && activeTab !== 'booth') ? "border-[3px] shadow-2xl bg-white/10 backdrop-blur-sm" : ""
             ].join(' ')}
             style={(activeTab !== 'upload' && activeTab !== 'gallery' && activeTab !== 'guestbook' && activeTab !== 'booth') ? { borderColor: accent } : undefined}
@@ -587,22 +565,24 @@ export const GuestMediaUpload: React.FC = () => {
             )}
           </div>
 
+
+
+          <h1 className="mt-3 text-2xl sm:text-3xl font-semibold leading-[1.1] tracking-tight text-white">
+            {displayTitle}
+          </h1>
+
           {showDate && (
             <span
-              className="mt-2 inline-block rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-[11px] uppercase tracking-[0.22em] text-white/85 backdrop-blur-sm"
+              className="mt-2 inline-block text-[11px] uppercase tracking-[0.22em] text-white/85"
             >
               {(() => {
-                const d = new Date(gallery.event_date);
+                const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(gallery.event_date) ? gallery.event_date + 'T12:00:00' : gallery.event_date);
                 return isNaN(d.getTime())
                   ? formatDisplayDate(gallery.event_date)
                   : `${d.getDate()} ${d.toLocaleString('en-GB', { month: 'long' })} ${d.getFullYear()}`;
               })()}
             </span>
           )}
-
-          <h1 className="mt-3 text-2xl sm:text-3xl font-semibold leading-[1.1] tracking-tight text-white">
-            {displayTitle}
-          </h1>
 
         </div>
 
@@ -706,12 +686,7 @@ export const GuestMediaUpload: React.FC = () => {
 
         {current === 'upload' && (
         <section className={`p-4 sm:p-5 space-y-4 rounded-2xl ${publicUploadStyles.uploadPanel}`} data-public-upload-surface="form">
-          <div className="space-y-3">
-            <Label htmlFor="g-name" className={`text-lg font-bold block ${publicUploadStyles.sectionHeading}`}>
-              {t('photoBoothSession.nameLabel')} <span className={publicUploadStyles.requiredMark} aria-hidden="true">*</span>
-            </Label>
-            <Input id="g-name" required aria-required="true" className={`h-14 text-base mt-1 rounded-xl px-4 ${publicUploadStyles.field}`} value={name} onChange={e => setName(e.target.value)} placeholder="Enter your full name" />
-          </div>
+
 
           {(() => {
             const photosFull = !!usage && usage.photos_used >= usage.max_photos;
@@ -758,7 +733,7 @@ export const GuestMediaUpload: React.FC = () => {
                   ? <><Loader2 className="animate-spin h-5 w-5 mr-2" /> Preparing selected media…</>
                   : anyFull
                     ? <><AlertCircle className="h-5 w-5 mr-2" /> Gallery full</>
-                    : <><Upload className="h-5 w-5 mr-2" /> Choose Photos or Videos</>}
+                    : <><Upload className={publicUploadStyles.actionIcon} /> Choose Photos or Videos</>}
             </Button>
 
             <p className={`text-xs leading-relaxed ${publicUploadStyles.secondaryText}`}>
@@ -863,29 +838,15 @@ export const GuestMediaUpload: React.FC = () => {
           })()}
 
 
-          <div className="space-y-3">
-            <Label htmlFor="g-album" className={`text-lg font-bold block ${publicUploadStyles.sectionHeading}`}>
-              Album <span className={`text-sm font-normal ${publicUploadStyles.secondaryText}`}>(optional)</span>
-            </Label>
-            <p className={`text-sm ${publicUploadStyles.secondaryText}`}>Help the couple organise these memories</p>
-            <select
-              id="g-album"
-              value={album}
-              onChange={event => setAlbum(normaliseGalleryAlbum(event.target.value))}
-              className={`h-14 w-full rounded-xl border px-4 text-base outline-none ${publicUploadStyles.field}`}
-            >
-              {MANAGEABLE_GALLERY_ALBUMS.map(option => (
-                <option key={option} value={option}>{option}</option>
-              ))}
-            </select>
-          </div>
-
-
+          {!rememberedName && <div className={`space-y-3 ${nameRequired ? publicUploadStyles.guestNameWarning : ''}`}>
+            <Label htmlFor="g-name" className={`block ${publicUploadStyles.sectionHeading}`}>{t('photoBoothSession.nameLabel')} <span className={publicUploadStyles.requiredMark} aria-hidden="true">*</span></Label>
+            <Input id="g-name" ref={nameRef} onBlur={onNameBlur} onFocus={onNameFocus} onKeyDown={event => { if(event.key === 'Enter' && !event.nativeEvent.isComposing) event.currentTarget.blur(); }} required aria-required="true" aria-invalid={nameRequired || undefined} className={`h-14 text-base mt-1 rounded-xl px-4 ${publicUploadStyles.field} ${nameRequired ? publicUploadStyles.photoBoothNameRequired : ''}`} value={name} onChange={event => setName(event.target.value)} placeholder="Enter your full name" />
+          </div>}
 
           <div className="pt-1">
             <Button
               className={`w-full h-14 text-base font-semibold rounded-xl px-3 leading-tight ${publicUploadStyles.primaryAction}`}
-              disabled={uploading || validating || validCount === 0 || !name.trim()}
+              disabled={uploading || validating || validCount === 0}
               onClick={onSubmit}
             >
               {uploading
@@ -899,9 +860,7 @@ export const GuestMediaUpload: React.FC = () => {
 
             {!uploading && !validating && (
               <div className={`mt-3 text-sm text-center min-h-[1.25rem] ${publicUploadStyles.helperText}`}>
-                {!name.trim() && items.length > 0
-                  ? 'Enter your full name above to share these memories'
-                  : name.trim() && validCount === 0 && items.length > 0
+                {name.trim() && validCount === 0 && items.length > 0
                     ? 'Remove invalid media or choose new photos or videos to share'
                     : name.trim() && items.length === 0
                       ? 'Choose at least one photo or video to share'
@@ -912,7 +871,7 @@ export const GuestMediaUpload: React.FC = () => {
         </section>
         )}
 
-        {theme.showBranding && <GalleryFooterLogo className="mt-6" />}
+        {theme.showBranding && <GalleryFooterLogo enlarged className="mt-6" />}
 
       </div>
         );

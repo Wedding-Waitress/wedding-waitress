@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {Loader2} from 'lucide-react';
 import type {BrowseItem} from './GuestBrowseGallery';
 import {prepareOriginalFile} from '@/lib/prepareOriginalFile';
+import {guestOriginalUrl} from './guestOriginalUrl';
 import {downloadGuestOriginal} from './guestOriginalDownload';
 type SaveStatus='idle'|'preparing'|'ready'|'error'|'requested';
 export function useGuestOriginalSave(item:BrowseItem|null,filename:string,prefetchPhoto=true){
@@ -14,7 +15,7 @@ export function useGuestOriginalSave(item:BrowseItem|null,filename:string,prefet
   if(!item) return Promise.reject(Error('NO_MEDIA'));
   const cached=resource.current;if(cached?.id===item.id){if(cached.file)return Promise.resolve(cached.file);if(cached.promise)return cached.promise;}
   release();const entry={id:item.id,url:item.signed_url,file:null as File|null,promise:null as Promise<File>|null,controller:new AbortController(),objectUrl:undefined as string|undefined};resource.current=entry;
-  entry.promise=prepareOriginalFile(item.signed_url,filename,item.mime_type,entry.controller.signal).then(file=>{if(resource.current===entry)entry.file=file;return file;}).finally(()=>{entry.promise=null;});return entry.promise;
+  entry.promise=prepareOriginalFile(guestOriginalUrl(item.signed_url,filename),filename,item.mime_type,entry.controller.signal).then(file=>{if(resource.current===entry)entry.file=file;return file;}).finally(()=>{entry.promise=null;});return entry.promise;
  },[item?.id,item?.signed_url,item?.mime_type,filename,release]);
  useEffect(()=>{
   setStatus('idle');setShowHint(false);
@@ -34,10 +35,7 @@ export function useGuestOriginalSave(item:BrowseItem|null,filename:string,prefet
   if(native){
    // Invoke synchronously from the tap whenever the original is already prepared.
    try{const promise=navigator.share({files:[file]});setStatus('idle');void promise.catch(cause=>{if(active.current===item.id&&cause?.name!=='AbortError'){setStatus('error');setShowHint(true);}});}catch{setStatus('error');setShowHint(true);}
-  }else if(item.kind==='photo'){
-   const entry=resource.current;if(!entry)return;
-   entry.objectUrl ||= URL.createObjectURL(file);const anchor=document.createElement('a');anchor.href=entry.objectUrl;anchor.download=file.name;document.body.append(anchor);anchor.click();anchor.remove();setStatus('requested');
-  }else{void downloadGuestOriginal(item.signed_url,filename).then(()=>{if(active.current===item.id)setStatus('requested');},()=>{if(active.current===item.id)setStatus('error');});}
+  }else{void downloadGuestOriginal(guestOriginalUrl(item.signed_url,filename),filename).then(()=>{if(active.current===item.id)setStatus('requested');},()=>{if(active.current===item.id){setStatus('error');setShowHint(true);}});}
  },[item?.id,item?.kind,item?.signed_url,filename]);
  const save=useCallback(()=>{
   if(!item)return;setShowHint(item.kind==='photo');
@@ -48,7 +46,7 @@ export function useGuestOriginalSave(item:BrowseItem|null,filename:string,prefet
    if(navigator.userActivation?.isActive!==false)useFile(file);else setStatus('ready');
   }).catch(error=>{
    if(active.current!==id||error?.name==='AbortError')return;
-   if(error?.message==='FILE_TOO_LARGE')void downloadGuestOriginal(item.signed_url,filename).then(()=>{if(active.current===id)setStatus('requested');},()=>{if(active.current===id)setStatus('error');});
+   if(error?.message==='FILE_TOO_LARGE')void downloadGuestOriginal(guestOriginalUrl(item.signed_url,filename),filename).then(()=>{if(active.current===id)setStatus('requested');},()=>{if(active.current===id)setStatus('error');});
    else setStatus('error');
   });
  },[item?.id,item?.kind,item?.signed_url,filename,prepare,useFile]);

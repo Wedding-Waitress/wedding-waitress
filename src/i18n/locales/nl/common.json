@@ -41,7 +41,7 @@
   "submit": "Verzenden",
   "language": "Taal",
   "guestbookPrivacy": {
-    "intro": "Laat een geschreven bericht, audiobericht of videobericht achter, of combineer deze.",
+    "intro": "Laat een geschreven, audio- of videobericht achter.",
     "notice": "Je geschreven berichten, audio- en videoberichten worden gedeeld in de evenementgalerij en de live diavoorstelling."
   },
   "photoBoothSession": {

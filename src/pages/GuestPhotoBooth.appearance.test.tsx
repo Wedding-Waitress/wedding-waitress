@@ -55,7 +55,7 @@ const renderBooth = () => render(
 
 describe('public Photo Booth espresso-glass form', () => {
   beforeEach(() => {
-    sessionStorage.clear();
+    sessionStorage.clear(); window.localStorage.clear();
     mocks.rpc.mockReset().mockResolvedValue({ data: [gallery], error: null });
     mocks.upload.mockReset().mockResolvedValue(true);
     mocks.getUserMedia.mockReset().mockResolvedValue({ getTracks: () => [{ stop: vi.fn() }] });

@@ -1,6 +1,7 @@
 // Guest-facing unified Guestbook tab — shown on /gallery/:token?tab=guestbook
 // Option A: written message. Option B: audio message (max 60s). Option C: video message (max 60s).
 // All three are PRIVATE guestbook content (never public gallery media).
+import { useGalleryGuestName, useGalleryGuestNameValidation } from '@/hooks/useGalleryGuestName';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
@@ -205,7 +206,8 @@ export const GuestGuestbookTab: React.FC<Props> = ({
       <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />{t('guestbookBackToApp')}
     </Button>
   );
-  const [name, setName] = useState('');
+  const {name, setName, rememberedName, rememberName} = useGalleryGuestName(token);
+  const {nameRef, nameRequired, validateName: requireName, onNameBlur, onNameFocus} = useGalleryGuestNameValidation(name, rememberName);
   const [formError, setFormError] = useState<string | null>(null);
   const [hasSubmission, setHasSubmission] = useState(false);
   const [success, setSuccess] = useState<{ kind: 'text' | 'audio' | 'video'; name: string } | null>(null);
@@ -242,25 +244,6 @@ export const GuestGuestbookTab: React.FC<Props> = ({
       el.play().catch(() => { /* noop */ });
     }
   }, [video.stream]);
-
-  const nameKey = token ? `gallery-uploader-name:${token}` : '';
-  useEffect(() => {
-    if (!nameKey) return;
-    try {
-      const saved = sessionStorage.getItem(nameKey);
-      if (saved) setName(saved);
-    } catch { /* noop */ }
-  }, [nameKey]);
-  useEffect(() => {
-    if (!nameKey) return;
-    try { if (name.trim()) sessionStorage.setItem(nameKey, name.trim()); } catch { /* noop */ }
-  }, [name, nameKey]);
-
-  const requireName = () => {
-    if (name.trim()) return true;
-    setFormError('Please add your full name first.');
-    return false;
-  };
 
   const showTextActions = message.trim().length > 0;
   const confirmation = (kind: 'text' | 'audio' | 'video') => (
@@ -331,6 +314,7 @@ export const GuestGuestbookTab: React.FC<Props> = ({
   };
 
   const recordAgain = async (kind: 'audio' | 'video') => {
+    if (!requireName()) return;
     (kind === 'audio' ? video : audio).suspend();
     removeRecording(kind);
     await (kind === 'audio' ? audio : video).start();
@@ -395,19 +379,19 @@ export const GuestGuestbookTab: React.FC<Props> = ({
           </p>
         </div>
 
-        <div>
+        {!rememberedName && <div className={nameRequired ? publicUploadStyles.guestNameWarning : undefined}>
           <Label htmlFor="gb-name" className={`text-base font-semibold ${publicUploadStyles.sectionHeading}`}>
-            Your full name <span className={publicUploadStyles.requiredMark}>*</span>
+            {t('photoBoothSession.nameLabel')} <span className={publicUploadStyles.requiredMark}>*</span>
           </Label>
           <Input
-            id="gb-name"
-            className={`h-12 text-base mt-2 border-2 ${publicUploadStyles.field}`}
+            id="gb-name" ref={nameRef} onBlur={onNameBlur} onFocus={onNameFocus} aria-required="true" aria-invalid={nameRequired || undefined}
+            className={`h-12 text-base mt-2 border-2 ${publicUploadStyles.field} ${nameRequired ? publicUploadStyles.photoBoothNameRequired : ''}`}
             value={name}
             onChange={e => setName(e.target.value)}
             placeholder="Enter your full name"
             maxLength={100}
           />
-        </div>
+        </div>}
 
         {/* Option A — written message */}
         {(
@@ -474,9 +458,9 @@ export const GuestGuestbookTab: React.FC<Props> = ({
               <Button
                 type="button"
                 className={`ww-emboss-green ww-emboss-green-no-drop w-full min-h-12 h-auto whitespace-normal py-3 text-base ${publicUploadStyles.primaryAction}`}
-                onClick={() => { video.suspend(); setRecordingSubmitted(previous => ({ ...previous, audio: false })); setFormError(null); void audio.start(); }}
+                onClick={() => { if (!requireName()) return; video.suspend(); setRecordingSubmitted(previous => ({ ...previous, audio: false })); setFormError(null); void audio.start(); }}
               >
-                <Mic className="h-5 w-5 mr-2 text-white" /> {recordingSubmitted.audio ? t('guestbookMessages.audioAgain') : 'Start Audio Message'}
+                <Mic className={publicUploadStyles.actionIcon} /> {recordingSubmitted.audio ? t('guestbookMessages.audioAgain') : 'Start Audio Message'}
               </Button>
               </div>
             )}
@@ -558,9 +542,9 @@ export const GuestGuestbookTab: React.FC<Props> = ({
               <Button
                 type="button"
                 className={`ww-emboss-green ww-emboss-green-no-drop w-full min-h-12 h-auto whitespace-normal py-3 text-base ${publicUploadStyles.primaryAction}`}
-                onClick={() => { audio.suspend(); setRecordingSubmitted(previous => ({ ...previous, video: false })); setFormError(null); void video.start(); }}
+                onClick={() => { if (!requireName()) return; audio.suspend(); setRecordingSubmitted(previous => ({ ...previous, video: false })); setFormError(null); void video.start(); }}
               >
-                <VideoIcon className="h-5 w-5 mr-2 text-white" /> {recordingSubmitted.video ? t('guestbookMessages.videoAgain') : 'Start Video Message'}
+                <VideoIcon className={publicUploadStyles.actionIcon} /> {recordingSubmitted.video ? t('guestbookMessages.videoAgain') : 'Start Video Message'}
               </Button>
               </div>
             )}

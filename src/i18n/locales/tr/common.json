@@ -41,7 +41,7 @@
   "submit": "Gönder",
   "language": "Dil",
   "guestbookPrivacy": {
-    "intro": "Yazılı, sesli veya görüntülü bir mesaj bırakın; dilediğiniz türleri birlikte kullanabilirsiniz.",
+    "intro": "Yazılı, sesli veya görüntülü bir mesaj bırakın.",
     "notice": "Yazılı, sesli ve görüntülü mesajlarınız etkinlik galerisinde ve canlı slayt gösterisinde paylaşılır."
   },
   "photoBoothSession": {

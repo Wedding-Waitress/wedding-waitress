@@ -41,7 +41,7 @@
   "submit": "Soumettre",
   "language": "Langue",
   "guestbookPrivacy": {
-    "intro": "Laissez un message écrit, audio ou vidéo, ou combinez ces formats.",
+    "intro": "Laissez un message écrit, audio ou vidéo.",
     "notice": "Vos messages écrits, audio et vidéo sont partagés dans la galerie de l’événement et le diaporama en direct."
   },
   "photoBoothSession": {

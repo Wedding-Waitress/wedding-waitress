@@ -41,7 +41,7 @@
   "submit": "Enviar",
   "language": "Idioma",
   "guestbookPrivacy": {
-    "intro": "Deja un mensaje escrito, de audio o de vídeo, o cualquier combinación.",
+    "intro": "Deja un mensaje escrito, de audio o de vídeo.",
     "notice": "Tus mensajes escritos, de audio y de vídeo se comparten en la galería del evento y en la presentación en directo."
   },
   "photoBoothSession": {

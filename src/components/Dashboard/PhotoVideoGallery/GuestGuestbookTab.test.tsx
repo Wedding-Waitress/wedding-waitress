@@ -46,7 +46,7 @@ const renderGuestbook = () => render(
 
 describe('public Digital Guestbook glass form', () => {
   beforeEach(() => {
-    sessionStorage.clear();
+    sessionStorage.clear(); window.localStorage.clear();
     mocks.rpc.mockReset().mockResolvedValue({ data: 'message-id', error: null });
     mocks.upload.mockReset().mockResolvedValue('recording-id');
     mocks.back.mockReset();
@@ -77,11 +77,11 @@ describe('public Digital Guestbook glass form', () => {
     const panel = heading.closest('.rounded-2xl');
     expect(panel).toHaveClass(publicUploadStyles.uploadPanel, publicUploadStyles.guestbookPanel);
     expect(heading).toHaveClass(publicUploadStyles.sectionHeading);
-    expect(screen.getByText(/Leave a written, audio or video message—or any combination/)).toHaveClass(
+    expect(screen.getByText(/Leave a written, audio or video message\./)).toHaveClass(
       publicUploadStyles.secondaryText,
     );
 
-    const name = screen.getByLabelText(/Your full name/i);
+    const name = screen.getByLabelText(/Please add your full name first/i);
     const message = screen.getByPlaceholderText('Write your message for the couple…');
     expect(name).toHaveClass(publicUploadStyles.field);
     expect(message).toHaveClass(publicUploadStyles.field, publicUploadStyles.guestbookTextarea);
@@ -104,6 +104,10 @@ describe('public Digital Guestbook glass form', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Start Audio Message' }));
 
+    expect(screen.getByLabelText(/Please add your full name first/i)).toHaveFocus();
+    expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(/Please add your full name first/i), {target: {value: 'QA Guest'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Start Audio Message'}));
     const error = await screen.findByRole('alert');
     expect(error).toHaveTextContent('Permission denied. Please allow microphone access.');
     expect(error).toHaveClass(publicUploadStyles.guestbookError);
@@ -112,7 +116,7 @@ describe('public Digital Guestbook glass form', () => {
   it('preserves written-message submission and presents success on the scoped green glass state', async () => {
     renderGuestbook();
 
-    fireEvent.change(screen.getByLabelText(/Your full name/i), { target: { value: 'Ken Wilson' } });
+    fireEvent.change(screen.getByLabelText(/Please add your full name first/i), { target: { value: 'Ken Wilson' } });
     fireEvent.change(screen.getByPlaceholderText('Write your message for the couple…'), {
       target: { value: 'Congratulations!' },
     });
@@ -131,11 +135,11 @@ describe('public Digital Guestbook glass form', () => {
     expect(screen.getByRole('button', { name: 'Return to App' })).toHaveClass(publicUploadStyles.successSecondaryAction);
     fireEvent.click(screen.getByRole('button', { name: 'Return to App' }));
     expect(mocks.back).toHaveBeenCalledTimes(1);
-    expect(screen.getByLabelText(/Your full name/i)).toHaveValue('Ken Wilson');
+    expect(screen.queryByLabelText(/Please add your full name first/i)).toBeNull();
   });
   it('clears a saved text draft and creates a separate submission for the next message', async () => {
     renderGuestbook();
-    fireEvent.change(screen.getByLabelText(/Your full name/i), { target: { value: 'QA Guest' } });
+    fireEvent.change(screen.getByLabelText(/Please add your full name first/i), { target: { value: 'QA Guest' } });
     for (const value of ['First message', 'Second message']) {
       const input = screen.getByRole('textbox', { name: '' });
       fireEvent.change(input, { target: { value } });
@@ -151,7 +155,7 @@ describe('public Digital Guestbook glass form', () => {
   it('retains a rejected text draft for retry', async () => {
     mocks.rpc.mockResolvedValueOnce({ error: new Error('Save rejected') });
     renderGuestbook();
-    fireEvent.change(screen.getByLabelText(/Your full name/i), { target: { value: 'QA Guest' } });
+    fireEvent.change(screen.getByLabelText(/Please add your full name first/i), { target: { value: 'QA Guest' } });
     const input = screen.getByRole('textbox', { name: '' });
     fireEvent.change(input, { target: { value: 'Keep this draft' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -178,7 +182,7 @@ describe('public Digital Guestbook glass form', () => {
       const text = section('Write a Message');
       const audio = section('Record an Audio Message');
       const video = section('Record a Video Message');
-      fireEvent.change(screen.getByLabelText(/Your full name/i), { target: { value: 'Same Guest' } });
+      fireEvent.change(screen.getByLabelText(/Please add your full name first/i), { target: { value: 'Same Guest' } });
       fireEvent.change(text.getByRole('textbox'), { target: { value: 'Keep my written draft' } });
       for (const [area, kind] of [[video, 'Video'], [audio, 'Audio']] as const) {
         fireEvent.click(area.getByRole('button', { name: `Start ${kind} Message` }));
@@ -206,7 +210,7 @@ describe('public Digital Guestbook glass form', () => {
       fireEvent.click(audio.getByRole('button', { name: 'Record Another Audio Message' }));
       await audio.findByRole('button', { name: 'Start recording' });
       expect(text.getByRole('textbox')).toHaveValue('Next written draft');
-      expect(screen.getByLabelText(/Your full name/i)).toHaveValue('Same Guest');
+      expect(screen.queryByLabelText(/Please add your full name first/i)).toBeNull();
       expect(mocks.upload).toHaveBeenCalledTimes(2);
       expect(mocks.rpc).toHaveBeenCalledTimes(1);
       expect(screen.getAllByRole('button', { name: 'Back to App' })).toHaveLength(1);
@@ -232,7 +236,7 @@ describe('public Digital Guestbook glass form', () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     try {
       renderGuestbook();
-      fireEvent.change(screen.getByLabelText(/Your full name/i), { target: { value: 'QA Guest' } });
+      fireEvent.change(screen.getByLabelText(/Please add your full name first/i), { target: { value: 'QA Guest' } });
       for (let attempt = 0; attempt < 2; attempt++) {
         fireEvent.click(screen.getByRole('button', { name: 'Start ' + kind + ' Message' }));
         fireEvent.click(await screen.findByRole('button', { name: 'Start recording' }));

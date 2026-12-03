@@ -26,3 +26,5 @@ it('normalizes a generic storage response to the declared JPEG type without chan
 it('rejects non-image response bytes rather than passing an invalid photograph to the native save menu',async()=>{
  vi.stubGlobal('fetch',vi.fn().mockResolvedValue(body([new Uint8Array([1,2,3])],3)));await expect(prepareOriginalFile('original','photo.jpg','image/jpeg',new AbortController().signal)).rejects.toThrow('INVALID_IMAGE');
 });
+
+it('prepares original files when older AbortSignal instances have no throwIfAborted method',async()=>{const signal=new AbortController().signal;Object.defineProperty(signal,'throwIfAborted',{value:undefined});vi.stubGlobal('fetch',vi.fn().mockResolvedValue(body([new Uint8Array([255,216,255,1])],4)));const file=await prepareOriginalFile('original','photo.jpg','image/jpeg',signal);expect(file.size).toBe(4);expect(file.type).toBe('image/jpeg');});

@@ -607,3 +607,101 @@
     transform: none !important;
   }
 }
+
+/* Explicit scoped geometry is independent of lazy utility sheets and replaced-image intrinsic sizing. */
+.headerArtwork {
+  --gallery-artwork-size: 80vw;
+  width: var(--gallery-artwork-size);
+  height: var(--gallery-artwork-size);
+  min-width: var(--gallery-artwork-size);
+  min-height: var(--gallery-artwork-size);
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.headerArtwork img,
+.photoBoothSlot img {
+  content-visibility: visible;
+}
+@media (min-width: 640px) { .headerArtwork { --gallery-artwork-size: 320px; } }
+@media (min-width: 768px) { .headerArtwork { --gallery-artwork-size: 400px; } }
+@media (min-width: 1024px) { .headerArtwork { --gallery-artwork-size: 460px; } }
+h1.sectionHeading.sectionHeading, h2.sectionHeading.sectionHeading, h3.sectionHeading.sectionHeading, h4.sectionHeading.sectionHeading, label.sectionHeading.sectionHeading,
+.successHeading.successHeading {
+  font-family: var(--ww-interface-font-family) !important;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #fff;
+}
+.guestNameWarning {
+  animation: guestNameShake 2.4s ease-in-out infinite;
+}
+.guestNameWarning .sectionHeading.sectionHeading {
+  color: #ff4545 !important;
+  -webkit-text-fill-color: #ff4545;
+}
+.guestNameWarning .field.photoBoothNameRequired {
+  border-color: #ff4545 !important;
+}
+@keyframes guestNameShake {
+  0%, 12%, 24%, 100% { transform: translateX(0); }
+  3%, 9%, 15%, 21% { transform: translateX(-2px); }
+  6%, 18% { transform: translateX(2px); }
+}
+.photoBoothSlots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.photoBoothSlots .photoBoothSlot {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 3 / 4;
+  max-height: none;
+}
+.photoBoothCameraReference {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+}
+.photoBoothLiveVideo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+}
+@media (prefers-reduced-motion: reduce) { .guestNameWarning { animation: none; } }
+
+/* Match the approved navigation glyphs without changing the shared Button component. */
+.actionIcon.actionIcon { width: 21px; height: 21px; margin: 0; flex-shrink: 0; color: #fff !important; }
+@media (max-width: 359px) {
+  .photoBoothPanel [data-photo-booth-actions] button { padding-inline: 2px; column-gap: 4px; }
+}
+
+.guestNameWarning .sectionHeading { animation: photoBoothNamePulse 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .guestNameWarning .sectionHeading { animation: none; } }
+
+/* The existing global heading observer uses an important named layer. Override only these scoped app headings in that same layer. */
+@layer ww-large-headings {
+  .sectionHeading.sectionHeading:is(h1,h2,h3,h4,label), .successHeading.successHeading {
+    font-family: var(--ww-interface-font-family) !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+  }
+  .sectionHeading.sectionHeading :is(span,strong,em) { font-family: inherit !important; }
+}
+/* Keep the approved geometry when a supported older browser lacks CSS aspect-ratio. */
+@supports not (aspect-ratio: 3 / 4) {
+  .photoBoothCameraReference { height: 0; padding-top: 133.333333%; }
+  .photoBoothSlots .photoBoothSlot { position: relative; }
+  .photoBoothSlots .photoBoothSlot::before { content: ''; display: block; padding-top: 133.333333%; }
+  .photoBoothSlots .photoBoothSlot img { position: absolute; inset: 0; }
+}

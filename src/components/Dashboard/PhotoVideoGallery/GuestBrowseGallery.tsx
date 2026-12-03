@@ -8,7 +8,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Loader2, X, ChevronLeft, ChevronRight, Play, Pause, Share2, Download, ImageIcon, AlertCircle, Trash2 } from 'lucide-react';
 import { deleteEventMediaItems } from '@/lib/deleteEventMedia';
 import { downloadSignedUrl } from '@/components/Dashboard/PhotoVideoGallery/galleryFile';
-import { sharedMediaFilename } from '@/lib/sharedPhotoFilename';
+import { recordingExtension } from '@/lib/audioGuestbookFilename';
+import { sharedMediaFilename, photoExtension, videoExtension } from '@/lib/sharedPhotoFilename';
 import { galleryPasswordKey } from '@/components/Dashboard/PhotoVideoGallery/GalleryPasswordGate';
 import type { GalleryTheme } from '@/lib/galleryTheme';
 import { categoryOf, isPublicGalleryMedia } from '@/lib/mediaPrivacy';
@@ -197,7 +198,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
   }, [openIndex, close, step]);
 
   const current = openIndex !== null ? items[openIndex] : null;
-  const currentFilename = current ? (sharedMediaFilename(current as any, eventName) || current.storage_path?.split('/').pop() || ('memory-' + current.id.slice(0, 8) + (current.kind === 'photo' ? '.jpg' : current.kind === 'audio' ? '.webm' : '.mp4'))) : '';
+  const currentFilename = current ? (sharedMediaFilename(current as any, eventName) || current.storage_path?.split('/').pop() || ('memory-' + current.id.slice(0, 8) + ('.' + (current.kind === 'photo' ? photoExtension(current) : current.kind === 'audio' ? recordingExtension(current) : videoExtension(current))))) : '';
   const originalSaving = useGuestOriginalSave(current || null, currentFilename, !slideshow);
 
   useEffect(() => {
@@ -343,7 +344,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
             <div className="absolute inset-x-0 top-16 bottom-20 overflow-y-auto flex justify-center">
               <GuestbookMessageCardPreview message={{name:current.uploader_name,message:current.caption || ''}} event={{name:eventName,date:eventDate}} className="my-auto flex-shrink-0 w-[min(100%,calc(66.6667dvh_-_96px))]" imageClassName="block w-full h-auto" />
             </div>
-          ) : <GuestGalleryMedia key={`${current.id}:${mediaAttempt}`} item={current} slideshow={slideshow}
+          ) : <GuestGalleryMedia key={`${current.id}:${mediaAttempt}`} item={current} originalFilename={currentFilename} slideshow={slideshow}
             onEnded={() => { if (slideshow) step(1); }}
             onRetry={() => { setMediaAttempt(attempt => attempt + 1); mediaLinks.current.delete(current.id); void load(true); }} />}
 
@@ -368,28 +369,28 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
               {
                 key: 'slideshow',
                 label: slideshow ? 'Pause Slideshow' : 'Play Slideshow',
-                icon: slideshow ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />,
+                icon: slideshow ? <Pause className="h-[21px] w-[21px]" /> : <Play className="h-[21px] w-[21px]" />,
                 onClick: () => setSlideshow(v => !v),
                 show: true,
               },
               {
                 key: 'share',
                 label: 'Share',
-                icon: <Share2 className="h-6 w-6" />,
+                icon: <Share2 className="h-[21px] w-[21px]" />,
                 onClick: shareCurrent,
                 show: true,
               },
               {
                 key: 'download',
                 label: 'Download',
-                icon: <Download className="h-6 w-6" />,
+                icon: <Download className="h-[21px] w-[21px]" />,
                 onClick: downloadCurrent,
                 show: true,
               },
               {
                 key: 'delete',
                 label: 'Delete',
-                icon: <Trash2 className="h-6 w-6" />,
+                icon: <Trash2 className="h-[21px] w-[21px]" />,
                 onClick: () => { setDeleteError(null); setConfirmDelete(true); },
                 show: isAuthed && current.source_category !== 'guestbook_text',
               },
@@ -417,17 +418,17 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
                 type="button"
                 aria-label="Previous"
                 onClick={() => step(-1)}
-                className="h-12 w-12 flex items-center justify-center rounded-full bg-black/40 hover:bg-black/60 text-white"
+                className="h-14 w-14 flex items-center justify-center rounded-full bg-black/40 hover:bg-black/60 text-white"
               >
-                <ChevronLeft className="h-6 w-6" />
+                <ChevronLeft className="h-7 w-7" />
               </button>
               <button
                 type="button"
                 aria-label="Next"
                 onClick={() => step(1)}
-                className="h-12 w-12 flex items-center justify-center rounded-full bg-black/40 hover:bg-black/60 text-white"
+                className="h-14 w-14 flex items-center justify-center rounded-full bg-black/40 hover:bg-black/60 text-white"
               >
-                <ChevronRight className="h-6 w-6" />
+                <ChevronRight className="h-7 w-7" />
               </button>
             </div>
           )}
@@ -435,7 +436,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
           {/* Caption overlay */}
           {current.source_category !== 'guestbook_text' && <div className="absolute bottom-0 inset-x-0 z-10 px-5 pb-20 sm:pb-24 pt-10 text-center text-white bg-gradient-to-t from-black/70 to-transparent pointer-events-none">
             {current.caption && <p className="text-sm mb-1.5 text-white/90">{current.caption}</p>}
-            <p className="text-sm">Shared by {fullNameOf(current.uploader_name)}</p>
+            <p className="text-base">Shared by {fullNameOf(current.uploader_name)}</p>
           </div>}
 
           {confirmDelete && (

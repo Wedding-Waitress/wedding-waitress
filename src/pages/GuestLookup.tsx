@@ -1084,7 +1084,7 @@ export const GuestLookup: React.FC = () => {
                       <img
                         src={weddingWaitressFooterLogo}
                         alt="Wedding Waitress"
-                        className="h-12 md:h-14 w-auto"
+                        className="h-[4.5rem] md:h-[5.25rem] w-auto object-contain"
                       />
                     </a>
                   </div>

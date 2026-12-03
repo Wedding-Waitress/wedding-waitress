@@ -41,7 +41,7 @@
   "submit": "Absenden",
   "language": "Sprache",
   "guestbookPrivacy": {
-    "intro": "Hinterlasse eine Text-, Audio- oder Videonachricht – oder eine beliebige Kombination.",
+    "intro": "Hinterlasse eine schriftliche Nachricht, eine Audio- oder eine Videonachricht.",
     "notice": "Ihre Text-, Audio- und Videonachrichten werden in der Veranstaltungsgalerie und der Live-Diashow geteilt."
   },
   "photoBoothSession": {

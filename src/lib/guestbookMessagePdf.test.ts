@@ -26,3 +26,5 @@ describe('individual guestbook PDF content', () => {
     expect(guestbookEventDate(null)).toBe('');
   });
 });
+
+it('preserves written-message content and joined emoji without Intl.Segmenter on older browsers',()=>{const descriptor=Object.getOwnPropertyDescriptor(Intl,'Segmenter')!;try{Object.defineProperty(Intl,'Segmenter',{configurable:true,value:undefined});const emoji='👩🏽‍❤️‍👨🏻',text='Congratulations '+emoji+' e\u0301 🇦🇺 '+('LongWord'.repeat(12));const lines=wrapGuestbookText(text,12,s=>Array.from(s).length);expect(lines.join('').replace(/\s/g,'')).toBe(text.replace(/\s/g,''));expect(lines.some(line=>line.includes(emoji))).toBe(true);expect(lines.some(line=>line.includes('e\u0301'))).toBe(true);expect(lines.some(line=>line.includes('🇦🇺'))).toBe(true);}finally{Object.defineProperty(Intl,'Segmenter',descriptor);}});

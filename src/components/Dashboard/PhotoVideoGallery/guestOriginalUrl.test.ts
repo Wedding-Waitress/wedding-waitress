@@ -1,0 +1,5 @@
+import {expect,it} from 'vitest';import {guestOriginalUrl} from './guestOriginalUrl';
+it('keeps the existing signed grant in a same-site filename URL',()=>{const source='https://xytxkidpourwdbzzwcdp.supabase.co/storage/v1/object/sign/event-media/original.jpg?token=grant';const r=new URL(guestOriginalUrl(source,'Event Original.jpg'));expect(r.origin).toBe(location.origin);expect(r.pathname).toBe('/gallery-original/Event%20Original.jpg');expect(r.searchParams.get('source')).toBe(source);});
+it.each(['data:image/png;base64,AA','https://other.invalid/file.jpg','original.jpg'])('leaves unrelated/fixture sources unchanged: %s',url=>expect(guestOriginalUrl(url,'Original.jpg')).toBe(url));
+
+it('gives deliberately shared video wishes a same-site download without changing their access grant',()=>{const source='https://xytxkidpourwdbzzwcdp.supabase.co/functions/v1/video-wishes-media?access=grant';const url=new URL(guestOriginalUrl(source,'Original.mov'));expect(url.pathname).toBe('/gallery-original/Original.mov');expect(url.searchParams.get('source')).toBe(source);});

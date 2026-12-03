@@ -18,7 +18,7 @@ let captures:Blob[];
 let blobURLs:Map<Blob,string>;
 const saved=vi.fn();
 beforeEach(()=>{
- sessionStorage.clear(); captures=[];blobURLs=new Map();saved.mockReset();
+ sessionStorage.clear(); window.localStorage.clear(); captures=[];blobURLs=new Map();saved.mockReset();
  vi.spyOn(window,'scrollTo').mockImplementation(()=>{});
  mocks.rpc.mockReset().mockResolvedValue({data:[gallery]});
  mocks.upload.mockReset().mockResolvedValue(true);

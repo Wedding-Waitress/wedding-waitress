@@ -16,7 +16,7 @@ export async function prepareOriginalFile(url: string, filename: string, mime: s
       if (take > 0) { prefix.set(value.subarray(0, take), prefixLength); prefixLength += take; }
       chunks.push(value);
     }
-    signal.throwIfAborted();
+    if (signal.aborted) throw signal.reason || new DOMException('Aborted', 'AbortError');
     if (!bytes) throw Error('DOWNLOAD_EMPTY');
     const receivedType = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
     const type = (!receivedType || receivedType === 'application/octet-stream' ? mime : receivedType).replace('image/jpg','image/jpeg');
