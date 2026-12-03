@@ -46,3 +46,17 @@ Before production publication, test the preview on the owner's physical iPhone 1
 The preview is a test of these corrections, not evidence that physical saving has passed. Keep production on the locked baseline `6b0ffacffe38acfa29078e09` until the necessary physical checks pass. After that, follow the authorised GitHub/backup/publication/live-verification sequence and record the deploy and integrity results. Retain baseline source and deployment artifacts for fix-forward recovery. No customer originals or event records are deleted or modified by this release.
 
 Detailed logs and byte/hash evidence are on the T7 at `E:/ChatGPT/wedding-waitress/media-final-20261203`; private access links remain in the excluded runtime cache and must not be committed or printed.
+
+## Preview deployment verification
+
+- GitHub source commit: `d00a155811908affc86a5b4639ddb62e6f93c556` on `codex/media-final-corrections-20261203`.
+- Deployed preview: https://6b110ac03ddfc8a633c6f386--weddingwaitress.netlify.app (preview only; private gallery paths are deliberately omitted).
+- Deployed entry SHA-256 matches the reviewed local artifact: `10250d260d9516dc0cd4e74939e432467f3cbf353deadbfad4ac17a09b4c8247`.
+- Deployment checks passed at 390/768/1280px: gallery decoding, full-screen previous/next controls at 56px, section persistence after refresh, no page errors.
+- Three existing galleries passed read-only original JPEG delivery checks: same-origin HTTP 200 for GET and HEAD, no redirect, inline filename, private/no-store, byte-identical originals. The native-share payload decoded at original dimensions. All three existing prepared Cloudflare videos played, with no recorded crash or page error.
+- Four invalid/expired/external original-source cases were denied by the deployed route with HTTP 403, no redirect and private/no-store responses.
+- Before/after full-row fingerprints and counts matched for all 396 media records, 12 Guestbook records, six events and 473 event-media storage objects.
+- Production remains locked on `6b0ffacffe38acfa29078e09`; its JavaScript SHA-256 remained `9c0b31b66dff295ae0be06644523c417a125d863df27a6987655e2c2e0c6d0ce`.
+- Scoped lint review introduced zero findings; 79 errors and 24 warnings already present in the checked baseline files remain outside this correction scope. This is not a globally clean-lint claim.
+- All 48 source files were matched against remotely SHA-256-verified encrypted backup checkpoints before the code commit; the backup queue was clear with no capture/upload errors.
+- Physical iPhone saving assistance has been requested. A private QR was prepared separately at the owner's request; no gallery access token is included in Git or this report. Production publication and subsequent cleanup remain pending that physical test.
