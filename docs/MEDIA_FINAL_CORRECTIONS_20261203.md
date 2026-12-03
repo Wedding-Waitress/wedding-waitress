@@ -1,6 +1,6 @@
 # Media app final corrections, 3 December 2026
 
-Status: verified source and preview candidate; production publication requires the physical iPhone saving check below.
+Status: production on hold. Native iPhone Photos saving failed physical verification. The original-file recovery change has passed available automated and desktop-browser checks only.
 
 ## Scope and corrections
 
@@ -60,3 +60,17 @@ Detailed logs and byte/hash evidence are on the T7 at `E:/ChatGPT/wedding-waitre
 - Scoped lint review introduced zero findings; 79 errors and 24 warnings already present in the checked baseline files remain outside this correction scope. This is not a globally clean-lint claim.
 - All 48 source files were matched against remotely SHA-256-verified encrypted backup checkpoints before the code commit; the backup queue was clear with no capture/upload errors.
 - Physical iPhone saving assistance has been requested. A private QR was prepared separately at the owner's request; no gallery access token is included in Git or this report. Production publication and subsequent cleanup remain pending that physical test.
+
+## Follow-up: confirmed physical saving failure
+
+The owner confirmed Chrome is the default browser and that both the wedding original and a simple green JPEG control could not be found after saving. The owner initially checked Google Photos and then also checked Apple Photos, where nothing was found. The earlier Google Photos uncertainty is therefore resolved; it does not explain the failed physical save. The owner declined further Safari/device diagnostics and requested that guests can use their normal browser. No more owner troubleshooting has been requested.
+
+The temporary diagnostic has no gallery viewer and uses a static standard JPEG control, but its failure does not establish a specific Chrome/OS permission or browser defect. The root cause of the physical Photos write remains unresolved. File-byte checks or a share-sheet promise do not establish a Photos-library write.
+
+A narrowly scoped original-file recovery link is restored after Download using the existing translated Save to Files label and existing HTTP attachment route. It remains available when native sharing returns silently or never settles. It does not re-encode originals, redirect away from the viewer, require a browser switch, or claim a successful Photos save. This recovery path is not a substitute for the outstanding direct-Photos requirement.
+
+Verification: 20 focused regression tests passed, including three new silent/unresolved-share and late-failure cases; the final Save Original suite has 10 passing cases. Combined historical and updated reports contain 257 passing assertions across 38 suites, without rerunning unrelated completed work. Application and affected-test/edge types passed, build passed, and the lint comparison introduced no findings. All 13 languages already contain the reused fallback label.
+
+The photo-only browser checks passed in Chrome and Windows WebKit: native File payload retains identical bytes, the explicit original-file fallback uses the attachment response, and the gallery document remains open without a new tab. Windows WebKit saved the fixture to disk. Installed headless Chrome cancelled the independent control and app filesystem downloads, so its filesystem success is not claimed. Physical iPhone recovery-file saving is not verified.
+
+The follow-up recovery source is saved for review, not published to production or included in the earlier phone-test app preview. The production gate is failed, publication remains prohibited, and no universal phone/browser compatibility claim is made. Existing source, media records, original files and all other working app functionality are preserved.

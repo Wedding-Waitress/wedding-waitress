@@ -24,3 +24,13 @@ it('does not prefetch original files during a slideshow',async()=>{
 it('waits for the visible original image before preparing its share file',async()=>{
  const view=render(<><img data-gallery-original-photo src="original.jpg" alt="Memory"/><Harness/></>);await act(async()=>{});expect(mocks.prepare).not.toHaveBeenCalled();fireEvent.load(screen.getByRole('img'));await waitFor(()=>expect(mocks.prepare).toHaveBeenCalledTimes(1));view.unmount();
 });
+
+it('keeps an explicit original-file fallback when the native sheet returns without proving a Photos save',async()=>{
+ Object.defineProperty(navigator,'share',{configurable:true,value:vi.fn().mockResolvedValue(undefined)});render(<Harness/>);await act(async()=>{});fireEvent.click(screen.getByRole('button',{name:'Download original'}));await act(async()=>{});fireEvent.click(screen.getByRole('button',{name:copy.mediaMobile.files}));await waitFor(()=>expect(mocks.download).toHaveBeenCalledWith('original.jpg','photo.jpg'));expect(navigator.share).toHaveBeenCalledTimes(1);expect(screen.queryByRole('dialog')).toBeNull();expect(screen.queryByText(/saved successfully/i)).toBeNull();
+});
+it('allows the file fallback even if the browser never settles its native share promise',async()=>{
+ Object.defineProperty(navigator,'share',{configurable:true,value:vi.fn().mockImplementation(()=>new Promise(()=>{}))});render(<Harness/>);await act(async()=>{});fireEvent.click(screen.getByRole('button',{name:'Download original'}));const fallback=screen.getByRole('button',{name:copy.mediaMobile.files});expect(fallback).not.toBeDisabled();fireEvent.click(fallback);await waitFor(()=>expect(mocks.download).toHaveBeenCalledTimes(1));expect(navigator.share).toHaveBeenCalledTimes(1);
+});
+it('ignores a failed file fallback after the guest moves to another photograph',async()=>{
+ let fail!:(error:Error)=>void;mocks.download.mockImplementation(()=>new Promise((_resolve,reject)=>{fail=reject;}));const view=render(<Harness/>);await act(async()=>{});fireEvent.click(screen.getByRole('button',{name:'Download original'}));fireEvent.click(screen.getByRole('button',{name:copy.mediaMobile.files}));view.rerender(<Harness media={{...item,id:'next-photo'}}/>);await act(async()=>fail(Error('late download error')));expect(screen.queryByRole('button',{name:copy.mediaMobile.files})).toBeNull();expect(screen.queryByRole('button',{name:'Retry'})).toBeNull();
+});
