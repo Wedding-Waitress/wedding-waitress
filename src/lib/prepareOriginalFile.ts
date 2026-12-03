@@ -1,3 +1,4 @@
+import {registerMediaDatePlan} from './mediaDownloadDate';
 // Keep native sharing bounded; large originals use the browser's streaming download manager.
 export const MAX_NATIVE_SAVE_BYTES = 32 * 1024 * 1024;
 export async function prepareOriginalFile(url: string, filename: string, mime: string, signal: AbortSignal): Promise<File> {
@@ -25,6 +26,9 @@ export async function prepareOriginalFile(url: string, filename: string, mime: s
     if (type === 'image/png' && ![137,80,78,71,13,10,26,10].every((byte,index) => prefix[index] === byte)) throw Error('INVALID_IMAGE');
     // A Blob-backed File follows the native file-sharing path without re-encoding any pixels.
     const original = new Blob(chunks, {type});
-    return new File([original], filename, {type, lastModified: Date.now()});
+    const file = new File([original], filename, {type, lastModified: Date.now()});
+    const metadata = new Uint8Array(bytes); let at = 0; for (const part of chunks as Uint8Array[]) { metadata.set(part, at); at += part.length; }
+    registerMediaDatePlan(file, metadata);
+    return file;
   } finally { reader.releaseLock(); }
 }

@@ -7,3 +7,11 @@ export function guestOriginalUrl(source: string, filename: string) {
     delivery.searchParams.set('source', source); return delivery.toString();
   } catch { return source; }
 }
+
+/** Saved copies use the download time; this leaves the stored/private original and its grants unchanged. */
+export function guestDownloadCopyUrl(source: string, filename: string) {
+  const original = guestOriginalUrl(source, filename);
+  try { const url = new URL(original); if(url.origin !== window.location.origin || !url.pathname.startsWith('/gallery-original/')) return original;
+    url.searchParams.set('copy-date','now'); url.searchParams.set('tz',String(-new Date().getTimezoneOffset())); return url.toString();
+  } catch { return original; }
+}

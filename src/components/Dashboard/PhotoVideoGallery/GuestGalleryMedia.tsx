@@ -1,4 +1,4 @@
-import {guestOriginalUrl} from './guestOriginalUrl';
+import {guestDownloadCopyUrl} from './guestOriginalUrl';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
@@ -8,7 +8,7 @@ export function GuestGalleryMedia({ item, slideshow, onEnded, onRetry, originalF
   item: BrowseItem; slideshow: boolean; originalFilename?: string; onEnded: () => void; onRetry: () => void;
 }) {
   const { t } = useTranslation('common');
-  const source = item.kind === 'video' ? (item.playback_url || item.signed_url) : item.kind === 'photo' ? guestOriginalUrl(item.signed_url,originalFilename || item.storage_path?.split('/').pop() || 'original.jpg') : item.signed_url;
+  const source = item.kind === 'video' ? (item.playback_url || item.signed_url) : item.kind === 'photo' ? guestDownloadCopyUrl(item.signed_url,originalFilename || item.storage_path?.split('/').pop() || 'original.jpg') : item.signed_url;
   const [waiting, setWaiting] = useState(item.kind !== 'photo');
   const media = useRef<HTMLMediaElement | null>(null);
   const failedRef = useRef(false);

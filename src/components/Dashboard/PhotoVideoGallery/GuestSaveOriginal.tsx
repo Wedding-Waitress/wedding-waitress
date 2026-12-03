@@ -1,9 +1,10 @@
+import {datedDownloadFile} from '@/lib/mediaDownloadDate';
 import React, {useCallback,useEffect,useRef,useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Loader2} from 'lucide-react';
 import type {BrowseItem} from './GuestBrowseGallery';
 import {prepareOriginalFile} from '@/lib/prepareOriginalFile';
-import {guestOriginalUrl} from './guestOriginalUrl';
+import {guestOriginalUrl, guestDownloadCopyUrl} from './guestOriginalUrl';
 import {downloadGuestOriginal} from './guestOriginalDownload';
 type SaveStatus='idle'|'preparing'|'ready'|'error'|'requested';
 export function useGuestOriginalSave(item:BrowseItem|null,filename:string,prefetchPhoto=true){
@@ -31,9 +32,10 @@ export function useGuestOriginalSave(item:BrowseItem|null,filename:string,prefet
  useEffect(()=>()=>release(),[release]);
  const saveToFiles=useCallback(()=>{
   if(!item)return;const id=item.id;setShowHint(true);setStatus('preparing');
-  void downloadGuestOriginal(guestOriginalUrl(item.signed_url,filename),filename).then(()=>{if(active.current===id)setStatus('requested');},()=>{if(active.current===id){setStatus('error');setShowHint(true);}});
+  void downloadGuestOriginal(guestDownloadCopyUrl(item.signed_url,filename),filename).then(()=>{if(active.current===id)setStatus('requested');},()=>{if(active.current===id){setStatus('error');setShowHint(true);}});
  },[item,filename]);
- const useFile=useCallback((file:File)=>{
+ const useFile=useCallback((original:File)=>{
+  const file=datedDownloadFile(original);
   if(!item||active.current!==item.id)return;
   let native=false;try{native=typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[file]});}catch{}
   if(native){
