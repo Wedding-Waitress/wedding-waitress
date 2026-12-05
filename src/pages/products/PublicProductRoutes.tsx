@@ -1,3 +1,4 @@
+import { PhotoCalloutProductPage } from '@/components/Layout/PhotoCalloutProductPage';
 import { RefreshedPlanningProductPage } from '@/components/Layout/RefreshedPlanningProductPage';
 import { ProductPageLayout } from '@/components/Layout/ProductPageLayout';
 import { QrCodeSeatingChartPage } from './QrCodeSeatingChartPage';
@@ -19,4 +20,4 @@ export const ProductDjMcQuestionnaire = () => <RefreshedPlanningProductPage prod
 export const ProductRunningSheet = () => <RefreshedPlanningProductPage productId="running-sheet" />;
 export const ProductPhotoVideoSharing = () => <RefreshedPlanningProductPage productId="photo-video-sharing" />;
 
-export const ProductPhotoGroupList = () => <ProductPageLayout productId="photo-callout-cards" />;
+export const ProductPhotoGroupList = PhotoCalloutProductPage;
