@@ -8,7 +8,7 @@ export const ProductGuestList = () => <RefreshedPlanningProductPage productId="g
 export const ProductTables = () => <RefreshedPlanningProductPage productId="tables" />;
 export const ProductQrCodeSeatingChart = QrCodeSeatingChartPage;
 export const ProductSeatingChartSigns = () => <ProductPageLayout productId="seating-chart-signs" />;
-export const ProductInvitationsCards = () => <ProductPageLayout productId="invitations-cards" />;
+export const ProductInvitationsCards = () => <RefreshedPlanningProductPage productId="invitations-cards" />;
 export const ProductNamePlaceCards = () => <ProductPageLayout productId="name-place-cards" />;
 export const ProductIndividualTableCharts = () => <ProductPageLayout productId="individual-table-charts" />;
 export const ProductFloorPlan = () => <RefreshedPlanningProductPage productId="floor-plan" />;
