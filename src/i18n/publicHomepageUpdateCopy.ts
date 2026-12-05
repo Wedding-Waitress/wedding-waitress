@@ -1,6 +1,6 @@
 // Public homepage additions. Existing catalogues remain authoritative for reused copy.
 export const publicHomepageUpdateSources = [
-  "Created by wedding professionals with over 30 years of experience, Wedding Waitress brings wedding and event planning into one place, saving you time, reducing stress, and saving you lots of money on separate tools.",
+  "Created by wedding professionals with over 30 years of experience. Wedding Waitress brings wedding and event planning into one place, saving time, reducing stress, and saving you lots of money on separate tools.",
   "Ceremony Floor Plan",
   "Reception Floor Plan",
   "Plan reception tables and seating with your event’s real guest information.",

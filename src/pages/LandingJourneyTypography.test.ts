@@ -4,7 +4,7 @@ import { readEnglishPublicSource } from '@/test/readEnglishPublicSource';
 
 it('replaces the homepage journey with the approved introduction before the product ecosystem', () => {
   const landing = readEnglishPublicSource('src/pages/Landing.tsx');
-  expect(landing).toContain('Created by wedding professionals with over 30 years of experience');
+  expect(landing).toContain("Created by wedding professionals with over 30 years of experience. Wedding Waitress brings wedding and event planning into one place, saving time, reducing stress, and saving you lots of money on separate tools.");
   expect(landing).not.toContain('From first event detail to final song');
   expect(landing).not.toContain('See the complete flow');
   expect(landing).not.toContain('ww-home-journey');
