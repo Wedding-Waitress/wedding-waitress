@@ -1,7 +1,8 @@
+import { SectionOrnament } from '@/components/Layout/SectionOrnament';
 import { HomepageWendyIntroduction } from '@/components/Layout/HomepageWendyIntroduction';
 import { PublicCopy } from '@/i18n/PublicCopy';
 import { usePublicCopy } from '@/i18n/usePublicCopy';
-import { ArrowRight, Check, Heart } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AuthGatedCtaLink } from '@/components/auth/AuthGatedCtaLink';
 import { Header } from '@/components/Layout/Header';
@@ -41,7 +42,7 @@ export const Landing = () => {
 
     <HomepageWendyIntroduction />
 
-    <section className="ww-section ww-home-product-section" aria-labelledby="homepage-products-title"><div className="ww-container text-center"><div className="ww-home-product-ornament" aria-hidden="true"><Heart strokeWidth={1.5} /></div><p className="ww-eyebrow mb-3"><PublicCopy text={"Complete product ecosystem"} /></p><h2 id="homepage-products-title" className="ww-title ww-home-products-title"><span><PublicCopy text={"Every tool you need to plan"} /></span><br /><span><PublicCopy text={"your wedding and event"} /></span></h2><p className="ww-lead mx-auto mt-4 max-w-2xl"><PublicCopy text={"Connected products share your event details."} /></p><HomepageProductCards /><Link to="/products" className="ww-button-secondary ww-focus mt-10"><PublicCopy text={"Explore All Products "} /><ArrowRight size={18} aria-hidden="true" /></Link></div></section>
+    <section className="ww-section ww-home-product-section" aria-labelledby="homepage-products-title"><div className="ww-container text-center"><SectionOrnament /><p className="ww-eyebrow mb-3"><PublicCopy text={"Complete product ecosystem"} /></p><h2 id="homepage-products-title" className="ww-title ww-home-products-title"><span><PublicCopy text={"Every tool you need to plan"} /></span><br /><span><PublicCopy text={"your wedding and event"} /></span></h2><p className="ww-lead mx-auto mt-4 max-w-2xl"><PublicCopy text={"Connected products share your event details."} /></p><HomepageProductCards /><Link to="/products" className="ww-button-secondary ww-focus mt-10"><PublicCopy text={"Explore All Products "} /><ArrowRight size={18} aria-hidden="true" /></Link></div></section>
 
     <HomepageEventTypes />
 

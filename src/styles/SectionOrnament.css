@@ -1,0 +1,7 @@
+/* Reusable and opt-in: no global heading or section selectors. */
+.ww-section-ornament { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 2vw, 28px); width: min(100%, 344px); height: 32px; margin: 0 auto 18px; }
+.ww-section-ornament-rule { flex: 1; min-width: 0; height: 1.5px; background: linear-gradient(90deg, #87552f, #d7994d); }
+.ww-section-ornament svg { display: block; flex: 0 0 40px; width: 40px; height: 32px; overflow: visible; }
+.ww-section-ornament path { stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.ww-section-ornament .ww-section-ornament-heart-light { stroke: #efa963; }
+.ww-section-ornament .ww-section-ornament-heart-dark { stroke: #8a592a; }
