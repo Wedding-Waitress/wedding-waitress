@@ -16,7 +16,7 @@ import '@/styles/PublicSite.css';
 import '@/styles/MyEventsWorkflowCards.css';
 import '@/styles/RefreshedPlanningProducts.css';
 
-export type RefreshedPlanningProductId = 'event-budget-planner' | 'tables';
+export type RefreshedPlanningProductId = 'event-budget-planner' | 'tables' | 'guest-list' | 'floor-plan';
 interface PhotoCard {
   id: string;
   title: string;
@@ -29,6 +29,8 @@ interface PhotoCard {
 const benefitPhotos: Record<RefreshedPlanningProductId, readonly string[]> = {
   'event-budget-planner': ['budget','expenses','reports'],
   tables: ['table-planning','seat-assignment','seating-output'],
+  'guest-list': ['guest-households','rsvp-tracking','guest-messaging'],
+  'floor-plan': ['reception-layout','ceremony-layout','venue-plans'],
 };
 const eventPhotoAlt: Record<string,string> = {
   weddings: 'Bride and groom celebrating their wedding',
@@ -45,7 +47,7 @@ function PhotoCards({ cards, variant }: { cards: PhotoCard[]; variant: 'benefits
   })}</div>;
 }
 
-// Only these two approved public routes use this presentation. Product data and app tools are unchanged.
+// Only the approved public planning routes use this presentation. Product data and app tools are unchanged.
 export function RefreshedPlanningProductPage({ productId }: { productId: RefreshedPlanningProductId }) {
   const copy = usePublicCopy();
   const product = productById(productId);

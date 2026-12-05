@@ -4,14 +4,14 @@ import { QrCodeSeatingChartPage } from './QrCodeSeatingChartPage';
 
 export const ProductMyEvents = () => <ProductPageLayout productId="my-events" />;
 export const ProductEventBudgetPlanner = () => <RefreshedPlanningProductPage productId="event-budget-planner" />;
-export const ProductGuestList = () => <ProductPageLayout productId="guest-list" />;
+export const ProductGuestList = () => <RefreshedPlanningProductPage productId="guest-list" />;
 export const ProductTables = () => <RefreshedPlanningProductPage productId="tables" />;
 export const ProductQrCodeSeatingChart = QrCodeSeatingChartPage;
 export const ProductSeatingChartSigns = () => <ProductPageLayout productId="seating-chart-signs" />;
 export const ProductInvitationsCards = () => <ProductPageLayout productId="invitations-cards" />;
 export const ProductNamePlaceCards = () => <ProductPageLayout productId="name-place-cards" />;
 export const ProductIndividualTableCharts = () => <ProductPageLayout productId="individual-table-charts" />;
-export const ProductFloorPlan = () => <ProductPageLayout productId="floor-plan" />;
+export const ProductFloorPlan = () => <RefreshedPlanningProductPage productId="floor-plan" />;
 export const ProductDietaryRequirements = () => <ProductPageLayout productId="dietary-requirements" />;
 export const ProductFullSeatingChart = () => <ProductPageLayout productId="full-seating-chart" />;
 export const ProductLiveSlideshow = () => <ProductPageLayout productId="live-slideshow" />;
