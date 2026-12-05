@@ -467,3 +467,7 @@
 @media(max-width:479px) { .inlineTrial { font-size:12px; line-height:19px; } .signupHeader .description { font-size:13px; } }
 
 @media(max-width:767px) { .signupHeader .title { padding-inline:34px; white-space:normal; } .signupHeader .titleRow { max-width:100%; white-space:normal; } }
+
+/* Sign-in/create-account actions, including verification and secondary controls.
+   Inputs, dialog surfaces and other non-button elements retain their existing corners. */
+.dialog :is(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]) { border-radius:9999px !important; }

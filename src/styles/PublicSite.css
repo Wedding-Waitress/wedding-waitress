@@ -1099,3 +1099,16 @@ body:has(.ww-public) :is(.ww-products-menu, .ww-events-menu, .ww-selector-menu, 
 /* Owner-requested removal of non-interactive decorative badges on public pages.
    Links/buttons and their functional icons, including signup/music controls, stay intact. */
 #root#root .ww-public :is(div, span).ww-icon-orb:not([role]):not([tabindex]) { display: none !important; }
+
+/* Public interactive controls match the hero pill shape. Only corners change.
+   Portal menus/dialogs are scoped to a rendered public page; panels and fields are excluded. */
+#root#root#root .ww-public :is(
+  button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"],
+  a.ww-header-phone, a.ww-public-nav-link, a.ww-products-menu-link,
+  a[class*="ww-button"], a.ww-pricing-button-green, a.ww-blog-cta-button, a.btn-embossed
+),
+body:has(#root#root#root .ww-public) :is([role="dialog"], .ww-products-menu, .ww-events-menu, .ww-selector-menu) :is(
+  button, [role="button"], [role="menuitem"],
+  input[type="button"], input[type="submit"], input[type="reset"],
+  a[class*="ww-button"], a.btn-embossed
+) { border-radius:9999px !important; }
