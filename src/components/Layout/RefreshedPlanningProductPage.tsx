@@ -1,3 +1,6 @@
+import { GuestPublicShowcase, GuestDietaryStaffCard } from './GuestPublicShowcase';
+import { BudgetPublicShowcase } from './BudgetPublicShowcase';
+import { TablesPublicShowcase } from './TablesPublicShowcase';
 import { InvitationSuitePublicPreview } from './InvitationSuitePublicPreview';
 import { DietaryPublicPreview } from './DietaryPublicPreview';
 import { FullSeatingPublicPreview } from './FullSeatingPublicPreview';
@@ -54,13 +57,13 @@ const eventPhotoAlt: Record<string,string> = {
   'birthdays-parties': 'Children celebrating a birthday with cake and balloons',
 };
 
-function PhotoCards({ cards, variant }: { cards: PhotoCard[]; variant: 'benefits' | 'related' | 'workflow' }) {
+function PhotoCards({ cards, variant, tail }: { cards: PhotoCard[]; variant: 'benefits' | 'related' | 'workflow'; tail?: React.ReactNode }) {
   const copy = usePublicCopy();
-  return <div className={'ww-refreshed-card-grid ww-refreshed-' + variant} data-planning-card-grid={variant}>{cards.map(card => {
+  return <><div className={'ww-refreshed-card-grid ww-refreshed-' + variant} data-planning-card-grid={variant}>{cards.map(card => {
     const base = card.artwork ? '/images/photo-video-supplied/' + card.artwork : '/images/planning-products/' + card.photo;
     const content = <><div className={'ww-refreshed-card-media'+(card.artwork ? ' ww-gallery-phone-media' : '')}><img src={base+'-960.webp'} srcSet={base+'-480.webp 480w, '+base+'-960.webp 960w'} sizes="(min-width: 1212px) 377px, (min-width: 1024px) calc((100vw - 80px) / 3), (min-width: 640px) calc((100vw - 56px) / 2), calc(100vw - 32px)" width="960" height={card.artwork ? 1440 : 640} alt={card.alt ? copy(card.alt) : ''} loading="lazy" decoding="async" /></div><div className="ww-refreshed-card-body"><h3><PublicCopy text={card.title} /></h3><p><PublicCopy text={card.text} /></p>{card.action && <span className="ww-public-link ww-refreshed-card-action"><PublicCopy text={card.action} /><ArrowRight size={16} aria-hidden="true" /></span>}</div></>;
     return card.href ? <Link key={card.id} to={card.href} className="ww-card ww-focus ww-refreshed-photo-card" data-planning-card={card.id}>{content}</Link> : <article key={card.id} className="ww-card ww-refreshed-photo-card" data-planning-card={card.id}>{content}</article>;
-  })}</div>;
+  })}</div>{tail}</>;
 }
 
 // Only the approved public planning routes use this presentation. Product data and app tools are unchanged.
@@ -92,7 +95,10 @@ export function RefreshedPlanningProductPage({ productId }: { productId: Refresh
       {productId === 'full-seating-chart' && <FullSeatingPublicPreview />}
       {productId === 'dietary-requirements' && <DietaryPublicPreview />}
       {productId === 'invitations-cards' && <InvitationSuitePublicPreview />}
-      <section className="ww-section ww-refreshed-section" data-planning-section="benefits"><div className="ww-container"><div className="max-w-2xl"><p className="ww-eyebrow mb-3"><PublicCopy text="Why it helps" /></p><h2 className="ww-title"><PublicCopy text="Practical tools for a real wedding workflow" /></h2></div><PhotoCards variant="benefits" cards={product.benefits.map((benefit,index)=>({id:'benefit-'+index,title:benefit.title,text:benefit.text,photo:benefitPhotos[productId][index],artwork:productId === 'photo-video-sharing' && index === 1 ? 'photo_video_guest_gallery_iphone' : undefined}))} /></div></section>
+      {productId === 'tables' && <TablesPublicShowcase />}
+      {productId === 'event-budget-planner' && <BudgetPublicShowcase />}
+      {productId === 'guest-list' && <GuestPublicShowcase />}
+      <section className="ww-section ww-refreshed-section" data-planning-section="benefits"><div className="ww-container"><div className="max-w-2xl"><p className="ww-eyebrow mb-3"><PublicCopy text="Why it helps" /></p><h2 className="ww-title"><PublicCopy text="Practical tools for a real wedding workflow" /></h2></div><PhotoCards variant="benefits" tail={productId === 'guest-list' ? <GuestDietaryStaffCard /> : undefined} cards={product.benefits.map((benefit,index)=>({id:'benefit-'+index,title:benefit.title,text:benefit.text,photo:benefitPhotos[productId][index],artwork:productId === 'photo-video-sharing' && index === 1 ? 'photo_video_guest_gallery_iphone' : undefined}))} /></div></section>
       {productId === 'photo-video-sharing' && <PhotoVideoExperiences />}
       <section className="ww-section ww-section-espresso"><div className="ww-container grid gap-8 lg:grid-cols-[.75fr_1.25fr] lg:items-center"><div><p className="ww-eyebrow mb-3"><PublicCopy text="How it connects" /></p><h2 className="ww-title"><PublicCopy text="One product, part of one platform" /></h2></div><p className="text-lg leading-8 text-white/75"><PublicCopy text={product.connects} /></p></div></section>
       <section className="ww-section ww-refreshed-section" data-planning-section="related"><div className="ww-container"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="ww-eyebrow mb-3"><PublicCopy text="Related products" /></p><h2 className="ww-title"><PublicCopy text="Continue your planning flow" /></h2></div><Link to="/products" className="ww-public-link ww-focus font-semibold"><PublicCopy text="Explore all products →" /></Link></div><PhotoCards variant="related" cards={related.map(item=>({id:item.id,title:item.name,text:item.lead,photo:item.id,href:item.path}))} /></div></section>

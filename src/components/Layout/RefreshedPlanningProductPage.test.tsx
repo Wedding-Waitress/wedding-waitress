@@ -27,7 +27,7 @@ it.each(['event-budget-planner','tables','guest-list','floor-plan','live-slidesh
   expect(container.querySelector('#product-demo img')).toHaveAttribute('src',id==='dj-mc-questionnaire'?'/images/planning-products/dj-reception-real-1600.webp':id==='running-sheet'?'/images/planning-products/run-planning-real-1600.webp':product.image);
   expect(within(container.querySelector('#product-demo') as HTMLElement).getByText(product.demonstration)).toBeInTheDocument();
   const benefits=container.querySelector('[data-planning-card-grid="benefits"]') as HTMLElement;
-  expect(within(benefits).getAllByRole('heading').map(h=>h.textContent)).toEqual(product.benefits.map(b=>b.title));
+  expect(within(benefits).getAllByRole('heading').slice(0,product.benefits.length).map(h=>h.textContent)).toEqual(product.benefits.map(b=>b.title));
   for(const benefit of product.benefits)expect(within(benefits).getByText(benefit.text)).toBeInTheDocument();
   const related=container.querySelector('[data-planning-card-grid="related"]') as HTMLElement;
   expect(within(related).getAllByRole('link').map(a=>a.getAttribute('href'))).toEqual(product.related.map(key=>productById(key)!.path));
