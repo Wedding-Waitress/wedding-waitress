@@ -1,16 +1,13 @@
 import { productById } from './publicProducts';
-import { publicHeroForRoute } from '@/config/publicHeroManifest';
 
 export interface HomepageProductCard {
   id: string; title: string; description: string; href: string;
-  image: string; imageAvif: string;
 }
 const card = (productId: string, options: Partial<HomepageProductCard> = {}): HomepageProductCard => {
   const product = productById(productId);
   if (!product) throw new Error('Unknown homepage product: ' + productId);
-  const hero = publicHeroForRoute(product.path);
   return { id: product.id, title: product.name, description: product.benefits[0].text,
-    href: product.path, image: hero.webp, imageAvif: hero.avif, ...options };
+    href: product.path, ...options };
 };
 // The DOM order is the reading order on every screen size.
 export const homepageProducts: HomepageProductCard[] = [
@@ -23,7 +20,7 @@ export const homepageProducts: HomepageProductCard[] = [
   card('qr-code-seating-chart'),
   card('live-slideshow'),
   card('invitations-cards', { id: 'invitations', title: 'Invitations', description: 'Control text zones, backgrounds, QR placement and personal messages.' }),
-  card('invitations-cards', { id: 'save-date-thank-you', title: 'Save the Date – Thank You Cards', href: '/invitations-cards#product-demo', description: 'Create save the date and thank you cards for your celebration.' }),
+  card('invitations-cards', { id: 'save-date-thank-you', title: 'Save the Date and Cards', href: '/invitations-cards#product-demo', description: 'Create save the date and thank you cards for your celebration.' }),
   card('name-place-cards'),
   card('photo-video-sharing', { description: 'Collect guest photos and videos in one shared event gallery.' }),
   card('photo-video-sharing', { id: 'digital-guestbook', title: 'Digital Guestbook', href: '/photo-video-sharing#guestbook', description: 'Collect written messages and well wishes from your guests.' }),
