@@ -1,0 +1,24 @@
+/* Scoped to the approved public Budget and Tables pages. Heroes are intentionally excluded. */
+.ww-refreshed-planning-page .ww-refreshed-demo { background:radial-gradient(ellipse at 45% 50%,#fffefd,#fdf8f1 85%); }
+.ww-refreshed-planning-page .ww-refreshed-demo > .ww-container { width:calc(100% - 32px); max-width:1440px; }
+.ww-refreshed-demo-photo { min-width:0; }
+.ww-refreshed-demo-photo img { display:block; width:100%; filter:none; mask-image:radial-gradient(ellipse at center,#000 48%,#000 64%,transparent 80%); }
+.ww-refreshed-planning-page .ww-refreshed-section { background:#fffdf9; }
+.ww-refreshed-planning-page .ww-refreshed-workflow-section { background:linear-gradient(135deg,#fcf7ee,#fdf5f2); }
+.ww-refreshed-card-grid { display:grid; grid-template-columns:minmax(0,1fr); grid-auto-rows:1fr; gap:24px; margin-top:40px; }
+#root#root .ww-public.ww-refreshed-planning-page .ww-refreshed-photo-card { display:flex; flex-direction:column; min-width:0; overflow:hidden; text-decoration:none; background:#fff !important; color:#412419 !important; }
+#root#root .ww-public.ww-refreshed-planning-page .ww-refreshed-workflow .ww-refreshed-photo-card { background:linear-gradient(155deg,#fffdf9,#fff7f3) !important; }
+.ww-refreshed-card-media { aspect-ratio:3/2; flex:0 0 auto; overflow:hidden; background:#fff; }
+.ww-refreshed-card-media img { display:block; width:100%; height:100%; object-fit:cover; filter:none; }
+.ww-refreshed-benefits .ww-refreshed-card-media img { mask-image:linear-gradient(to bottom,#000 65%,transparent 100%); }
+.ww-refreshed-card-body { flex:1; display:flex; flex-direction:column; padding:20px 22px 18px; gap:12px; min-width:0; }
+.ww-refreshed-card-body h3 { font-family:'Playfair Display',Georgia,serif; font-size:clamp(24px,1.8vw,32px); font-weight:700; line-height:1.18; overflow-wrap:anywhere; }
+.ww-refreshed-card-body p { font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
+.ww-refreshed-card-action { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:auto; font-weight:650; }
+.ww-refreshed-card-action svg { transition:transform 180ms ease; }
+.ww-refreshed-photo-card:is(:hover,:focus-visible) .ww-refreshed-card-action svg { transform:translateX(3px); }
+[dir="rtl"] .ww-refreshed-card-action svg { transform:scaleX(-1); }
+[dir="rtl"] .ww-refreshed-photo-card:is(:hover,:focus-visible) .ww-refreshed-card-action svg { transform:translateX(-3px) scaleX(-1); }
+@media(min-width:640px) { .ww-refreshed-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(min-width:1024px) { .ww-refreshed-card-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(prefers-reduced-motion:reduce) { .ww-refreshed-card-action svg { transition:none; } }

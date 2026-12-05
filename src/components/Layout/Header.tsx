@@ -230,7 +230,7 @@ export const Header: React.FC<HeaderProps> = ({
                           <p className="ww-products-menu-heading"><PublicCopy text={group.name} /></p>
                           {group.products.map((product) => {
                             const ProductIcon = product.navigationIcon;
-                            return <DropdownMenuItem key={product.path} asChild><Link to={product.path} aria-current={isCurrentPath(product.path) ? 'page' : undefined} onClick={() => window.scrollTo(0, 0)} className="ww-products-menu-link ww-product-menu-item cursor-pointer rounded-xl px-3 py-2 text-[13px] font-medium"><ProductIcon size={18} strokeWidth={1.8} aria-hidden="true" className="ww-product-menu-icon" /><span className="min-w-0"><PublicCopy text={product.name} /></span></Link></DropdownMenuItem>;
+                            return <DropdownMenuItem key={product.path} asChild><Link to={product.path} aria-current={isCurrentPath(product.path) ? 'page' : undefined} onClick={() => window.scrollTo(0, 0)} className="ww-products-menu-link ww-product-menu-item cursor-pointer rounded-xl px-3 py-2 text-[13px] font-medium"><ProductIcon size={18} strokeWidth={1.8} aria-hidden="true" className="ww-product-menu-icon" /><span className="min-w-0"><PublicCopy text={product.id === 'event-budget-planner' ? 'Budget Planner' : product.name} /></span></Link></DropdownMenuItem>;
                           })}
                         </div>)}
                       </div>
@@ -372,7 +372,7 @@ export const Header: React.FC<HeaderProps> = ({
                           <p className="ww-products-menu-heading"><PublicCopy text={group.name} /></p>
                           {group.products.map((product) => {
                             const ProductIcon = product.navigationIcon;
-                            return <Link key={product.path} to={product.path} aria-current={isCurrentPath(product.path) ? 'page' : undefined} onClick={() => { setMobileMenuOpen(false); setMobileProductsOpen(false); window.scrollTo(0, 0); }} className="ww-products-menu-link ww-product-menu-item ww-product-menu-item-mobile w-full rounded-xl px-3"><ProductIcon size={20} strokeWidth={1.8} aria-hidden="true" className="ww-product-menu-icon" /><span className="min-w-0"><PublicCopy text={product.name} /></span></Link>;
+                            return <Link key={product.path} to={product.path} aria-current={isCurrentPath(product.path) ? 'page' : undefined} onClick={() => { setMobileMenuOpen(false); setMobileProductsOpen(false); window.scrollTo(0, 0); }} className="ww-products-menu-link ww-product-menu-item ww-product-menu-item-mobile w-full rounded-xl px-3"><ProductIcon size={20} strokeWidth={1.8} aria-hidden="true" className="ww-product-menu-icon" /><span className="min-w-0"><PublicCopy text={product.id === 'event-budget-planner' ? 'Budget Planner' : product.name} /></span></Link>;
                           })}
                         </div>)}
                         <Link to="/products" onClick={() => { setMobileMenuOpen(false); setMobileProductsOpen(false); window.scrollTo(0, 0); }} className="ww-button-espresso ww-focus col-span-full mt-1 flex min-h-[44px] items-center justify-center rounded-xl px-4 text-sm font-semibold"><PublicCopy text={"Explore all products →"} /></Link>

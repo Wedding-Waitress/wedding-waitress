@@ -1,0 +1,45 @@
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { existsSync } from 'node:fs';
+import { createInstance } from 'i18next';
+import { I18nextProvider } from 'react-i18next';
+import { MemoryRouter } from 'react-router-dom';
+import { RefreshedPlanningProductPage, type RefreshedPlanningProductId } from './RefreshedPlanningProductPage';
+import { productById } from '@/content/publicProducts';
+import { relevantEventIdsByProduct } from '@/content/publicEventTypes';
+import { publicBudgetRefreshRows } from '@/i18n/publicBudgetRefreshCopy';
+
+vi.mock('./Header', () => ({ Header: () => null }));
+vi.mock('./PublicFooter', () => ({ PublicFooter: () => null }));
+vi.mock('@/components/ui/CookieBanner', () => ({ CookieBanner: () => null }));
+vi.mock('@/components/SEO/SeoHead', () => ({ SeoHead: () => null }));
+vi.mock('@/components/auth/AuthGatedCtaLink', () => ({ AuthGatedCtaLink: ({children,className}: {children:React.ReactNode;className?:string}) => <button className={className}>{children}</button> }));
+afterEach(cleanup);
+async function page(productId: RefreshedPlanningProductId, language='en') {
+  const instance = createInstance();
+  await instance.init({ lng:language,resources:{},initImmediate:false });
+  return render(<I18nextProvider i18n={instance}><MemoryRouter><RefreshedPlanningProductPage productId={productId}/></MemoryRouter></I18nextProvider>);
+}
+it.each(['event-budget-planner','tables'] as const)('preserves %s copy, demo photography, card order and destinations', async id => {
+  const {container}=await page(id);
+  const product=productById(id)!;
+  expect(screen.getByRole('heading',{level:1})).toHaveTextContent(id==='event-budget-planner'?'Budget':product.h1);
+  expect(container.querySelector('#product-demo img')).toHaveAttribute('src',product.image);
+  expect(within(container.querySelector('#product-demo') as HTMLElement).getByText(product.demonstration)).toBeInTheDocument();
+  const benefits=container.querySelector('[data-planning-card-grid="benefits"]') as HTMLElement;
+  expect(within(benefits).getAllByRole('heading').map(h=>h.textContent)).toEqual(product.benefits.map(b=>b.title));
+  for(const benefit of product.benefits)expect(within(benefits).getByText(benefit.text)).toBeInTheDocument();
+  const related=container.querySelector('[data-planning-card-grid="related"]') as HTMLElement;
+  expect(within(related).getAllByRole('link').map(a=>a.getAttribute('href'))).toEqual(product.related.map(key=>productById(key)!.path));
+  const workflow=container.querySelector('[data-planning-card-grid="workflow"]') as HTMLElement;
+  expect(workflow.children).toHaveLength(relevantEventIdsByProduct[id].length);
+  expect(within(workflow).getAllByRole('heading')[0]).toHaveTextContent('Weddings');
+  for(const img of container.querySelectorAll('.ww-refreshed-card-media img'))expect(existsSync('public'+img.getAttribute('src'))).toBe(true);
+  const trial=container.querySelector('.ww-my-events-final-cta p')!;
+  expect(trial.textContent).toBe('Try Wedding Waitress free for seven days with up to 20 guests. No credit card required.');
+  expect(trial.querySelectorAll('span')).toHaveLength(2);
+});
+it.each(Object.keys(publicBudgetRefreshRows))('renders the short Budget hero title in %s',async lang=>{
+  await page('event-budget-planner',lang);
+  expect(screen.getByRole('heading',{level:1})).toHaveTextContent(publicBudgetRefreshRows[lang][0]);
+});
