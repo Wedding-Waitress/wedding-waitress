@@ -1,3 +1,4 @@
+import { IndividualTablePublicPreview } from './IndividualTablePublicPreview';
 import { PhotoVideoExperiences } from './PhotoVideoExperiences';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -17,7 +18,7 @@ import '@/styles/PublicSite.css';
 import '@/styles/MyEventsWorkflowCards.css';
 import '@/styles/RefreshedPlanningProducts.css';
 
-export type RefreshedPlanningProductId = 'event-budget-planner' | 'tables' | 'guest-list' | 'floor-plan' | 'live-slideshow' | 'invitations-cards' | 'photo-video-sharing' | 'seating-chart-signs' | 'name-place-cards';
+export type RefreshedPlanningProductId = 'event-budget-planner' | 'tables' | 'guest-list' | 'floor-plan' | 'live-slideshow' | 'invitations-cards' | 'photo-video-sharing' | 'seating-chart-signs' | 'name-place-cards' | 'individual-table-charts';
 interface PhotoCard {
   id: string;
   title: string;
@@ -38,6 +39,7 @@ const benefitPhotos: Record<RefreshedPlanningProductId, readonly string[]> = {
   'photo-video-sharing': ['guest-uploads','shared-gallery','shared-moments'],
   'seating-chart-signs': ['seating-output','full-seating-chart','qr-code-seating-chart'],
   'name-place-cards': ['name-place-cards','place-card-design','place-card-print'],
+  'individual-table-charts': ['individual-table-charts','table-planning','guest-households'],
 };
 const eventPhotoAlt: Record<string,string> = {
   weddings: 'Bride and groom celebrating their wedding',
@@ -78,6 +80,7 @@ export function RefreshedPlanningProductPage({ productId }: { productId: Refresh
         actions={<><AuthGatedCtaLink to="/dashboard" alwaysSignUp className="ww-button-primary ww-focus"><PublicCopy text="Start Planning Free " /><ArrowRight size={18} aria-hidden="true" /></AuthGatedCtaLink><a href="#product-demo" className="ww-button-hero-secondary ww-focus"><PublicCopy text="See it in action" /></a></>}
         note="7-day free trial · Up to 20 guests · No credit card required" />
       <section id="product-demo" className="ww-section ww-section-cream scroll-mt-24 ww-refreshed-demo"><div className="ww-container grid gap-10 lg:grid-cols-[1.05fr_.95fr] lg:items-center"><div className="ww-refreshed-demo-photo" data-ww-parallax><img src={productId === 'photo-video-sharing' ? '/images/public-products/photo-video-sharing-demo-v2.webp' : product.image} alt={copy('{{image}} product demonstration').replace('{{image}}',copy(product.imageAlt))} loading="lazy" className="aspect-[16/10] w-full object-cover" /></div><div><p className="ww-eyebrow mb-3"><PublicCopy text="What you can do" /></p><h2 className="ww-title"><PublicCopy text="Make this part of planning feel simpler" /></h2><p className="ww-lead mt-5"><PublicCopy text={productId === 'photo-video-sharing' ? "The connected experiences can be enabled for your event and shared with guests through simple browser-based links and QR access." : product.demonstration} /></p></div></div></section>
+      {productId === 'individual-table-charts' && <IndividualTablePublicPreview />}
       <section className="ww-section ww-refreshed-section" data-planning-section="benefits"><div className="ww-container"><div className="max-w-2xl"><p className="ww-eyebrow mb-3"><PublicCopy text="Why it helps" /></p><h2 className="ww-title"><PublicCopy text="Practical tools for a real wedding workflow" /></h2></div><PhotoCards variant="benefits" cards={product.benefits.map((benefit,index)=>({id:'benefit-'+index,title:benefit.title,text:benefit.text,photo:benefitPhotos[productId][index],artwork:productId === 'photo-video-sharing' && index === 1 ? 'photo_video_guest_gallery_iphone' : undefined}))} /></div></section>
       {productId === 'photo-video-sharing' && <PhotoVideoExperiences />}
       <section className="ww-section ww-section-espresso"><div className="ww-container grid gap-8 lg:grid-cols-[.75fr_1.25fr] lg:items-center"><div><p className="ww-eyebrow mb-3"><PublicCopy text="How it connects" /></p><h2 className="ww-title"><PublicCopy text="One product, part of one platform" /></h2></div><p className="text-lg leading-8 text-white/75"><PublicCopy text={product.connects} /></p></div></section>
