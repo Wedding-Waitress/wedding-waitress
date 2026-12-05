@@ -1,3 +1,4 @@
+import { InvitationSuitePublicPreview } from './InvitationSuitePublicPreview';
 import { DietaryPublicPreview } from './DietaryPublicPreview';
 import { FullSeatingPublicPreview } from './FullSeatingPublicPreview';
 import { IndividualTablePublicPreview } from './IndividualTablePublicPreview';
@@ -90,6 +91,7 @@ export function RefreshedPlanningProductPage({ productId }: { productId: Refresh
       {productId === 'individual-table-charts' && <IndividualTablePublicPreview />}
       {productId === 'full-seating-chart' && <FullSeatingPublicPreview />}
       {productId === 'dietary-requirements' && <DietaryPublicPreview />}
+      {productId === 'invitations-cards' && <InvitationSuitePublicPreview />}
       <section className="ww-section ww-refreshed-section" data-planning-section="benefits"><div className="ww-container"><div className="max-w-2xl"><p className="ww-eyebrow mb-3"><PublicCopy text="Why it helps" /></p><h2 className="ww-title"><PublicCopy text="Practical tools for a real wedding workflow" /></h2></div><PhotoCards variant="benefits" cards={product.benefits.map((benefit,index)=>({id:'benefit-'+index,title:benefit.title,text:benefit.text,photo:benefitPhotos[productId][index],artwork:productId === 'photo-video-sharing' && index === 1 ? 'photo_video_guest_gallery_iphone' : undefined}))} /></div></section>
       {productId === 'photo-video-sharing' && <PhotoVideoExperiences />}
       <section className="ww-section ww-section-espresso"><div className="ww-container grid gap-8 lg:grid-cols-[.75fr_1.25fr] lg:items-center"><div><p className="ww-eyebrow mb-3"><PublicCopy text="How it connects" /></p><h2 className="ww-title"><PublicCopy text="One product, part of one platform" /></h2></div><p className="text-lg leading-8 text-white/75"><PublicCopy text={product.connects} /></p></div></section>
