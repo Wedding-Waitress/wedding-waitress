@@ -1,6 +1,6 @@
 // Public homepage additions. Existing catalogues remain authoritative for reused copy.
 export const publicHomepageUpdateSources = [
-  "Created by wedding professionals with over 30 years of experience. Wedding Waitress brings wedding and event planning into one place, saving time, reducing stress, and saving you lots of money on separate tools.",
+  "Created by wedding professionals with over 30 years of experience.",
   "Ceremony Floor Plan",
   "Reception Floor Plan",
   "Plan reception tables and seating with your event’s real guest information.",
@@ -13,12 +13,14 @@ export const publicHomepageUpdateSources = [
   "Capture personal audio and video messages from your guests.",
   "Let guests take and share fun photo booth pictures.",
   "Seating Chart Sign",
-  "Coming Soon"
+  "Coming Soon",
+  "Wedding Waitress brings wedding and event planning into one place, saving time, reducing stress and saving you lots of money on separate tools.",
+  "This is your all in one wedding assistant."
 ] as const;
 export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
   en: publicHomepageUpdateSources,
   it: [
-    "Creata da professionisti del settore con oltre 30 anni di esperienza, Wedding Waitress riunisce la pianificazione di matrimoni ed eventi in un unico posto, facendoti risparmiare tempo, riducendo lo stress e permettendoti di risparmiare molto sugli strumenti separati.",
+    "Creata da professionisti del settore dei matrimoni con oltre 30 anni di esperienza.",
     "Planimetria della cerimonia",
     "Planimetria del ricevimento",
     "Organizza tavoli e posti del ricevimento con i dati reali degli invitati al tuo evento.",
@@ -31,10 +33,12 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Conserva i messaggi audio e video personali dei tuoi invitati.",
     "Permetti agli invitati di scattare e condividere divertenti foto nella cabina fotografica.",
     "Cartello con la disposizione dei posti",
-    "In arrivo"
+    "In arrivo",
+    "Wedding Waitress riunisce la pianificazione di matrimoni ed eventi in un unico posto, facendo risparmiare tempo, riducendo lo stress e permettendoti di risparmiare molto sugli strumenti separati.",
+    "È la tua assistente per matrimoni tutto in uno."
   ],
   ar: [
-    "أنشأ Wedding Waitress متخصصون في حفلات الزفاف بخبرة تزيد على 30 عامًا، ليجمع التخطيط لحفلات الزفاف والمناسبات في مكان واحد، مما يوفر وقتك ويقلل التوتر ويوفر عليك الكثير من تكاليف الأدوات المنفصلة.",
+    "أنشأها متخصصون في حفلات الزفاف بخبرة تزيد على 30 عامًا.",
     "مخطط مراسم الزفاف",
     "مخطط حفل الاستقبال",
     "خطط لطاولات الاستقبال وأماكن الجلوس باستخدام بيانات ضيوف مناسبتك الفعلية.",
@@ -47,10 +51,12 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "احتفظ برسائل ضيوفك الشخصية المسجلة بالصوت والفيديو.",
     "دع ضيوفك يلتقطون صورًا مرحة في كشك التصوير ويشاركونها.",
     "لوحة توزيع أماكن الجلوس",
-    "قريبًا"
+    "قريبًا",
+    "يجمع Wedding Waitress التخطيط لحفلات الزفاف والمناسبات في مكان واحد، مما يوفر الوقت ويقلل التوتر ويوفر عليك الكثير من تكاليف الأدوات المنفصلة.",
+    "هذا هو مساعدك الشامل لحفل الزفاف."
   ],
   zh: [
-    "Wedding Waitress 由拥有超过 30 年经验的婚礼专业人士打造，将婚礼与活动筹划集中在一处，为您节省时间、减轻压力，并省下购买各种独立工具的大笔费用。",
+    "由拥有超过 30 年经验的婚礼专业人士打造。",
     "仪式场地平面图",
     "宴会场地平面图",
     "使用活动的真实宾客资料规划宴会桌位与座次。",
@@ -63,10 +69,12 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "珍藏宾客录制的专属语音和视频留言。",
     "让宾客拍摄并分享趣味拍照亭照片。",
     "座位安排指示牌",
-    "即将推出"
+    "即将推出",
+    "Wedding Waitress 将婚礼与活动筹划集中在一处，节省时间、减轻压力，并为您省下购买各种独立工具的大笔费用。",
+    "这就是您的一站式婚礼助手。"
   ],
   vi: [
-    "Được tạo ra bởi các chuyên gia cưới với hơn 30 năm kinh nghiệm, Wedding Waitress tập hợp việc lên kế hoạch đám cưới và sự kiện tại một nơi, giúp bạn tiết kiệm thời gian, giảm căng thẳng và tiết kiệm đáng kể chi phí cho các công cụ riêng lẻ.",
+    "Được tạo ra bởi các chuyên gia cưới với hơn 30 năm kinh nghiệm.",
     "Sơ đồ lễ cưới",
     "Sơ đồ tiệc chiêu đãi",
     "Sắp xếp bàn và chỗ ngồi tiệc chiêu đãi bằng thông tin khách thực tế của sự kiện.",
@@ -79,10 +87,12 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Lưu giữ lời nhắn âm thanh và video riêng từ khách.",
     "Để khách chụp và chia sẻ những bức ảnh vui tại quầy chụp ảnh.",
     "Bảng sơ đồ chỗ ngồi",
-    "Sắp ra mắt"
+    "Sắp ra mắt",
+    "Wedding Waitress tập hợp việc lên kế hoạch đám cưới và sự kiện vào một nơi, tiết kiệm thời gian, giảm căng thẳng và giúp bạn tiết kiệm nhiều chi phí cho các công cụ riêng lẻ.",
+    "Đây là trợ lý cưới tất cả trong một của bạn."
   ],
   hi: [
-    "30 वर्षों से अधिक अनुभव वाले विवाह पेशेवरों द्वारा बनाया गया Wedding Waitress शादी और आयोजन की योजना को एक जगह लाता है, जिससे आपका समय बचता है, तनाव कम होता है और अलग-अलग साधनों पर होने वाला खर्च काफी घटता है।",
+    "30 वर्षों से अधिक अनुभव वाले विवाह विशेषज्ञों द्वारा बनाया गया।",
     "विवाह समारोह का स्थल मानचित्र",
     "रिसेप्शन का स्थल मानचित्र",
     "अपने आयोजन के वास्तविक अतिथि विवरण से रिसेप्शन की मेज़ों और बैठने की व्यवस्था की योजना बनाएँ।",
@@ -95,10 +105,12 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "अतिथियों के व्यक्तिगत ऑडियो और वीडियो संदेश संजोएँ।",
     "अतिथियों को फ़ोटो बूथ में मज़ेदार तस्वीरें लेने और साझा करने दें।",
     "बैठने की व्यवस्था का बोर्ड",
-    "जल्द आ रहा है"
+    "जल्द आ रहा है",
+    "Wedding Waitress शादी और कार्यक्रम की योजना को एक जगह लाता है, समय बचाता है, तनाव कम करता है और अलग-अलग टूल पर आपका बहुत सारा पैसा बचाता है।",
+    "यह आपका एक ही जगह सब कुछ देने वाला विवाह सहायक है।"
   ],
   tr: [
-    "30 yılı aşkın deneyime sahip düğün profesyonellerinin oluşturduğu Wedding Waitress, düğün ve etkinlik planlamasını tek yerde birleştirerek zaman kazandırır, stresi azaltır ve ayrı araçlara harcayacağınız paradan önemli ölçüde tasarruf etmenizi sağlar.",
+    "30 yılı aşkın deneyime sahip düğün profesyonelleri tarafından oluşturuldu.",
     "Tören yerleşim planı",
     "Resepsiyon yerleşim planı",
     "Resepsiyon masalarını ve oturma düzenini etkinliğinizin gerçek misafir bilgileriyle planlayın.",
@@ -111,10 +123,12 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Misafirlerinizin kişisel sesli ve görüntülü mesajlarını saklayın.",
     "Misafirleriniz fotoğraf kabininde eğlenceli fotoğraflar çekip paylaşsın.",
     "Oturma planı panosu",
-    "Yakında"
+    "Yakında",
+    "Wedding Waitress düğün ve etkinlik planlamasını tek bir yerde bir araya getirerek zaman kazandırır, stresi azaltır ve ayrı araçlara harcayacağınız paradan büyük ölçüde tasarruf etmenizi sağlar.",
+    "Bu, hepsi bir arada düğün asistanınızdır."
   ],
   de: [
-    "Von Hochzeitsprofis mit über 30 Jahren Erfahrung entwickelt, vereint Wedding Waitress die Hochzeits- und Veranstaltungsplanung an einem Ort. So sparen Sie Zeit, reduzieren Stress und sparen viel Geld für separate Werkzeuge.",
+    "Entwickelt von Hochzeitsprofis mit über 30 Jahren Erfahrung.",
     "Grundriss der Trauung",
     "Grundriss des Empfangs",
     "Planen Sie Tische und Sitzplätze für den Empfang mit den tatsächlichen Gästedaten Ihrer Veranstaltung.",
@@ -127,10 +141,12 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Bewahren Sie persönliche Audio- und Videobotschaften Ihrer Gäste auf.",
     "Lassen Sie Gäste lustige Fotobox-Bilder aufnehmen und teilen.",
     "Sitzplan-Schild",
-    "Demnächst"
+    "Demnächst",
+    "Wedding Waitress vereint Hochzeits- und Veranstaltungsplanung an einem Ort, spart Zeit, reduziert Stress und spart Ihnen viel Geld für separate Werkzeuge.",
+    "Dies ist Ihr Hochzeitsassistent für alles."
   ],
   es: [
-    "Creado por profesionales de bodas con más de 30 años de experiencia, Wedding Waitress reúne la planificación de bodas y eventos en un solo lugar para ahorrarte tiempo, reducir el estrés y ahorrar mucho dinero en herramientas independientes.",
+    "Creada por profesionales de bodas con más de 30 años de experiencia.",
     "Plano de la ceremonia",
     "Plano de la recepción",
     "Planifica mesas y asientos de la recepción con la información real de los invitados de tu evento.",
@@ -143,10 +159,12 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Conserva mensajes personales de audio y vídeo de tus invitados.",
     "Deja que los invitados hagan y compartan fotos divertidas en el fotomatón.",
     "Cartel del plano de asientos",
-    "Próximamente"
+    "Próximamente",
+    "Wedding Waitress reúne la planificación de bodas y eventos en un solo lugar, ahorra tiempo, reduce el estrés y te permite ahorrar mucho dinero en herramientas independientes.",
+    "Este es tu asistente de bodas todo en uno."
   ],
   fr: [
-    "Créé par des professionnels du mariage ayant plus de 30 ans d’expérience, Wedding Waitress réunit l’organisation de mariages et d’événements au même endroit pour vous faire gagner du temps, réduire le stress et économiser beaucoup sur les outils séparés.",
+    "Créée par des professionnels du mariage ayant plus de 30 ans d’expérience.",
     "Plan de la cérémonie",
     "Plan de la réception",
     "Organisez les tables et les places de la réception avec les véritables informations des invités de votre événement.",
@@ -159,10 +177,12 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Conservez les messages audio et vidéo personnels de vos invités.",
     "Permettez aux invités de prendre et partager des photos amusantes au photomaton.",
     "Panneau du plan de table",
-    "Bientôt disponible"
+    "Bientôt disponible",
+    "Wedding Waitress réunit la préparation des mariages et des événements au même endroit, fait gagner du temps, réduit le stress et vous permet de réaliser de belles économies sur les outils séparés.",
+    "Voici votre assistant de mariage tout-en-un."
   ],
   nl: [
-    "Wedding Waitress is gemaakt door bruiloftsprofessionals met meer dan 30 jaar ervaring en brengt het plannen van bruiloften en evenementen samen op één plek. Dat bespaart tijd, vermindert stress en bespaart veel geld aan losse hulpmiddelen.",
+    "Gemaakt door bruiloftsprofessionals met meer dan 30 jaar ervaring.",
     "Plattegrond van de ceremonie",
     "Plattegrond van de receptie",
     "Plan receptietafels en zitplaatsen met de echte gastgegevens van je evenement.",
@@ -175,10 +195,12 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Bewaar persoonlijke audio- en videoboodschappen van je gasten.",
     "Laat gasten leuke fotoboothfoto’s maken en delen.",
     "Bord met zitplaatsindeling",
-    "Binnenkort"
+    "Binnenkort",
+    "Wedding Waitress brengt het plannen van bruiloften en evenementen samen op één plek, bespaart tijd, vermindert stress en bespaart u veel geld op losse hulpmiddelen.",
+    "Dit is uw alles-in-één bruiloftsassistent."
   ],
   ja: [
-    "30年以上の経験を持つウェディングの専門家が生み出した Wedding Waitress は、結婚式とイベントの準備をひとつにまとめ、時間を節約し、ストレスを減らし、個別のツールにかかる費用を大幅に抑えます。",
+    "30年以上の経験を持つウェディングのプロが開発しました。",
     "挙式会場レイアウト",
     "披露宴会場レイアウト",
     "イベントの実際のゲスト情報を使って、披露宴のテーブルと座席を計画します。",
@@ -191,10 +213,12 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "ゲストからの心のこもった音声や動画のメッセージを残します。",
     "ゲストがフォトブースで楽しい写真を撮り、共有できます。",
     "座席案内サイン",
-    "近日公開"
+    "近日公開",
+    "Wedding Waitressは結婚式とイベントの準備を一か所にまとめ、時間を節約し、ストレスを軽減し、個別のツールにかかる費用を大幅に抑えます。",
+    "あなたのためのオールインワン・ウェディングアシスタントです。"
   ],
   el: [
-    "Δημιουργημένο από επαγγελματίες γάμων με περισσότερα από 30 χρόνια εμπειρίας, το Wedding Waitress συγκεντρώνει την οργάνωση γάμων και εκδηλώσεων σε ένα μέρος, εξοικονομώντας χρόνο, μειώνοντας το άγχος και γλιτώνοντάς σας πολλά χρήματα από ξεχωριστά εργαλεία.",
+    "Δημιουργήθηκε από επαγγελματίες γάμου με πάνω από 30 χρόνια εμπειρίας.",
     "Κάτοψη τελετής",
     "Κάτοψη δεξίωσης",
     "Σχεδιάστε τα τραπέζια και τις θέσεις της δεξίωσης με τα πραγματικά στοιχεία των καλεσμένων σας.",
@@ -207,6 +231,8 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Κρατήστε τα προσωπικά ηχητικά μηνύματα και βίντεο των καλεσμένων σας.",
     "Αφήστε τους καλεσμένους να βγάλουν και να μοιραστούν διασκεδαστικές φωτογραφίες στο φωτογραφικό περίπτερο.",
     "Πινακίδα πλάνου θέσεων",
-    "Προσεχώς"
+    "Προσεχώς",
+    "Το Wedding Waitress συγκεντρώνει τον σχεδιασμό γάμων και εκδηλώσεων σε ένα μέρος, εξοικονομεί χρόνο, μειώνει το άγχος και σας εξοικονομεί πολλά χρήματα από ξεχωριστά εργαλεία.",
+    "Αυτός είναι ο ολοκληρωμένος βοηθός γάμου σας."
   ],
 };
