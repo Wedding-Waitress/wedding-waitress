@@ -17,7 +17,7 @@ import '@/styles/PublicSite.css';
 import '@/styles/MyEventsWorkflowCards.css';
 import '@/styles/RefreshedPlanningProducts.css';
 
-export type RefreshedPlanningProductId = 'event-budget-planner' | 'tables' | 'guest-list' | 'floor-plan' | 'live-slideshow' | 'invitations-cards' | 'photo-video-sharing';
+export type RefreshedPlanningProductId = 'event-budget-planner' | 'tables' | 'guest-list' | 'floor-plan' | 'live-slideshow' | 'invitations-cards' | 'photo-video-sharing' | 'seating-chart-signs';
 interface PhotoCard {
   id: string;
   title: string;
@@ -35,6 +35,7 @@ const benefitPhotos: Record<RefreshedPlanningProductId, readonly string[]> = {
   'live-slideshow': ['live-slideshow','slideshow-devices','corporate-events'],
   'invitations-cards': ['invitations-cards','card-personalisation','my-events'],
   'photo-video-sharing': ['guest-uploads','shared-gallery','shared-moments'],
+  'seating-chart-signs': ['seating-output','full-seating-chart','qr-code-seating-chart'],
 };
 const eventPhotoAlt: Record<string,string> = {
   weddings: 'Bride and groom celebrating their wedding',
