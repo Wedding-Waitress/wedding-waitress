@@ -1,0 +1,28 @@
+/* Only the six photographic How It Works rows opt into these styles. */
+#root#root .ww-public .ww-how-photo-stages .ww-how-stage-card,
+#root#root .ww-public .ww-how-photo-stages .ww-how-stage-card:is(:hover, :focus-within, :active) { background: #fff !important; }
+.ww-how-photo-stages .ww-container::before,
+.ww-how-photo-stages .ww-container::after { display: none; content: none; }
+.ww-how-photo-stages .ww-how-stage-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; overflow: hidden; direction: ltr; }
+.ww-how-photo-stages .ww-how-stage-photo { position: relative; min-width: 0; aspect-ratio: 3 / 2; background: #fff; overflow: hidden; }
+.ww-how-photo-stages .ww-how-stage-photo picture,
+.ww-how-photo-stages .ww-how-stage-photo img { display: block; width: 100%; height: 100%; }
+.ww-how-photo-stages .ww-how-stage-photo img { object-fit: cover; object-position: left center; }
+.ww-how-photo-stages .ww-how-stage-photo::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, transparent 68%, #fff 100%); }
+.ww-how-photo-stages .ww-how-stage-copy { min-width: 0; padding: 24px 24px 0; }
+.ww-how-photo-stages .ww-how-stage-tools { min-width: 0; display: flex; flex-wrap: wrap; align-content: start; align-items: start; gap: 8px; padding: 24px; }
+.ww-how-photo-stages .ww-how-stage-tools > a { max-width: 100%; overflow-wrap: anywhere; }
+[dir="rtl"] .ww-how-photo-stages :is(.ww-how-stage-copy, .ww-how-stage-tools) { direction: rtl; text-align: right; }
+@media (min-width: 768px) {
+  .ww-how-photo-stages .ww-how-stage-card { grid-template-columns: minmax(0, 30%) minmax(0, 1fr); }
+  .ww-how-photo-stages .ww-how-stage-photo { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; aspect-ratio: auto; min-height: 240px; }
+  .ww-how-photo-stages .ww-how-stage-photo::after { background: linear-gradient(to right, transparent 68%, #fff 100%); }
+  .ww-how-photo-stages .ww-how-stage-copy { grid-column: 2; padding: 28px 28px 0; }
+  .ww-how-photo-stages .ww-how-stage-tools { grid-column: 2; padding: 24px 28px 28px; }
+}
+@media (min-width: 1024px) {
+  .ww-how-photo-stages .ww-how-stage-card { grid-template-columns: minmax(0, 30%) minmax(0, 1fr) minmax(0, 22%); align-items: center; }
+  .ww-how-photo-stages .ww-how-stage-photo { grid-row: 1; }
+  .ww-how-photo-stages .ww-how-stage-copy { padding: 28px 32px; }
+  .ww-how-photo-stages .ww-how-stage-tools { grid-column: 3; flex-direction: column; flex-wrap: nowrap; padding: 28px 24px 28px 8px; }
+}
