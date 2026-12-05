@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AuthGatedCtaLink } from '@/components/auth/AuthGatedCtaLink';
 import { CookieBanner } from '@/components/ui/CookieBanner';
@@ -10,6 +10,7 @@ import { publicProducts, productById } from '@/content/publicProducts';
 import { eventTypeById, relevantEventIdsByProduct } from '@/content/publicEventTypes';
 import { publicHeroForRoute } from '@/config/publicHeroManifest';
 import '@/styles/PublicSite.css';
+import '@/styles/RefreshedPlanningProducts.css';
 
 const SITE_URL = 'https://weddingwaitress.com.au';
 const PAGE_PATH = '/qr-code-seating-chart';
@@ -54,6 +55,13 @@ const faqItems = [
   ],
 ] as const;
 
+const benefitPhotos = ['guest-messaging', 'seating-output', 'rsvp-tracking'];
+const relatedPhotos: Record<string, string> = { 'seating-chart-signs': 'full-seating-chart', tables: 'tables', 'live-slideshow': 'live-slideshow' };
+function QrPhoto({name}: {name: string}) {
+  const base = '/images/planning-products/' + name;
+  return <div className="ww-refreshed-card-media"><img src={base+'-960.webp'} srcSet={base+'-480.webp 480w, '+base+'-960.webp 960w'} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" width="960" height="640" alt="" loading="lazy" decoding="async" /></div>;
+}
+
 export const QrCodeSeatingChartPage = () => {
   const product = productById('qr-code-seating-chart');
   if (!product) return null;
@@ -93,7 +101,7 @@ export const QrCodeSeatingChartPage = () => {
     },
   ];
 
-  return <div className="ww-public min-h-screen">
+  return <div className="ww-public min-h-screen ww-refreshed-planning-page" data-planning-product="qr-code-seating-chart">
     <SeoHead title={PAGE_TITLE} description={META_DESCRIPTION} canonicalPath={PAGE_PATH} jsonLd={jsonLd} />
     <Header />
     <main>
@@ -107,9 +115,9 @@ export const QrCodeSeatingChartPage = () => {
         note="7-day free trial · Up to 20 guests · No credit card required"
       />
 
-      <section id="product-demo" className="ww-section ww-section-cream scroll-mt-24">
+      <section id="product-demo" className="ww-section ww-section-cream scroll-mt-24 ww-refreshed-demo">
         <div className="ww-container grid gap-10 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
-          <div className="ww-media-card" data-ww-parallax><img src={product.image} alt={`${product.imageAlt} product demonstration`} loading="lazy" className="aspect-[16/10] w-full object-cover" /></div>
+          <div className="ww-refreshed-demo-photo" data-ww-parallax><img src={product.image} alt={`${product.imageAlt} product demonstration`} loading="lazy" className="aspect-[16/10] w-full object-cover" /></div>
           <div><p className="ww-eyebrow mb-3">HOW IT WORKS</p><h2 className="ww-title">Scan the code. Search your name. Find your table.</h2><p className="ww-lead mt-5">Create your tables, add your guests and assign their seating in Wedding Waitress. Then download your QR code to display on a welcome sign, stationery or screen. Guests scan the code and search their name to find where they’re sitting.</p></div>
         </div>
       </section>
@@ -117,7 +125,7 @@ export const QrCodeSeatingChartPage = () => {
       <section className="ww-section">
         <div className="ww-container">
           <div className="max-w-2xl"><p className="ww-eyebrow mb-3">WHY USE A DIGITAL SEATING CHART?</p><h2 className="ww-title">Make finding a table easier for your guests</h2></div>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">{benefits.map((benefit) => <article key={benefit.title} className="ww-card p-7"><div className="ww-icon-orb mb-5"><Check size={22} aria-hidden="true" /></div><h3 className="text-xl font-semibold">{benefit.title}</h3><p className="mt-3 leading-7 text-[#6f625b]">{benefit.text}</p></article>)}</div>
+          <div className="ww-refreshed-card-grid ww-refreshed-benefits" data-planning-card-grid="benefits">{benefits.map((benefit,index) => <article key={benefit.title} className="ww-card ww-refreshed-photo-card"><QrPhoto name={benefitPhotos[index]} /><div className="ww-refreshed-card-body"><h3>{benefit.title}</h3><p>{benefit.text}</p></div></article>)}</div>
         </div>
       </section>
 
@@ -131,14 +139,14 @@ export const QrCodeSeatingChartPage = () => {
       <section className="ww-section">
         <div className="ww-container">
           <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="ww-eyebrow mb-3">Related products</p><h2 className="ww-title">Complete your wedding seating setup</h2></div><Link to="/products" className="ww-public-link ww-focus font-semibold">Explore all products →</Link></div>
-          <div className="mt-9 grid gap-5 md:grid-cols-3">{related.map((item) => <Link key={item.id} to={item.path} className="ww-card ww-focus group p-6"><span className="ww-icon-orb mb-5"><item.icon size={22} aria-hidden="true" style={{ color: '#fff', stroke: '#fff' }} /></span><h3 className="text-lg font-semibold">{item.name}</h3><p className="mt-2 text-sm leading-6 text-[#6f625b]">{item.lead}</p></Link>)}</div>
+          <div className="ww-refreshed-card-grid ww-refreshed-related" data-planning-card-grid="related">{related.map((item) => <Link key={item.id} to={item.path} className="ww-card ww-focus ww-refreshed-photo-card"><QrPhoto name={relatedPhotos[item.id]} /><div className="ww-refreshed-card-body"><h3>{item.name}</h3><p>{item.lead}</p></div></Link>)}</div>
         </div>
       </section>
 
-      <section className="ww-section ww-section-cream">
+      <section className="ww-section ww-refreshed-workflow-section">
         <div className="ww-container">
           <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="ww-eyebrow mb-3">Useful for</p><h2 className="ww-title">QR code seating for weddings and corporate events</h2></div><Link to="/events" className="ww-public-link ww-focus font-semibold">Explore all event types →</Link></div>
-          <div className="mt-9 grid gap-5 md:grid-cols-3">{relevantEvents.map((eventType) => <Link key={eventType.id} to={eventType.path} className="ww-card ww-focus group p-6"><h3 className="text-lg font-semibold">{eventType.name}</h3><p className="mt-2 text-sm leading-6 text-[#6f625b]">{eventType.lead}</p><span className="ww-public-link mt-5 inline-flex items-center gap-2 font-semibold">View event guide <ArrowRight size={16} aria-hidden="true" /></span></Link>)}</div>
+          <div className="ww-refreshed-card-grid ww-refreshed-workflow" data-planning-card-grid="workflow">{relevantEvents.map((eventType) => <Link key={eventType.id} to={eventType.path} className="ww-card ww-focus ww-refreshed-photo-card"><QrPhoto name={eventType.id} /><div className="ww-refreshed-card-body"><h3>{eventType.name}</h3><p>{eventType.lead}</p><span className="ww-public-link ww-refreshed-card-action">View event guide <ArrowRight size={16} aria-hidden="true" /></span></div></Link>)}</div>
         </div>
       </section>
 
@@ -149,8 +157,8 @@ export const QrCodeSeatingChartPage = () => {
         </div>
       </section>
 
-      <section className="ww-section ww-section-cream text-center">
-        <div className="ww-container max-w-3xl"><h2 className="ww-title">Create your wedding QR code seating chart</h2><p className="ww-lead mt-5">Set up your tables, add your guests and make it easy for everyone to find their place. Start your seven-day free trial with up to 20 guests. No credit card required.</p><AuthGatedCtaLink to="/dashboard" alwaysSignUp className="ww-button-primary ww-focus mt-8">Start Planning Free <ArrowRight size={18} aria-hidden="true" /></AuthGatedCtaLink></div>
+      <section className="ww-section ww-section-cream text-center ww-refreshed-final-cta">
+        <div className="ww-container max-w-3xl"><h2 className="ww-title">Create your wedding QR code seating chart</h2><p className="ww-lead mt-5"><span className="ww-refreshed-trial-line">Set up your tables, add your guests and make it easy for everyone to find their place. Start your seven-day free trial with up to 20 guests.</span>{' '}<span className="ww-refreshed-trial-line">No credit card required.</span></p><AuthGatedCtaLink to="/dashboard" alwaysSignUp className="ww-button-primary ww-focus mt-8">Start Planning Free <ArrowRight size={18} aria-hidden="true" /></AuthGatedCtaLink></div>
       </section>
     </main>
     <PublicFooter />

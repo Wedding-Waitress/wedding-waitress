@@ -234,7 +234,6 @@ export const Header: React.FC<HeaderProps> = ({
                           })}
                         </div>)}
                       </div>
-                      <Link to="/products" className="ww-products-menu-cta ww-button-espresso ww-focus px-5 py-2.5 text-sm"><PublicCopy text={"Explore all products →"} /></Link>
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <DropdownMenu open={eventsMenuOpen} onOpenChange={setEventsMenuOpen}>
@@ -375,7 +374,6 @@ export const Header: React.FC<HeaderProps> = ({
                             return <Link key={product.path} to={product.path} aria-current={isCurrentPath(product.path) ? 'page' : undefined} onClick={() => { setMobileMenuOpen(false); setMobileProductsOpen(false); window.scrollTo(0, 0); }} className="ww-products-menu-link ww-product-menu-item ww-product-menu-item-mobile w-full rounded-xl px-3"><ProductIcon size={20} strokeWidth={1.8} aria-hidden="true" className="ww-product-menu-icon" /><span className="min-w-0"><PublicCopy text={product.id === 'event-budget-planner' ? 'Budget Planner' : product.name} /></span></Link>;
                           })}
                         </div>)}
-                        <Link to="/products" onClick={() => { setMobileMenuOpen(false); setMobileProductsOpen(false); window.scrollTo(0, 0); }} className="ww-button-espresso ww-focus col-span-full mt-1 flex min-h-[44px] items-center justify-center rounded-xl px-4 text-sm font-semibold"><PublicCopy text={"Explore all products →"} /></Link>
                       </div>
                     )}
 
