@@ -34,6 +34,8 @@
 /* The six homepage gathering cards opt into the tool card presentation only. */
 .ww-homepage .ww-home-gathering-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .ww-homepage .ww-home-gathering-section .ww-home-product-card { text-decoration: none; }
+.ww-homepage .ww-home-gathering-section .ww-home-product-media { aspect-ratio: 16 / 9; }
+.ww-homepage .ww-home-gathering-section .ww-home-product-body { padding-top: 16px; padding-bottom: 12px; }
 .ww-homepage .ww-home-gathering-section .ww-home-product-card:focus-visible { outline: 2px solid #825421; outline-offset: 4px; }
 .ww-homepage .ww-home-gathering-section .ww-home-product-card:is(:hover, :focus-visible) .ww-home-product-link svg { transform: translateX(3px); }
 [dir="rtl"] .ww-homepage .ww-home-gathering-section .ww-home-product-card:is(:hover, :focus-visible) .ww-home-product-link svg { transform: translateX(-3px) scaleX(-1); }
