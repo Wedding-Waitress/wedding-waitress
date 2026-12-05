@@ -20,7 +20,7 @@ async function page(productId: RefreshedPlanningProductId, language='en') {
   await instance.init({ lng:language,resources:{},initImmediate:false });
   return render(<I18nextProvider i18n={instance}><MemoryRouter><RefreshedPlanningProductPage productId={productId}/></MemoryRouter></I18nextProvider>);
 }
-it.each(['event-budget-planner','tables','guest-list','floor-plan','live-slideshow','invitations-cards','seating-chart-signs','name-place-cards','individual-table-charts'] as const)('preserves %s copy, demo photography, card order and destinations', async id => {
+it.each(['event-budget-planner','tables','guest-list','floor-plan','live-slideshow','invitations-cards','seating-chart-signs','name-place-cards','individual-table-charts','full-seating-chart'] as const)('preserves %s copy, demo photography, card order and destinations', async id => {
   const {container}=await page(id);
   const product=productById(id)!;
   expect(screen.getByRole('heading',{level:1})).toHaveTextContent(id==='event-budget-planner'?'Budget':product.h1);

@@ -13,7 +13,7 @@ export const ProductNamePlaceCards = () => <RefreshedPlanningProductPage product
 export const ProductIndividualTableCharts = () => <RefreshedPlanningProductPage productId="individual-table-charts" />;
 export const ProductFloorPlan = () => <RefreshedPlanningProductPage productId="floor-plan" />;
 export const ProductDietaryRequirements = () => <ProductPageLayout productId="dietary-requirements" />;
-export const ProductFullSeatingChart = () => <ProductPageLayout productId="full-seating-chart" />;
+export const ProductFullSeatingChart = () => <RefreshedPlanningProductPage productId="full-seating-chart" />;
 export const ProductLiveSlideshow = () => <RefreshedPlanningProductPage productId="live-slideshow" />;
 export const ProductDjMcQuestionnaire = () => <ProductPageLayout productId="dj-mc-questionnaire" />;
 export const ProductRunningSheet = () => <ProductPageLayout productId="running-sheet" />;
