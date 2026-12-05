@@ -1,4 +1,3 @@
-import { QRSeatingDesignGallery } from './QRSeatingDesignGallery';
 import {SIGNAGE_PREVIEW_WIDTH_MM,signagePreviewWidthMm} from '@/lib/signagePreviewSize';
 import choiceStyles from '../EventSelectorReference.module.css';
 import { Printer as ExportControlsPrinter } from 'lucide-react';
@@ -671,7 +670,6 @@ export const SignagePage: React.FC<SignagePageProps> = ({ selectedEventId, onEve
         </div>
       )}
 
-      <QRSeatingDesignGallery event={selectedEvent} eventQr={settings?.qr_config?.enabled && settings.qr_config.event_id === selectedEventId ? qrDataUrl : undefined} waitForEventQr={Boolean(settings?.qr_config?.enabled && settings.qr_config.event_id === selectedEventId)} />
       {/* Editor + Preview — sibling clone of InvitationsPage */}
       {selectedEventId && settings && !settingsLoading && editorSettings && (
         <div {...(exporting ? { inert: '' } : {})} aria-busy={!!exporting} onPointerDownCapture={breakHistoryGroup} onBlurCapture={breakHistoryGroup} className={`${styles.editorLayout} grid grid-cols-1 2xl:grid-cols-5 gap-6 items-start 2xl:items-stretch`}>
