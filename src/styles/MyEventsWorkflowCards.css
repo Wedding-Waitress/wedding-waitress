@@ -1,0 +1,19 @@
+/* Same photo-led presentation as the homepage, only on My Events workflow cards. */
+.ww-my-events-workflow-cards { display: grid; grid-auto-rows: 1fr; gap: 24px; grid-template-columns: minmax(0,1fr); }
+#root#root .ww-public .ww-my-events-workflow-cards .ww-my-events-workflow-card { display:flex; flex-direction:column; overflow:hidden; min-width:0; background:linear-gradient(155deg,#fffdf9,#fff6f3) !important; color:#412419 !important; text-decoration:none; }
+.ww-my-events-workflow-media { aspect-ratio:3/2; overflow:hidden; flex:0 0 auto; }
+.ww-my-events-workflow-media img { display:block; width:100%; height:100%; object-fit:cover; }
+.ww-my-events-workflow-body { display:flex; flex-direction:column; flex:1; gap:12px; padding:20px 22px 16px; min-width:0; }
+.ww-my-events-workflow-body h3 { font-family:'Playfair Display',Georgia,serif; font-size:clamp(24px,1.8vw,32px); font-weight:700; line-height:1.18; overflow-wrap:anywhere; }
+.ww-my-events-workflow-body p { font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
+.ww-my-events-workflow-link { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:auto; font-weight:650; }
+.ww-my-events-workflow-link svg { transition:transform 180ms ease; }
+.ww-my-events-workflow-card:is(:hover,:focus-visible) svg { transform:translateX(3px); }
+[dir="rtl"] .ww-my-events-workflow-link svg { transform:scaleX(-1); }
+[dir="rtl"] .ww-my-events-workflow-card:is(:hover,:focus-visible) svg { transform:translateX(-3px) scaleX(-1); }
+@media(min-width:640px) { .ww-my-events-workflow-cards { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:1fr; } }
+@media(min-width:1024px) { .ww-my-events-workflow-cards { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(prefers-reduced-motion:reduce) { .ww-my-events-workflow-link svg { transition:none; } }
+.ww-my-events-final-cta > .ww-container { display:flex; flex-direction:column; align-items:center; text-align:center; }
+.ww-my-events-final-cta :is(h2,p) { width:100%; }
+.ww-my-events-final-cta .ww-my-events-trial-line { display:block; }

@@ -1,0 +1,7 @@
+/* Decorative artwork for the three public My Events benefits only. */
+#root#root .ww-public .ww-my-events-benefits .ww-my-events-benefit { position: relative; overflow: hidden; isolation: isolate; padding: 0; background: #fff !important; }
+.ww-my-events-benefit-art { position: absolute; inset: 0 0 auto; display: block; width: 100%; height: 270px; object-fit: cover; object-position: center top; mask-image: linear-gradient(to bottom,#000 0%,#000 40%,transparent 100%); pointer-events: none; }
+.ww-my-events-benefit-copy { position: relative; padding: 225px 28px 28px; }
+.ww-my-events-benefit-copy h3, .ww-my-events-benefit-copy p { overflow-wrap: anywhere; }
+@media (min-width: 768px) and (max-width: 1023px) { .ww-my-events-benefit-art { height: 220px; } .ww-my-events-benefit-copy { padding: 185px 20px 24px; } }
+@media (max-width: 767px) { .ww-my-events-benefit-art { height: 285px; } .ww-my-events-benefit-copy { padding-top: 240px; } }

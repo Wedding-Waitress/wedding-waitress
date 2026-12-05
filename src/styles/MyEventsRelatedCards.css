@@ -1,0 +1,6 @@
+/* Only the three existing related-product links on the public My Events page. */
+#root#root .ww-public .ww-my-events-related-cards .ww-my-events-related-card { position: relative; isolation: isolate; overflow: hidden; padding: 0; background: #fff !important; }
+.ww-my-events-related-art { position: absolute; top: 0; width: 100%; height: 210px; display: block; object-fit: cover; object-position: center top; mask-image: linear-gradient(to bottom,#000 15%,#000 40%,transparent 100%); pointer-events: none; }
+.ww-my-events-related-copy { position: relative; padding: 185px 24px 24px; }
+.ww-my-events-related-copy :is(h3,p) { overflow-wrap: anywhere; }
+@media(min-width:768px) and (max-width:1023px) { .ww-my-events-related-art { height: 165px; } .ww-my-events-related-copy { padding: 145px 20px 24px; } }

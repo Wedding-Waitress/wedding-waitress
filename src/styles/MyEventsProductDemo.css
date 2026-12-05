@@ -1,0 +1,29 @@
+/* A fictional illustrative preview, exclusive to the public My Events demo. */
+.ww-public .ww-my-events-demo { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at 52% 46%, #fffefd 10%, #fefaf7 62%, #faf3ef 100%); --ww-text-on-light: #37170d; }
+.ww-my-events-demo-layout { display: grid; gap: 40px; align-items: center; position: relative; z-index: 1; }
+.ww-event-preview { position: relative; min-width: 0; margin: 0; padding: 30px 34px 34px; background: radial-gradient(ellipse at 45% 42%, #f5eceb 0%, #fffdf9 60%, transparent 74%); }
+.ww-event-preview::before { content: ''; position: absolute; inset: -16px; z-index: -1; background: radial-gradient(ellipse at 25% 30%, #ede6f3 0%, transparent 55%), radial-gradient(ellipse at 80% 65%, #e7eee2 0%, transparent 55%); opacity: .55; mask-image: radial-gradient(ellipse, #000 25%, transparent 72%); }
+.ww-event-preview-caption { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #755344; text-align: center; margin-bottom: 20px; }
+.ww-event-preview-heading { display: flex; gap: 10px; align-items: center; color: #806344; }
+.ww-event-preview-heading h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 24px; font-weight: 600; }
+.ww-event-preview-name { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 26px; font-family: 'Playfair Display', Georgia, serif; font-size: clamp(28px, 3vw, 38px); font-weight: 600; }
+.ww-event-preview-name svg { color: #bb806c; flex-shrink: 0; }
+.ww-event-preview-date { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; margin-top: 10px; }
+.ww-event-preview-countdown { display: flex; align-items: center; justify-content: center; gap: 20px; margin: 24px 0; }
+.ww-event-preview-ring { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(closest-side,#fffdf9 86%,transparent 88%),conic-gradient(#b78a50 0% 70%,#e9ded4 70%); flex-shrink: 0; }
+.ww-event-preview-ring strong { font-family: 'Playfair Display', Georgia, serif; font-size: 36px; }
+.ww-event-preview-countdown > span:last-child { display: grid; justify-items: start; gap: 8px; max-width: 145px; font-size: 14px; line-height: 1.5; }
+.ww-event-preview-details { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 12px; margin: 0; }
+.ww-event-preview-details > div { padding: 16px 14px; border-top: 1px solid #dacdbd; background: linear-gradient(#ffffffc4, #ffffff20); }
+.ww-event-preview-details dt { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.5; color: #6d4b3e; }
+.ww-event-preview-details dt svg { flex-shrink: 0; }
+.ww-event-preview-details dd { margin: 8px 0 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.ww-event-preview-schedule { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-top: 20px; font-size: 12px; }
+.ww-event-preview-schedule span { display: flex; align-items: center; gap: 7px; }
+.ww-event-preview-schedule i { width: 7px; height: 7px; border-radius: 50%; background: #a9b99d; }
+.ww-event-preview-schedule span:last-child i { background: #ce9ca8; }
+.ww-my-events-demo-copy { min-width: 0; padding-bottom: 70px; }
+.ww-my-events-demo-florals { position: absolute; z-index: 0; bottom: -30px; right: 0; width: 210px; pointer-events: none; user-select: none; mask-image: linear-gradient(to right,transparent,#000 28%); }
+.ww-my-events-demo-florals img { display: block; width: 100%; height: auto; }
+@media(min-width:1024px) { .ww-my-events-demo-layout { grid-template-columns: 1.05fr .95fr; } .ww-my-events-demo-copy { padding-bottom: 0; } .ww-my-events-demo-florals { width: min(18vw,260px); opacity: .85; } }
+@media(max-width:639px) { .ww-event-preview { padding: 20px 4px 24px; } .ww-event-preview-details { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 8px; } .ww-event-preview-details > div { padding: 12px 8px; } .ww-my-events-demo-florals { width:130px; } .ww-my-events-demo-copy { padding-bottom: 80px; } }
