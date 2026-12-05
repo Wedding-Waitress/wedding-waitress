@@ -1,8 +1,8 @@
 /* Scoped to the homepage ecosystem; shared public cards retain their styling. */
 .ww-homepage .ww-home-product-section { background: #fffaf4; --ww-text-on-light: #412419; }
-.ww-homepage .ww-home-product-section > .ww-container { width: calc(100% - 40px); max-width: 1760px; padding-inline: 0; }
+.ww-homepage .ww-home-product-section > .ww-container { width: calc(100% - 32px); max-width: 1760px; padding-inline: 0; }
 .ww-homepage .ww-home-product-section .ww-home-products-title { max-width: 1100px; margin-inline: auto; }
-.ww-homepage .ww-home-product-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; text-align: start; margin-top: 40px; }
+.ww-homepage .ww-home-product-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; text-align: start; margin-top: 40px; width: min(100%, calc((1180px - 48px) / 3 * 4 + 72px)); margin-inline: auto; }
 #root#root .ww-homepage :is(.ww-home-product-section, .ww-home-gathering-section) .ww-home-product-card,
 #root#root .ww-homepage :is(.ww-home-product-section, .ww-home-gathering-section) .ww-home-product-card:is(:hover, :focus-within, :active) { background: #fffdf9 !important; color: #412419 !important; border: 1px solid #eadbcb !important; border-radius: 18px !important; box-shadow: 0 7px 20px rgb(65 36 25 / 8%), 0 2px 0 rgb(183 134 76 / 12%) !important; }
 .ww-homepage .ww-home-product-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
@@ -15,7 +15,6 @@
 .ww-homepage .ww-home-product-link:focus-visible { outline: 2px solid #825421; outline-offset: 4px; border-radius: 2px; }
 .ww-homepage .ww-home-product-link svg { transition: transform 180ms ease; }
 .ww-homepage .ww-home-product-link:is(:hover, :focus-visible) svg { transform: translateX(3px); }
-@media (min-width: 640px) { .ww-homepage .ww-home-product-section > .ww-container { width: calc(100% - 64px); } }
 .ww-homepage .ww-home-gathering-intro > p { max-width: 48rem; }
 @media (min-width: 640px) { .ww-homepage .ww-home-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) {
@@ -34,8 +33,7 @@
 /* The six homepage gathering cards opt into the tool card presentation only. */
 .ww-homepage .ww-home-gathering-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .ww-homepage .ww-home-gathering-section .ww-home-product-card { text-decoration: none; }
-.ww-homepage .ww-home-gathering-section .ww-home-product-media { aspect-ratio: 16 / 9; }
-.ww-homepage .ww-home-gathering-section .ww-home-product-body { padding-top: 16px; padding-bottom: 12px; }
+.ww-homepage .ww-home-gathering-section .ww-home-product-body { padding-top: 14px; padding-bottom: 6px; gap: 8px; }
 .ww-homepage .ww-home-gathering-section .ww-home-product-card:focus-visible { outline: 2px solid #825421; outline-offset: 4px; }
 .ww-homepage .ww-home-gathering-section .ww-home-product-card:is(:hover, :focus-visible) .ww-home-product-link svg { transform: translateX(3px); }
 [dir="rtl"] .ww-homepage .ww-home-gathering-section .ww-home-product-card:is(:hover, :focus-visible) .ww-home-product-link svg { transform: translateX(-3px) scaleX(-1); }
