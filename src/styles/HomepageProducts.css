@@ -22,7 +22,7 @@
 @media (min-width: 640px) { .ww-homepage .ww-home-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) {
   .ww-homepage .ww-home-product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ww-homepage .ww-home-gathering-heading { max-width: none; white-space: nowrap; font-size: clamp(1.85rem, 3.45vw, 3.25rem); }
+  .ww-homepage .ww-home-gathering-heading { max-width: none; font-size: clamp(1.85rem, 3.45vw, 3.25rem); }
 }
 [dir="rtl"] .ww-homepage .ww-home-product-link svg { transform: scaleX(-1); }
 [dir="rtl"] .ww-homepage .ww-home-product-link:is(:hover, :focus-visible) svg { transform: translateX(-3px) scaleX(-1); }
