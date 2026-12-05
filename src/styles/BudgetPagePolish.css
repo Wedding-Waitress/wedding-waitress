@@ -1,0 +1,5 @@
+/* Limited to the requested Budget Planner sections. Geometry is retained. */
+#root#root .ww-public[data-planning-product="event-budget-planner"] #product-demo { background:#fff !important; background-image:none !important; }
+#root#root .ww-public[data-planning-product="event-budget-planner"] #product-demo .ww-refreshed-demo-photo img { mask-image:none !important; -webkit-mask-image:none !important; }
+.ww-public[data-planning-product="event-budget-planner"] [data-planning-section="related"] { position:relative; }
+.ww-public[data-planning-product="event-budget-planner"] [data-planning-section="related"]::after { content:''; position:absolute; right:12px; bottom:4px; width:clamp(40px,5vw,76px); aspect-ratio:328/443; background:url('/images/homepage-wendy/florals-right-328.webp') center/contain no-repeat; pointer-events:none; }

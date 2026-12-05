@@ -1,3 +1,5 @@
+import {useBudgetPageCopy} from '@/i18n/useBudgetPageCopy';
+import '@/styles/BudgetPagePolish.css';
 import {RunSheetPublicDemo} from './RunSheetPublicDemo';
 import { useLiveViewCardCopy } from '@/i18n/useLiveViewCardCopy';
 import { GuestPublicShowcase, GuestDietaryStaffCard } from './GuestPublicShowcase';
@@ -72,6 +74,7 @@ function PhotoCards({ cards, variant, tail }: { cards: PhotoCard[]; variant: 'be
 export function RefreshedPlanningProductPage({ productId }: { productId: RefreshedPlanningProductId }) {
   const copy = usePublicCopy();
   const liveViewCopy = useLiveViewCardCopy();
+  const budgetPageCopy = useBudgetPageCopy();
   const realDemo = productId === 'dj-mc-questionnaire' ? '/images/planning-products/dj-reception-real-1600.webp' : productId === 'running-sheet' ? '/images/planning-products/run-planning-real-1600.webp' : undefined;
   const product = productById(productId);
   if (!product) return null;
@@ -89,7 +92,7 @@ export function RefreshedPlanningProductPage({ productId }: { productId: Refresh
     <SeoHead title={copy(product.seoTitle)} description={copy(product.metaDescription)} canonicalPath={product.path} jsonLd={jsonLd} />
     <Header />
     <main>
-      <PublicPageHero asset={publicHeroForRoute(product.path)} eyebrow={product.group} title={productId === 'event-budget-planner' ? 'Budget' : product.h1} description={product.lead}
+      <PublicPageHero asset={publicHeroForRoute(product.path)} eyebrow={product.group} title={productId === 'event-budget-planner' ? budgetPageCopy[0] : product.h1} description={product.lead}
         breadcrumbs={<nav aria-label="Breadcrumb" className="ww-public-hero-breadcrumb mb-8 flex items-center gap-2 text-sm"><Link className="ww-focus" to="/products"><PublicCopy text="Products" /></Link><ChevronRight size={15} aria-hidden="true" /><span><PublicCopy text={product.name} /></span></nav>}
         actions={<><AuthGatedCtaLink to="/dashboard" alwaysSignUp className="ww-button-primary ww-focus"><PublicCopy text="Start Planning Free " /><ArrowRight size={18} aria-hidden="true" /></AuthGatedCtaLink><a href="#product-demo" className="ww-button-hero-secondary ww-focus"><PublicCopy text="See it in action" /></a></>}
         note="7-day free trial · Up to 20 guests · No credit card required" />
@@ -107,7 +110,7 @@ export function RefreshedPlanningProductPage({ productId }: { productId: Refresh
       <section className="ww-section ww-section-espresso"><div className="ww-container grid gap-8 lg:grid-cols-[.75fr_1.25fr] lg:items-center"><div><p className="ww-eyebrow mb-3"><PublicCopy text="How it connects" /></p><h2 className="ww-title"><PublicCopy text="One product, part of one platform" /></h2></div><p className="text-lg leading-8 text-white/75"><PublicCopy text={product.connects} /></p></div></section>
       <section className="ww-section ww-refreshed-section" data-planning-section="related"><div className="ww-container"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="ww-eyebrow mb-3"><PublicCopy text="Related products" /></p><h2 className="ww-title"><PublicCopy text="Continue your planning flow" /></h2></div><Link to="/products" className="ww-public-link ww-focus font-semibold"><PublicCopy text="Explore all products →" /></Link></div><PhotoCards variant="related" cards={related.map(item=>({id:item.id,title:item.name,text:item.lead,photo:item.id,href:item.path}))} /></div></section>
       {events.length>0 && <section className="ww-section ww-refreshed-section ww-refreshed-workflow-section" data-planning-section="workflow"><div className="ww-container"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="ww-eyebrow mb-3"><PublicCopy text="Useful for" /></p><h2 className="ww-title"><PublicCopy text="See this product in an event workflow" /></h2></div><Link to="/events" className="ww-public-link ww-focus font-semibold"><PublicCopy text="Explore all event types →" /></Link></div><PhotoCards variant="workflow" cards={events.map(event=>({id:event.id,title:event.name,text:event.lead,photo:event.id,alt:eventPhotoAlt[event.id],href:event.path,action:'View event guide '}))} /></div></section>}
-      <PlanningFinalCta productName={product.id === 'dj-mc-questionnaire' ? 'DJ & MC Questionnaire' : product.shortName.toLowerCase()} />
+      <PlanningFinalCta heading={productId === 'event-budget-planner' ? budgetPageCopy[1] : undefined} productName={product.id === 'dj-mc-questionnaire' ? 'DJ & MC Questionnaire' : product.shortName.toLowerCase()} />
     </main>
     <PublicFooter /><CookieBanner />
   </div>;
