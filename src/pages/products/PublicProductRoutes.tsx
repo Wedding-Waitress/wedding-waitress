@@ -1,3 +1,4 @@
+import { FloorPlanProductPage } from '@/components/Layout/FloorPlanProductPage';
 import { PhotoCalloutProductPage } from '@/components/Layout/PhotoCalloutProductPage';
 import { RefreshedPlanningProductPage } from '@/components/Layout/RefreshedPlanningProductPage';
 import { ProductPageLayout } from '@/components/Layout/ProductPageLayout';
@@ -12,7 +13,7 @@ export const ProductSeatingChartSigns = () => <RefreshedPlanningProductPage prod
 export const ProductInvitationsCards = () => <RefreshedPlanningProductPage productId="invitations-cards" />;
 export const ProductNamePlaceCards = () => <RefreshedPlanningProductPage productId="name-place-cards" />;
 export const ProductIndividualTableCharts = () => <RefreshedPlanningProductPage productId="individual-table-charts" />;
-export const ProductFloorPlan = () => <RefreshedPlanningProductPage productId="floor-plan" />;
+export const ProductFloorPlan = FloorPlanProductPage;
 export const ProductDietaryRequirements = () => <RefreshedPlanningProductPage productId="dietary-requirements" />;
 export const ProductFullSeatingChart = () => <RefreshedPlanningProductPage productId="full-seating-chart" />;
 export const ProductLiveSlideshow = () => <RefreshedPlanningProductPage productId="live-slideshow" />;
