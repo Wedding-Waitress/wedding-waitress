@@ -20,11 +20,11 @@ async function page(productId: RefreshedPlanningProductId, language='en') {
   await instance.init({ lng:language,resources:{},initImmediate:false });
   return render(<I18nextProvider i18n={instance}><MemoryRouter><RefreshedPlanningProductPage productId={productId}/></MemoryRouter></I18nextProvider>);
 }
-it.each(['event-budget-planner','tables','guest-list','floor-plan','live-slideshow','invitations-cards','seating-chart-signs','name-place-cards','individual-table-charts','full-seating-chart','dietary-requirements'] as const)('preserves %s copy, demo photography, card order and destinations', async id => {
+it.each(['event-budget-planner','tables','guest-list','floor-plan','live-slideshow','invitations-cards','seating-chart-signs','name-place-cards','individual-table-charts','full-seating-chart','dietary-requirements','dj-mc-questionnaire','running-sheet'] as const)('preserves %s copy, demo photography, card order and destinations', async id => {
   const {container}=await page(id);
   const product=productById(id)!;
   expect(screen.getByRole('heading',{level:1})).toHaveTextContent(id==='event-budget-planner'?'Budget':product.h1);
-  expect(container.querySelector('#product-demo img')).toHaveAttribute('src',product.image);
+  expect(container.querySelector('#product-demo img')).toHaveAttribute('src',id==='dj-mc-questionnaire'?'/images/planning-products/dj-reception-real-1600.webp':id==='running-sheet'?'/images/planning-products/run-planning-real-1600.webp':product.image);
   expect(within(container.querySelector('#product-demo') as HTMLElement).getByText(product.demonstration)).toBeInTheDocument();
   const benefits=container.querySelector('[data-planning-card-grid="benefits"]') as HTMLElement;
   expect(within(benefits).getAllByRole('heading').map(h=>h.textContent)).toEqual(product.benefits.map(b=>b.title));

@@ -20,7 +20,7 @@ import '@/styles/PublicSite.css';
 import '@/styles/MyEventsWorkflowCards.css';
 import '@/styles/RefreshedPlanningProducts.css';
 
-export type RefreshedPlanningProductId = 'event-budget-planner' | 'tables' | 'guest-list' | 'floor-plan' | 'live-slideshow' | 'invitations-cards' | 'photo-video-sharing' | 'seating-chart-signs' | 'name-place-cards' | 'individual-table-charts' | 'full-seating-chart' | 'dietary-requirements';
+export type RefreshedPlanningProductId = 'event-budget-planner' | 'tables' | 'guest-list' | 'floor-plan' | 'live-slideshow' | 'invitations-cards' | 'photo-video-sharing' | 'seating-chart-signs' | 'name-place-cards' | 'individual-table-charts' | 'full-seating-chart' | 'dietary-requirements' | 'dj-mc-questionnaire' | 'running-sheet';
 interface PhotoCard {
   id: string;
   title: string;
@@ -44,6 +44,8 @@ const benefitPhotos: Record<RefreshedPlanningProductId, readonly string[]> = {
   'individual-table-charts': ['individual-table-charts','table-planning','guest-households'],
   'full-seating-chart': ['rsvp-tracking','seat-assignment','reports'],
   'dietary-requirements': ['guest-households','seat-assignment','individual-table-charts'],
+  'dj-mc-questionnaire': ['dj-reception-real','wedding-music-real','run-planning-real'],
+  'running-sheet': ['run-planning-real','dj-reception-real','wedding-music-real'],
 };
 const eventPhotoAlt: Record<string,string> = {
   weddings: 'Bride and groom celebrating their wedding',
@@ -63,6 +65,7 @@ function PhotoCards({ cards, variant }: { cards: PhotoCard[]; variant: 'benefits
 // Only the approved public planning routes use this presentation. Product data and app tools are unchanged.
 export function RefreshedPlanningProductPage({ productId }: { productId: RefreshedPlanningProductId }) {
   const copy = usePublicCopy();
+  const realDemo = productId === 'dj-mc-questionnaire' ? '/images/planning-products/dj-reception-real-1600.webp' : productId === 'running-sheet' ? '/images/planning-products/run-planning-real-1600.webp' : undefined;
   const product = productById(productId);
   if (!product) return null;
   const related = product.related.map(id => publicProducts.find(item => item.id === id)).filter((item): item is NonNullable<typeof item> => Boolean(item));
@@ -83,7 +86,7 @@ export function RefreshedPlanningProductPage({ productId }: { productId: Refresh
         breadcrumbs={<nav aria-label="Breadcrumb" className="ww-public-hero-breadcrumb mb-8 flex items-center gap-2 text-sm"><Link className="ww-focus" to="/products"><PublicCopy text="Products" /></Link><ChevronRight size={15} aria-hidden="true" /><span><PublicCopy text={product.name} /></span></nav>}
         actions={<><AuthGatedCtaLink to="/dashboard" alwaysSignUp className="ww-button-primary ww-focus"><PublicCopy text="Start Planning Free " /><ArrowRight size={18} aria-hidden="true" /></AuthGatedCtaLink><a href="#product-demo" className="ww-button-hero-secondary ww-focus"><PublicCopy text="See it in action" /></a></>}
         note="7-day free trial · Up to 20 guests · No credit card required" />
-      <section id="product-demo" className="ww-section ww-section-cream scroll-mt-24 ww-refreshed-demo"><div className="ww-container grid gap-10 lg:grid-cols-[1.05fr_.95fr] lg:items-center"><div className="ww-refreshed-demo-photo" data-ww-parallax><img src={productId === 'photo-video-sharing' ? '/images/public-products/photo-video-sharing-demo-v2.webp' : product.image} alt={copy('{{image}} product demonstration').replace('{{image}}',copy(product.imageAlt))} loading="lazy" className="aspect-[16/10] w-full object-cover" /></div><div><p className="ww-eyebrow mb-3"><PublicCopy text="What you can do" /></p><h2 className="ww-title"><PublicCopy text="Make this part of planning feel simpler" /></h2><p className="ww-lead mt-5"><PublicCopy text={productId === 'photo-video-sharing' ? "The connected experiences can be enabled for your event and shared with guests through simple browser-based links and QR access." : product.demonstration} /></p></div></div></section>
+      <section id="product-demo" className="ww-section ww-section-cream scroll-mt-24 ww-refreshed-demo"><div className="ww-container grid gap-10 lg:grid-cols-[1.05fr_.95fr] lg:items-center"><div className="ww-refreshed-demo-photo" data-ww-parallax><img src={productId === 'photo-video-sharing' ? '/images/public-products/photo-video-sharing-demo-v2.webp' : realDemo || product.image} alt={realDemo ? '' : copy('{{image}} product demonstration').replace('{{image}}',copy(product.imageAlt))} loading="lazy" className="aspect-[16/10] w-full object-cover" /></div><div><p className="ww-eyebrow mb-3"><PublicCopy text="What you can do" /></p><h2 className="ww-title"><PublicCopy text="Make this part of planning feel simpler" /></h2><p className="ww-lead mt-5"><PublicCopy text={productId === 'photo-video-sharing' ? "The connected experiences can be enabled for your event and shared with guests through simple browser-based links and QR access." : product.demonstration} /></p></div></div></section>
       {productId === 'individual-table-charts' && <IndividualTablePublicPreview />}
       {productId === 'full-seating-chart' && <FullSeatingPublicPreview />}
       {productId === 'dietary-requirements' && <DietaryPublicPreview />}
@@ -92,7 +95,7 @@ export function RefreshedPlanningProductPage({ productId }: { productId: Refresh
       <section className="ww-section ww-section-espresso"><div className="ww-container grid gap-8 lg:grid-cols-[.75fr_1.25fr] lg:items-center"><div><p className="ww-eyebrow mb-3"><PublicCopy text="How it connects" /></p><h2 className="ww-title"><PublicCopy text="One product, part of one platform" /></h2></div><p className="text-lg leading-8 text-white/75"><PublicCopy text={product.connects} /></p></div></section>
       <section className="ww-section ww-refreshed-section" data-planning-section="related"><div className="ww-container"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="ww-eyebrow mb-3"><PublicCopy text="Related products" /></p><h2 className="ww-title"><PublicCopy text="Continue your planning flow" /></h2></div><Link to="/products" className="ww-public-link ww-focus font-semibold"><PublicCopy text="Explore all products →" /></Link></div><PhotoCards variant="related" cards={related.map(item=>({id:item.id,title:item.name,text:item.lead,photo:item.id,href:item.path}))} /></div></section>
       {events.length>0 && <section className="ww-section ww-refreshed-section ww-refreshed-workflow-section" data-planning-section="workflow"><div className="ww-container"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="ww-eyebrow mb-3"><PublicCopy text="Useful for" /></p><h2 className="ww-title"><PublicCopy text="See this product in an event workflow" /></h2></div><Link to="/events" className="ww-public-link ww-focus font-semibold"><PublicCopy text="Explore all event types →" /></Link></div><PhotoCards variant="workflow" cards={events.map(event=>({id:event.id,title:event.name,text:event.lead,photo:event.id,alt:eventPhotoAlt[event.id],href:event.path,action:'View event guide '}))} /></div></section>}
-      <PlanningFinalCta productName={product.shortName.toLowerCase()} />
+      <PlanningFinalCta productName={product.id === 'dj-mc-questionnaire' ? 'DJ & MC Questionnaire' : product.shortName.toLowerCase()} />
     </main>
     <PublicFooter /><CookieBanner />
   </div>;

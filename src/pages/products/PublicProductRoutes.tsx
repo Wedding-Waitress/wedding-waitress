@@ -15,8 +15,8 @@ export const ProductFloorPlan = () => <RefreshedPlanningProductPage productId="f
 export const ProductDietaryRequirements = () => <RefreshedPlanningProductPage productId="dietary-requirements" />;
 export const ProductFullSeatingChart = () => <RefreshedPlanningProductPage productId="full-seating-chart" />;
 export const ProductLiveSlideshow = () => <RefreshedPlanningProductPage productId="live-slideshow" />;
-export const ProductDjMcQuestionnaire = () => <ProductPageLayout productId="dj-mc-questionnaire" />;
-export const ProductRunningSheet = () => <ProductPageLayout productId="running-sheet" />;
+export const ProductDjMcQuestionnaire = () => <RefreshedPlanningProductPage productId="dj-mc-questionnaire" />;
+export const ProductRunningSheet = () => <RefreshedPlanningProductPage productId="running-sheet" />;
 export const ProductPhotoVideoSharing = () => <RefreshedPlanningProductPage productId="photo-video-sharing" />;
 
 export const ProductPhotoGroupList = () => <ProductPageLayout productId="photo-callout-cards" />;
