@@ -456,3 +456,14 @@
 /* Account panels and rectangular form controls follow the approved square style. */
 .dialog, .input, .codeInput, .primaryButton { border-radius: 8px !important; }
 
+
+/* Requested finish only for the initial Sign In and Create Account actions. */
+.primaryButton.glassGreenButton { background-color:#2e9e5b !important; background-image:linear-gradient(180deg,rgba(255,255,255,.27),rgba(255,255,255,.08) 48%,rgba(255,255,255,.02) 50%,rgba(0,0,0,.06)) !important; box-shadow:inset 0 1px 0 #ffffff66,inset 0 -1px 0 #185d3426,0 2px 7px #1e6b3e24; transform:none; transition:background-color 150ms ease,box-shadow 150ms ease; }
+.primaryButton.glassGreenButton:hover:not(:disabled) { background-color:#34ac64 !important; box-shadow:inset 0 1px 0 #ffffff80,0 3px 9px #1e6b3e29; transform:none; }
+.primaryButton.glassGreenButton:active:not(:disabled) { background-color:#2e9e5b !important; box-shadow:inset 0 1px 3px #185d3426,0 1px 3px #1e6b3e1a !important; transform:none; }
+.signupHeader { padding-inline:0; }
+.inlineTrial { margin-top:14px; color:#412419; font-size:13px; line-height:20px; font-weight:500; text-align:center; }
+.signupHeader .description { font-size:13px; line-height:20px; }
+@media(max-width:479px) { .inlineTrial { font-size:12px; line-height:19px; } .signupHeader .description { font-size:13px; } }
+
+@media(max-width:767px) { .signupHeader .title { padding-inline:34px; white-space:normal; } .signupHeader .titleRow { max-width:100%; white-space:normal; } }

@@ -305,7 +305,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
                 </div>
               </div>
               <AuthError message={cooldownTimer > 0 ? `Please wait ${cooldownTimer} seconds before trying again.` : error} />
-              <button type="submit" className={styles.primaryButton} disabled={loading || cooldownTimer > 0} aria-live="polite">
+              <button type="submit" className={`${styles.primaryButton} ${styles.glassGreenButton}`} disabled={loading || cooldownTimer > 0} aria-live="polite">
                 {loading ? <LoaderCircle size={18} className="animate-spin" aria-hidden /> : <Send size={18} aria-hidden />}
                 <PublicCopy text={loading
                   ? 'Emailing your code…'

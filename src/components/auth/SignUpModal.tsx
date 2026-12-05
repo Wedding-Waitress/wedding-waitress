@@ -245,7 +245,7 @@ export const SignUpModal: React.FC<SignUpModalProps> = ({ children, selectedPlan
                 </div>
               </div>
               <AuthError message={error} />
-              <button type="submit" className={styles.primaryButton} disabled={loading} aria-live="polite">
+              <button type="submit" className={`${styles.primaryButton} ${styles.glassGreenButton}`} disabled={loading} aria-live="polite">
                 {loading ? <LoaderCircle size={18} className="animate-spin" aria-hidden /> : <Send size={18} aria-hidden />}
                 {copy(loading ? (PRELAUNCH_SIGNUP_HOLD ? 'Saving your registration…' : 'Creating your account…') : 'Create Free Account & Continue')}
               </button>

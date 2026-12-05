@@ -50,7 +50,7 @@ describe('shared public authentication modals', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open sign up' }));
 
     expect(await screen.findByRole('heading', { name: 'Create your free account' })).toBeInTheDocument();
-    expect(screen.getByText('7-day free trial · Up to 20 guests')).toBeInTheDocument();
+    expect(screen.getByText('No credit card required · 7-day free trial · Up to 20 guests')).toBeInTheDocument();
     expect(screen.queryByText('Register your interest. Planning access will open when Wedding Waitress launches.')).not.toBeInTheDocument();
     expect(screen.queryByText(/Your code is saved for future checking|Your seven-day trial stays free/)).not.toBeInTheDocument();
     expect(screen.getByLabelText('First name *')).toHaveAttribute('autocomplete', 'given-name');

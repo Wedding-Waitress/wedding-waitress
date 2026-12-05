@@ -1,6 +1,6 @@
 import { PublicCopy } from '@/i18n/PublicCopy';
 import React, { useId, useRef } from 'react';
-import { CheckCircle2, KeyRound, LoaderCircle, RotateCcw, TriangleAlert } from 'lucide-react';
+import { KeyRound, LoaderCircle, RotateCcw, TriangleAlert } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -28,7 +28,7 @@ export const AuthModalHeader = ({
   const copy = usePublicCopy();
   const { i18n } = useTranslation();
   return (
-  <DialogHeader className={styles.header}>
+  <DialogHeader className={`${styles.header} ${signUpReassurance ? styles.signupHeader : ''}`}>
     <DialogTitle className={styles.title}>
       <span className={styles.titleRow}>
         <Icon className={styles.titleIcon} aria-hidden />
@@ -36,11 +36,7 @@ export const AuthModalHeader = ({
       </span>
     </DialogTitle>
     {signUpReassurance && (
-      <div>
-        <span className={styles.reassurance}>
-          <CheckCircle2 size={16} aria-hidden /><PublicCopy text={"No credit card required"} /></span>
-        <p className={styles.trial}><PublicCopy text={"7-day free trial · Up to 20 guests"} /></p>
-      </div>
+      <p className={styles.inlineTrial}><PublicCopy text={"No credit card required"} /> · <PublicCopy text={"7-day free trial · Up to 20 guests"} /></p>
     )}
     {securityReassurance && (
       <div>
