@@ -1,3 +1,4 @@
+import { PublicMusicProvider } from '@/components/Layout/PublicMusicContext';
 import { flags } from '@/lib/featureFlags';
 import { useEffect, lazy, Suspense } from "react";
 import { loadVideoWishesRoute } from '@/lib/guestRoutePreload';
@@ -204,6 +205,7 @@ const App = () => {
         <PaymentProcessingProvider>
         <BrowserRouter>
           <PublicLanguageBoundary>
+          <PublicMusicProvider>
           <ScrollToTop />
           <DashboardInterfaceStyleScope />
           <RouteTracker />
@@ -356,6 +358,7 @@ const App = () => {
           <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
+          </PublicMusicProvider>
           </PublicLanguageBoundary>
         </BrowserRouter>
         </PaymentProcessingProvider>

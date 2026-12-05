@@ -9,10 +9,8 @@ import {
   PUBLIC_HOMEPAGE_VIDEO_FILENAMES,
 } from '@/config/publicHeroManifest';
 import { PublicHeroPicture } from './PublicPageHero';
-import { useHomepageVideo } from './HomepageVideoContext';
 
 export const PublicCinematicHero = () => {
-  const control = useHomepageVideo();
   const [videoReady, setVideoReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -31,7 +29,6 @@ export const PublicCinematicHero = () => {
       <PublicHeroPicture asset={homepageHeroAsset} />
       {showVideo && (
         <video
-          ref={control?.registerVideo}
           className={`ww-home-hero-video${videoReady ? ' is-ready' : ''}`}
           autoPlay
           muted
@@ -39,13 +36,8 @@ export const PublicCinematicHero = () => {
           playsInline
           preload="metadata"
           poster={homepageHeroAsset.fallback}
-          onCanPlay={() => { setVideoReady(true); control?.syncPlayback(); }}
-          onError={() => { setVideoReady(false); control?.syncPlayback(); }}
-          onPlay={control?.syncPlayback}
-          onPlaying={control?.syncPlayback}
-          onPause={control?.syncPlayback}
-          onEnded={control?.syncPlayback}
-          onVolumeChange={control?.syncPlayback}
+          onCanPlay={() => setVideoReady(true)}
+          onError={() => setVideoReady(false)}
         >
           <source src={PUBLIC_HOMEPAGE_VIDEO_FILENAMES.mp4} type="video/mp4" />
         </video>

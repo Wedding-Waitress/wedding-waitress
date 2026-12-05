@@ -859,7 +859,7 @@ body:has(.ww-pricing-page),
   .ww-venue-detail-photo > img { width: 100%; height: auto; object-fit: contain; }
 }
 
-/* Homepage sound: a compact, espresso speaker ring with a 44px touch target. */
+/* Shared public background music: espresso speaker ring and 44px touch target. */
 .ww-home-sound-toggle {
   display: inline-flex;
   flex-shrink: 0;
@@ -1092,3 +1092,6 @@ body:has(.ww-public) :is(.ww-products-menu, .ww-events-menu, .ww-selector-menu, 
 }
 
 #root#root .ww-public :is(img,video,canvas,svg,iframe)[class*="rounded-"]:not([class*="rounded-full"]):not(.ww-icon-orb) { border-radius: 0 !important; }
+
+/* Only confirmed background playback receives the subtle gold highlight. */
+.ww-home-sound-toggle[aria-pressed="true"] .ww-home-sound-toggle-ring { background: #f8efdf; border-color: #b68b4b !important; box-shadow: 0 0 0 3px rgb(182 139 75 / 12%); }

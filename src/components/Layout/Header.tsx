@@ -22,7 +22,7 @@ import { getActivePublicNavigation, isCurrentPublicPath } from '@/lib/publicNavi
 import { PublicHomeLogoLink } from '@/components/Layout/PublicHomeLogoLink';
 import '@/styles/PublicSite.css';
 import './HeaderPhone.css';
-import { HomepageSoundToggle } from './HomepageSoundToggle';
+import { PublicMusicToggle } from './PublicMusicToggle';
 
 const headerLanguages = [
   { code: 'en', name: 'English', flagSrc: '/flags/gb.svg' },
@@ -290,14 +290,13 @@ export const Header: React.FC<HeaderProps> = ({
                       </Button>
                     </AuthGatedCtaLink>
                     {renderLanguageSelector()}
-                    <HomepageSoundToggle />
                   </>
                 )}
+                <PublicMusicToggle />
               </div>
 
               {/* Mobile + Tablet hamburger */}
               <div className="ww-header-mobile-actions min-[1320px]:hidden flex items-center gap-2">
-                <HomepageSoundToggle />
                 {renderPhoneLink()}
                 <button
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -310,6 +309,7 @@ export const Header: React.FC<HeaderProps> = ({
                     ? <X size={18} strokeWidth={1.8} aria-hidden="true" className="text-white" />
                     : <Menu size={18} strokeWidth={1.8} aria-hidden="true" className="text-white" />}
                 </button>
+                <PublicMusicToggle />
                 {mobileMenuOpen && (() => {
                   // Uniform spacing for ALL items (main + product dropdown).
                   // minHeight:0 + fixed height:32px overrides the global mobile 48px floor;
