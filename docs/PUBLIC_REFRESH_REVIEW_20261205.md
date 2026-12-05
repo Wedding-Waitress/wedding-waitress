@@ -1,6 +1,6 @@
 # Public refresh review status, 5 December 2026
 
-All changes in this batch are saved locally on codex/approved-fixes-20261205 and mirrored to the canonical T7 preview. They are not deployed. A Git push was rejected by automatic approval review because destination authorization was not established. No push workaround was attempted.
+The completed batch is pushed to GitHub and published. See [release verification and remaining approved deferrals](PUBLIC_QUEUE_RELEASE_20261205.md). The owner subsequently provided explicit GitHub and production release authorisation.
 
 ## Completed review work
 
@@ -16,7 +16,7 @@ All changes in this batch are saved locally on codex/approved-fixes-20261205 and
 
 - [Run Sheet introduction](RUN_SHEET_DEMO_COPY_20261205.md) is updated and checked, but replacement photography remains pending by owner instruction. An approved genuine photograph of a printed wedding run sheet is needed. Existing planning photo retained; no generated/mock image or private document details published.
 - Additional Full Seating Chart options section remains queued until the agreed bug verification is complete. APPROVED_FIXES_20261205.md still lists physical-phone keyboard checks and the final signed-in campaign-save check as outstanding. No such verification is claimed here.
-- Git push requires destination authorization following the automatic approval rejection. Production publication still requires separate explicit release approval under AGENTS.md.
+- GitHub push and production publication are now authorised and complete; see the release report.
 
 ## Validation limits
 
