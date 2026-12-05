@@ -25,4 +25,3 @@
 [dir="rtl"] .ww-homepage .ww-home-product-link svg { transform: scaleX(-1); }
 [dir="rtl"] .ww-homepage .ww-home-product-link:is(:hover, :focus-visible) svg { transform: translateX(-3px) scaleX(-1); }
 @media (prefers-reduced-motion: reduce) { .ww-homepage .ww-home-product-link svg { transition: none; } }
-
