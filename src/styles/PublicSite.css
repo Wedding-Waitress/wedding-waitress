@@ -1112,3 +1112,12 @@ body:has(#root#root#root .ww-public) :is([role="dialog"], .ww-products-menu, .ww
   input[type="button"], input[type="submit"], input[type="reset"],
   a[class*="ww-button"], a.btn-embossed
 ) { border-radius:9999px !important; }
+
+/* Use native public-page scrolling on mobile. The app's fixed-height body
+   otherwise creates a second scroller, separating sticky navigation from
+   mobile WebKit refresh and keyboard scroll restoration. */
+@media (max-width: 1319px) {
+  html:has(.ww-public), body:has(.ww-public), #root:has(.ww-public) { height:auto; }
+  html:has(.ww-public) { overflow-x:clip; }
+  body:has(.ww-public) { overflow:visible; }
+}

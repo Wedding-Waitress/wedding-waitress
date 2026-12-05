@@ -1,3 +1,4 @@
+import { useAuthDialogViewport, preventMobileDialogAutofocus } from './useAuthDialogViewport';
 import { PublicCopy } from '@/i18n/PublicCopy';
 /**
  * 🔒 PRODUCTION-LOCKED — DO NOT MODIFY
@@ -42,6 +43,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
   const navigate = useNavigate();
   const emailRef = useRef<HTMLInputElement>(null);
   const idPrefix = useId();
+  const dialogRef = useAuthDialogViewport(open);
   // State updates are asynchronous, so `loading` can still be false if Radix
   // emits onOpenChange(false) during the same click that starts the OTP request.
   // This synchronous ref closes that race without preventing normal dismissal.
@@ -65,8 +67,8 @@ export const SignInModal: React.FC<SignInModalProps> = ({
 
   // Focus first field when modal opens
   useEffect(() => {
-    if (open && step === 'form') {
-      setTimeout(() => emailRef.current?.focus(), 100);
+    if (open && step === 'form' && !window.matchMedia('(max-width: 767px)').matches) {
+      setTimeout(() => emailRef.current?.focus({ preventScroll: true }), 100);
     }
   }, [open, step]);
 
@@ -280,7 +282,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
+      <DialogContent ref={dialogRef} onOpenAutoFocus={preventMobileDialogAutofocus}
         className={styles.dialog}
         overlayClassName="bg-black/75"
         onPointerDownOutside={(e) => e.preventDefault()}

@@ -471,3 +471,29 @@
 /* Sign-in/create-account actions, including verification and secondary controls.
    Inputs, dialog surfaces and other non-button elements retain their existing corners. */
 .dialog :is(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]) { border-radius:9999px !important; }
+
+/* Account-only mobile cards: touch scrolling inside the visible area,
+   including browser chrome and software-keyboard viewport changes. */
+@media (max-width: 767px) {
+  .dialog {
+    display:block !important;
+    inset:auto 16px !important;
+    top:calc(var(--auth-visible-top, 0px) + max(16px, env(safe-area-inset-top))) !important;
+    width:calc(100% - 32px) !important;
+    max-width:460px !important;
+    margin-inline:auto !important;
+    max-height:min(680px, calc(var(--auth-visible-height, 100dvh) - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)))) !important;
+    min-height:0 !important;
+    overflow-y:auto !important;
+    overflow-x:hidden;
+    overscroll-behavior-y:contain;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+    scroll-padding-block:16px;
+  }
+  .dialog input, .dialog textarea { scroll-margin-block:16px; }
+}
+
+@media (max-width:767px) {
+  .header .title, .header .titleRow { white-space:normal; max-width:100%; overflow-wrap:anywhere; }
+}

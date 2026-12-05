@@ -1,3 +1,4 @@
+import { useAuthDialogViewport, preventMobileDialogAutofocus } from './useAuthDialogViewport';
 import {useTranslation} from 'react-i18next';
 import {signupCountryOptions,resolveSignupCountry} from '@/lib/signupCountries';
 import {signupCountryCopy} from '@/i18n/publicSignupCountryCopy';
@@ -57,6 +58,7 @@ export const SignUpModal: React.FC<SignUpModalProps> = ({ children, selectedPlan
   const [resendTimer, setResendTimer] = useState(0);
   const [signInOpen, setSignInOpen] = useState(false);
   const firstNameRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useAuthDialogViewport(open);
   const requestInFlightRef = useRef(false);
   const signupRequestStartedAtRef = useRef<number | null>(null);
   const idPrefix = useId();
@@ -64,7 +66,7 @@ export const SignUpModal: React.FC<SignUpModalProps> = ({ children, selectedPlan
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (open && step === 'form') window.setTimeout(() => firstNameRef.current?.focus(), 100);
+    if (open && step === 'form' && !window.matchMedia('(max-width: 767px)').matches) window.setTimeout(() => firstNameRef.current?.focus({ preventScroll: true }), 100);
   }, [open, step]);
 
   useEffect(() => {
@@ -216,7 +218,7 @@ export const SignUpModal: React.FC<SignUpModalProps> = ({ children, selectedPlan
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className={styles.dialog} overlayClassName="bg-black/75" onEscapeKeyDown={(event) => { if (loading) event.preventDefault(); }}>
+      <DialogContent ref={dialogRef} onOpenAutoFocus={preventMobileDialogAutofocus} className={styles.dialog} overlayClassName="bg-black/75" onEscapeKeyDown={(event) => { if (loading) event.preventDefault(); }}>
         {step === 'form' ? (
           <>
             <AuthModalHeader icon={UserPlus} title="Create your free account" description="" signUpReassurance={!PRELAUNCH_SIGNUP_HOLD} selectedPlan={selectedPlan?.name} />
