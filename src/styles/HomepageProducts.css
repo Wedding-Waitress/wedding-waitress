@@ -1,8 +1,4 @@
 /* Homepage only: keep the shared gathering cards and public product pages intact. */
-.ww-homepage .ww-home-introduction { padding-block: clamp(3rem, 6vw, 5rem); }
-.ww-homepage .ww-home-introduction-copy { max-width: 70rem; margin-inline: auto; text-align: center; font-size: clamp(1.25rem, 2.2vw, 2rem); line-height: 1.4; }
-.ww-homepage .ww-home-introduction-copy > span { display: block; }
-.ww-homepage .ww-home-introduction-copy > span + span { margin-top: .65em; }
 .ww-homepage .ww-home-product-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; text-align: start; }
 #root#root .ww-homepage .ww-home-product-card,
 #root#root .ww-homepage .ww-home-product-card:is(:hover, :focus-within, :active) { background: #fffdf9 !important; color: #412419 !important; }
@@ -30,13 +26,3 @@
 [dir="rtl"] .ww-homepage .ww-home-product-link:is(:hover, :focus-visible) svg { transform: translateX(-3px) scaleX(-1); }
 @media (prefers-reduced-motion: reduce) { .ww-homepage .ww-home-product-link svg { transition: none; } }
 
-/* Match the existing heading layer while sizing only this introduction. */
-@layer ww-large-headings {
-  @media screen {
-    .ww-homepage .ww-home-introduction-copy[data-ww-large-heading] {
-      font-size: clamp(1.25rem, 2.2vw, 2rem) !important;
-      line-height: 1.4 !important;
-      letter-spacing: normal !important;
-    }
-  }
-}

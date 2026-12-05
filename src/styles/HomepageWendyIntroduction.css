@@ -1,0 +1,45 @@
+/* Scoped to the approved introduction artwork; other sections keep their typography. */
+.ww-homepage .ww-wendy-introduction {
+  --ww-text-on-light: #37170d;
+  padding: 0;
+  color: #37170d;
+  background: radial-gradient(ellipse at 52% 46%, #fffefd 10%, #fefaf7 62%, #faf3ef 100%);
+}
+.ww-wendy-introduction-scene { position: relative; isolation: isolate; max-width: 2048px; min-height: min(37.5vw, 768px); margin-inline: auto; overflow: hidden; }
+.ww-wendy-introduction-copy { position: relative; z-index: 2; width: 45.5078125%; margin-left: 16.9921875%; padding-top: min(9.27734375vw, 190px); padding-bottom: min(6.201171875vw, 127px); text-align: left; }
+.ww-wendy-introduction-copy > :is(h2,p) { color: #37170d; margin: 0; font-family: 'Playfair Display', Georgia, serif; }
+.ww-wendy-introduction-copy .ww-wendy-introduction-heading { font-size: clamp(28px, 2.9296875vw, 60px); line-height: 1.03; font-weight: 700; letter-spacing: normal; }
+.ww-wendy-introduction-copy .ww-wendy-introduction-body { margin-top: min(2.83203125vw, 58px); font-size: clamp(20px, 1.953125vw, 40px); line-height: 1.32; letter-spacing: -.015em; text-wrap: balance; font-weight: 400; }
+.ww-wendy-introduction-copy .ww-wendy-introduction-closing { margin-top: min(2.34375vw, 48px); font-size: clamp(21px, 2.294921875vw, 47px); line-height: 1.2; font-weight: 400; }
+.ww-wendy-introduction-scene > picture { display: block; position: absolute; pointer-events: none; user-select: none; }
+.ww-wendy-introduction-scene > picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ww-wendy-introduction-florals-left { z-index: 1; top: 0; left: 0; width: 33.203125%; }
+.ww-wendy-introduction-avatar { z-index: 1; bottom: 0; left: 62.744140625%; width: 24.4140625%; height: 100%; }
+.ww-wendy-introduction-avatar img { object-position: center bottom; }
+.ww-wendy-introduction-florals-right { z-index: 3; bottom: 0; right: 0; width: 16.015625%; }
+@layer ww-large-headings {
+  @media screen {
+    .ww-homepage .ww-wendy-introduction-heading[data-ww-large-heading] { font-size: clamp(28px, 2.9296875vw, 60px) !important; line-height: 1.03 !important; letter-spacing: normal !important; font-weight: 700 !important; }
+  }
+}
+@media (max-width:1023px) {
+  .ww-wendy-introduction-scene { display: grid; min-height: 0; }
+  .ww-wendy-introduction-copy { width: auto; margin-left: max(100px, 14vw); margin-right: 6vw; padding-top: 72px; padding-bottom: 0; }
+  .ww-wendy-introduction-copy .ww-wendy-introduction-heading { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.12; }
+  .ww-wendy-introduction-copy .ww-wendy-introduction-body { font-size: clamp(20px, 2.8vw, 24px); line-height: 1.35; letter-spacing: normal; margin-top: 28px; }
+  .ww-wendy-introduction-copy .ww-wendy-introduction-closing { font-size: clamp(22px, 3vw, 27px); line-height: 1.3; margin-top: 28px; }
+  .ww-wendy-introduction-scene .ww-wendy-introduction-avatar { position: relative; left: auto; width: min(55vw, 360px); height: auto; justify-self: center; margin-top: 28px; }
+  .ww-wendy-introduction-florals-left { width: 25vw; min-width: 180px; }
+  .ww-wendy-introduction-florals-right { width: 210px; }
+  @layer ww-large-headings { .ww-homepage .ww-wendy-introduction-heading[data-ww-large-heading] { font-size: clamp(30px, 4.4vw, 44px) !important; line-height: 1.12 !important; } }
+}
+@media (max-width:639px) {
+  .ww-wendy-introduction-copy { margin-inline: 24px; padding-top: 150px; }
+  .ww-wendy-introduction-copy .ww-wendy-introduction-heading { font-size: 30px; line-height: 1.12; }
+  .ww-wendy-introduction-copy .ww-wendy-introduction-body { font-size: 20px; line-height: 1.4; margin-top: 24px; }
+  .ww-wendy-introduction-copy .ww-wendy-introduction-closing { font-size: 22px; line-height: 1.3; margin-top: 24px; }
+  .ww-wendy-introduction-scene .ww-wendy-introduction-avatar { width: min(65vw, 280px); margin-top: 28px; }
+  .ww-wendy-introduction-florals-left { width: 180px; min-width: 0; clip-path: inset(0 0 32% 0); }
+  .ww-wendy-introduction-florals-right { width: 145px; }
+  @layer ww-large-headings { .ww-homepage .ww-wendy-introduction-heading[data-ww-large-heading] { font-size: 30px !important; line-height: 1.12 !important; } }
+}

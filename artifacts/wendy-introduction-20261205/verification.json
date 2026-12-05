@@ -1,0 +1,36 @@
+{
+  "status": "local_preview_only",
+  "sourceAsset": "Elegant wedding planning with floral accents.png",
+  "sourceSha256": "457f49da391cb2ba5c45c2f7a46d266c36be0d7228ee1fbde2c6598d83b4f9a1",
+  "method": "Separate original artwork crops with background-edge masks; no regenerated Wendy appearance",
+  "faceRegionLosslessWebp": {
+    "maxRgbDifference": 0,
+    "transparentPixels": 0
+  },
+  "assetDelivery": "Responsive high-quality AVIF with lossless WebP fallback",
+  "desktopAvifTotalBytes": 200630,
+  "checks": {
+    "focusedTests": 38,
+    "applicationTypes": true,
+    "productionBuild": true,
+    "translationStructure": true,
+    "referenceDimensions": [
+      2048,
+      768
+    ],
+    "responsiveWidths": [
+      320,
+      390,
+      768,
+      820,
+      1024,
+      1440,
+      1920,
+      2048
+    ],
+    "translatedViewportChecks": 24,
+    "selectableHtmlText": true,
+    "horizontalOverflow": false
+  },
+  "published": false
+}
