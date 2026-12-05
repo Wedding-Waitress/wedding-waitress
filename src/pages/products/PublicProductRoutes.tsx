@@ -9,7 +9,7 @@ export const ProductTables = () => <RefreshedPlanningProductPage productId="tabl
 export const ProductQrCodeSeatingChart = QrCodeSeatingChartPage;
 export const ProductSeatingChartSigns = () => <RefreshedPlanningProductPage productId="seating-chart-signs" />;
 export const ProductInvitationsCards = () => <RefreshedPlanningProductPage productId="invitations-cards" />;
-export const ProductNamePlaceCards = () => <ProductPageLayout productId="name-place-cards" />;
+export const ProductNamePlaceCards = () => <RefreshedPlanningProductPage productId="name-place-cards" />;
 export const ProductIndividualTableCharts = () => <ProductPageLayout productId="individual-table-charts" />;
 export const ProductFloorPlan = () => <RefreshedPlanningProductPage productId="floor-plan" />;
 export const ProductDietaryRequirements = () => <ProductPageLayout productId="dietary-requirements" />;
