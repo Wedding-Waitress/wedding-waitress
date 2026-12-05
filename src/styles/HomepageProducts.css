@@ -11,6 +11,7 @@
 .ww-homepage .ww-home-product-body { display: flex; flex: 1; flex-direction: column; padding: 20px 22px 16px; gap: 12px; }
 .ww-homepage .ww-home-product-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(24px, 1.8vw, 32px); font-weight: 700; line-height: 1.18; overflow-wrap: anywhere; }
 .ww-homepage .ww-home-product-body > p { font-size: 15px; line-height: 1.6; }
+.ww-homepage .ww-home-product-section .ww-home-product-body > p { overflow-wrap: anywhere; }
 .ww-homepage .ww-home-product-link { display: inline-flex; align-items: center; align-self: flex-start; gap: .5rem; min-height: 44px; margin-top: auto; font-weight: 650; }
 .ww-homepage .ww-home-product-link:focus-visible { outline: 2px solid #825421; outline-offset: 4px; border-radius: 2px; }
 .ww-homepage .ww-home-product-link svg { transition: transform 180ms ease; }
