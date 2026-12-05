@@ -569,7 +569,7 @@ const DashboardContent = () => {
         return (
           <>
             <SeoHead
-              title="Wedding Guest List Manager | Track RSVPs & Guests Easily"
+              title="Guest List & RSVP | Wedding Waitress"
               description="Easily manage your wedding guest list, track RSVPs, organise guests, and send invitations via email or SMS. The simplest way to stay organised for your big day."
               noIndex
             />
@@ -680,7 +680,7 @@ const DashboardContent = () => {
                           <li>Create the <strong>Head Table</strong> first, then create the remaining guest tables.</li>
                           <li>Use sequential table numbers such as <strong>"1, 2, 3, 4, 5"</strong>.</li>
                           <li>Alternatively, have some fun by creating table names like <strong>"Paris, New York, Rome, or Cairo"</strong>.</li>
-                          <li>When complete, continue to <strong>Guest List</strong> to add and manage guests and allocate them to tables.</li>
+                          <li>When complete, continue to <strong>Guest List &amp; RSVP</strong> to add and manage guests and allocate them to tables.</li>
                           <li>You can return here at any time to drag, drop and reallocate guests between tables.</li>
                         </ul>
                       </div>

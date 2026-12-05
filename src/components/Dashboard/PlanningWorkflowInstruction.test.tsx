@@ -7,7 +7,7 @@ describe('planning workflow instruction strips', () => {
   it.each([
     ['my-events', '1', 'Event Budget Planner'],
     ['dashboard', '2', 'Tables'],
-    ['table-list', '3', 'Guest List'],
+    ['table-list', '3', 'Guest List & RSVP'],
     ['guest-list', '4', 'QR Code Seating Chart'],
   ] as const)('renders step %s and links to its approved next page', (stepId, number, nextLabel) => {
     const onContinue = vi.fn();

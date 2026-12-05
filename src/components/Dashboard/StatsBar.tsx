@@ -154,7 +154,7 @@ export const StatsBar: React.FC<StatsBarProps> = ({
                 letterSpacing: 'normal',
               }}
             >
-              Guest &amp; RSVP Overview
+              Guest List &amp; RSVP Overview
             </h2>
             <p
               className={`${styles.overviewSubtitle} mt-1 break-words`}

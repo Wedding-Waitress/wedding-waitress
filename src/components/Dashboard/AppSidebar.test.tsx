@@ -57,7 +57,7 @@ describe('dashboard sidebar navigation control', () => {
       'My EventsStart Here1',
       'Budget Planner2',
       'TablesCreate3',
-      'Guest ListAdd4',
+      'Guest List & RSVPAdd4',
       'QR Code Seating Chart',
     ]);
     expect(screen.getByRole('button', { name: 'Live Slideshow' })).toBeInTheDocument();

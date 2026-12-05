@@ -22,7 +22,7 @@ describe('Guest List and Tables statistics overview', () => {
   it('adds the approved overview copy without changing any KPI labels or values', () => {
     render(<StatsBar stats={stats} />);
 
-    expect(screen.getByRole('heading', { name: 'Guest & RSVP Overview', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Guest List & RSVP Overview', level: 2 })).toBeInTheDocument();
     expect(screen.getByText(
       'Monitor guest capacity, tables, seating and invitation activity at a glance, so you can stay up to date and in control of your planning.',
     )).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe('Guest List and Tables statistics overview', () => {
 
   it('uses the shared overview colour treatment on both pages', () => {
     const { container } = render(<StatsBar stats={stats} />);
-    const heading = screen.getByRole('heading', { name: 'Guest & RSVP Overview', level: 2 });
+    const heading = screen.getByRole('heading', { name: 'Guest List & RSVP Overview', level: 2 });
     const subtitle = screen.getByText(
       'Monitor guest capacity, tables, seating and invitation activity at a glance, so you can stay up to date and in control of your planning.',
     );

@@ -31,7 +31,7 @@ export interface ProductNavigationItem {
 export const productNavigationItems: ProductNavigationItem[] = [
   { productId: 'my-events', sidebarId: 'my-events', sidebarLabel: 'My Events', icon: Calendar },
   { productId: 'tables', sidebarId: 'table-list', sidebarLabel: 'Tables', icon: Table },
-  { productId: 'guest-list', sidebarId: 'guest-list', sidebarLabel: 'Guest List', icon: Users },
+  { productId: 'guest-list', sidebarId: 'guest-list', sidebarLabel: 'Guest List & RSVP', icon: Users },
   { productId: 'qr-code-seating-chart', sidebarId: 'qr-code', sidebarLabel: 'QR Code Seating Chart', icon: QrCode },
   { productId: 'seating-chart-signs', sidebarId: 'signage', sidebarLabel: 'Seating Chart Signs', icon: Signpost },
   { productId: 'invitations-cards', sidebarId: 'invitations', sidebarLabel: 'Invitations & Cards', icon: Mail },

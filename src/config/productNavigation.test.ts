@@ -20,7 +20,7 @@ describe('shared product navigation icon configuration', () => {
   it('places all remaining products after the approved first four workflow pages', () => {
     const remaining = productNavigationItems.filter((item) => !['my-events', 'table-list', 'guest-list'].includes(item.sidebarId));
     expect([...PLANNING_WORKFLOW_STEPS.map((step) => step.label), remaining[0].sidebarLabel]).toEqual([
-      'My Events', 'Event Budget Planner', 'Tables', 'Guest List', 'QR Code Seating Chart',
+      'My Events', 'Event Budget Planner', 'Tables', 'Guest List & RSVP', 'QR Code Seating Chart',
     ]);
   });
 });

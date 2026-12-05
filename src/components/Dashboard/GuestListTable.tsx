@@ -1622,7 +1622,7 @@ export const GuestListTable: React.FC<GuestListTableProps> = ({
               <div className={styles.referenceHeadingGroup}>
                 <h1 className="text-2xl font-bold text-foreground whitespace-nowrap inline-flex items-center gap-2">
                   <UsersRound size={22} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />
-                  Guest List
+                  Guest List &amp; RSVP
                 </h1>
                 <p className="text-sm text-muted-foreground">
                   Manage your event guests, track RSVPs, assign tables, and organize seating arrangements
@@ -1970,7 +1970,7 @@ export const GuestListTable: React.FC<GuestListTableProps> = ({
                     <div className="space-y-2 text-sm text-muted-foreground leading-relaxed">
                       <p>When you send the RSVP link (app), guests can add a +1 extra guest without being pre-assigned in your guest list.</p>
                       <p>Recommended for large weddings, paper invitations, verbal invitations, or flexible seating arrangements.</p>
-                      <p>If disabled, you can still manually assign plus-ones directly inside your Guest List table. You have full control.</p>
+                      <p>If disabled, you can still manually assign plus-ones directly inside your Guest List &amp; RSVP table. You have full control.</p>
                     </div>
                   </div>
 
@@ -2259,7 +2259,7 @@ export const GuestListTable: React.FC<GuestListTableProps> = ({
                   disabled={guestCount === 0}
                 >
                   <FileDown size={16} strokeWidth={1.8} className="mr-2" aria-hidden="true" />
-                  Export Guest List
+                  Export Guest List &amp; RSVP
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
