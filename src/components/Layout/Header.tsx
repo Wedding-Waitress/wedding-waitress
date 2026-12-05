@@ -260,7 +260,6 @@ export const Header: React.FC<HeaderProps> = ({
                           return <DropdownMenuItem key={eventType.path} asChild><Link to={eventType.path} aria-current={isCurrentPath(eventType.path) ? 'page' : undefined} onClick={() => window.scrollTo(0, 0)} className="ww-products-menu-link ww-product-menu-item cursor-pointer rounded-xl px-3 py-2 text-[13px] font-medium"><EventIcon size={18} strokeWidth={1.8} aria-hidden="true" className="ww-product-menu-icon" /><span className="min-w-0"><PublicCopy text={eventType.name} /></span></Link></DropdownMenuItem>;
                         })}
                       </div>
-                      <Link to="/events" className="ww-products-menu-cta ww-button-espresso ww-focus px-5 py-2.5 text-sm"><PublicCopy text={"Explore all event types →"} /></Link>
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <Link to="/pricing" aria-current={activeNavigation === 'pricing' ? 'page' : undefined} onClick={() => window.scrollTo(0, 0)} className="ww-public-nav-link text-[15px] font-medium transition-colors px-3 py-2 rounded-lg">
@@ -396,7 +395,6 @@ export const Header: React.FC<HeaderProps> = ({
                           const EventIcon = eventNavigationIconById[eventType.id];
                           return <Link key={eventType.path} to={eventType.path} aria-current={isCurrentPath(eventType.path) ? 'page' : undefined} onClick={() => { setMobileMenuOpen(false); setMobileEventsOpen(false); window.scrollTo(0, 0); }} className="ww-products-menu-link ww-product-menu-item w-full rounded-xl px-3" style={eventLinkStyle}><EventIcon size={18} strokeWidth={1.8} aria-hidden="true" className="ww-product-menu-icon" /><span className="min-w-0"><PublicCopy text={eventType.name} /></span></Link>;
                         })}
-                        <Link to="/events" onClick={() => { setMobileMenuOpen(false); setMobileEventsOpen(false); window.scrollTo(0, 0); }} className="ww-button-espresso ww-focus col-span-full mt-1 flex min-h-[44px] items-center justify-center rounded-xl px-4 text-sm font-semibold"><PublicCopy text={"Explore all event types →"} /></Link>
                       </div>
                     )}
 
