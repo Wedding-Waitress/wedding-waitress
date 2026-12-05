@@ -62,3 +62,5 @@
 .ww-experience-artwork .ww-experience-logo { clip-path:circle(48% at 50% 49%); }
 
 [data-planning-product="dj-mc-questionnaire"] #product-demo img{object-position:25% center;}
+
+@media(min-width:1024px){[data-planning-product="live-slideshow"] [data-planning-card-grid="benefits"]{grid-template-columns:repeat(4,minmax(0,1fr));}}

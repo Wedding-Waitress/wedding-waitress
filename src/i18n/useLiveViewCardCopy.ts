@@ -1,0 +1,1 @@
+import {useTranslation} from 'react-i18next';import {publicLiveViewCardRows,publicLiveViewCardSources} from './publicLiveViewCardCopy';export function useLiveViewCardCopy(){const{i18n}=useTranslation();const lang=(i18n.resolvedLanguage||i18n.language||'en').split('-')[0];return (index:number)=>publicLiveViewCardRows[lang]?.[index]||publicLiveViewCardSources[index];}

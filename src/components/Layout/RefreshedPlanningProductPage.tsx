@@ -1,3 +1,4 @@
+import { useLiveViewCardCopy } from '@/i18n/useLiveViewCardCopy';
 import { GuestPublicShowcase, GuestDietaryStaffCard } from './GuestPublicShowcase';
 import { BudgetPublicShowcase } from './BudgetPublicShowcase';
 import { TablesPublicShowcase } from './TablesPublicShowcase';
@@ -69,6 +70,7 @@ function PhotoCards({ cards, variant, tail }: { cards: PhotoCard[]; variant: 'be
 // Only the approved public planning routes use this presentation. Product data and app tools are unchanged.
 export function RefreshedPlanningProductPage({ productId }: { productId: RefreshedPlanningProductId }) {
   const copy = usePublicCopy();
+  const liveViewCopy = useLiveViewCardCopy();
   const realDemo = productId === 'dj-mc-questionnaire' ? '/images/planning-products/dj-reception-real-1600.webp' : productId === 'running-sheet' ? '/images/planning-products/run-planning-real-1600.webp' : undefined;
   const product = productById(productId);
   if (!product) return null;
@@ -98,7 +100,7 @@ export function RefreshedPlanningProductPage({ productId }: { productId: Refresh
       {productId === 'tables' && <TablesPublicShowcase />}
       {productId === 'event-budget-planner' && <BudgetPublicShowcase />}
       {productId === 'guest-list' && <GuestPublicShowcase />}
-      <section className="ww-section ww-refreshed-section" data-planning-section="benefits"><div className="ww-container"><div className="max-w-2xl"><p className="ww-eyebrow mb-3"><PublicCopy text="Why it helps" /></p><h2 className="ww-title"><PublicCopy text="Practical tools for a real wedding workflow" /></h2></div><PhotoCards variant="benefits" tail={productId === 'guest-list' ? <GuestDietaryStaffCard /> : undefined} cards={product.benefits.map((benefit,index)=>({id:'benefit-'+index,title:benefit.title,text:benefit.text,photo:benefitPhotos[productId][index],artwork:productId === 'photo-video-sharing' && index === 1 ? 'photo_video_guest_gallery_iphone' : undefined}))} /></div></section>
+      <section className="ww-section ww-refreshed-section" data-planning-section="benefits"><div className="ww-container"><div className="max-w-2xl"><p className="ww-eyebrow mb-3"><PublicCopy text="Why it helps" /></p><h2 className="ww-title"><PublicCopy text="Practical tools for a real wedding workflow" /></h2></div><PhotoCards variant="benefits" tail={productId === 'guest-list' ? <GuestDietaryStaffCard /> : undefined} cards={[...product.benefits.map((benefit,index)=>({id:'benefit-'+index,title:benefit.title,text:benefit.text,photo:benefitPhotos[productId][index],artwork:productId === 'photo-video-sharing' && index === 1 ? 'photo_video_guest_gallery_iphone' : undefined})),...(productId === 'live-slideshow' ? [{id:'guest-moments-live-view',title:liveViewCopy(0),text:liveViewCopy(1),photo:'guest-moments-live-view'}] : [])]} /></div></section>
       {productId === 'photo-video-sharing' && <PhotoVideoExperiences />}
       <section className="ww-section ww-section-espresso"><div className="ww-container grid gap-8 lg:grid-cols-[.75fr_1.25fr] lg:items-center"><div><p className="ww-eyebrow mb-3"><PublicCopy text="How it connects" /></p><h2 className="ww-title"><PublicCopy text="One product, part of one platform" /></h2></div><p className="text-lg leading-8 text-white/75"><PublicCopy text={product.connects} /></p></div></section>
       <section className="ww-section ww-refreshed-section" data-planning-section="related"><div className="ww-container"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="ww-eyebrow mb-3"><PublicCopy text="Related products" /></p><h2 className="ww-title"><PublicCopy text="Continue your planning flow" /></h2></div><Link to="/products" className="ww-public-link ww-focus font-semibold"><PublicCopy text="Explore all products →" /></Link></div><PhotoCards variant="related" cards={related.map(item=>({id:item.id,title:item.name,text:item.lead,photo:item.id,href:item.path}))} /></div></section>

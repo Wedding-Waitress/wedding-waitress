@@ -1,3 +1,4 @@
+import { publicLiveViewCardRows } from '@/i18n/publicLiveViewCardCopy';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
@@ -45,3 +46,5 @@ it.each(Object.keys(publicBudgetRefreshRows))('renders the short Budget hero tit
 });
 
 it('limits the gallery mockup to the middle Photo & Video Sharing benefit',async()=>{const{container}=await page('photo-video-sharing');const imgs=[...container.querySelectorAll('[data-planning-card-grid="benefits"] img')];expect(imgs.map(i=>i.getAttribute('src'))).toEqual(['/images/planning-products/guest-uploads-960.webp','/images/photo-video-supplied/photo_video_guest_gallery_iphone-960.webp','/images/planning-products/shared-moments-960.webp']);expect(container.querySelectorAll('.ww-gallery-phone-media')).toHaveLength(1);});
+
+it.each(Object.keys(publicLiveViewCardRows))('adds the fourth Live View card only to Slideshow benefits in %s',async lang=>{const{container}=await page('live-slideshow',lang);const grid=container.querySelector('[data-planning-card-grid="benefits"]')!;expect(grid.children).toHaveLength(4);const last=grid.lastElementChild as HTMLElement;expect(within(last).getByRole('heading')).toHaveTextContent(publicLiveViewCardRows[lang][0]);expect(within(last).getByText(publicLiveViewCardRows[lang][1])).toBeInTheDocument();expect(last.querySelector('img')).toHaveAttribute('src','/images/planning-products/guest-moments-live-view-960.webp');});
