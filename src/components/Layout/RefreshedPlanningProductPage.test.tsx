@@ -1,3 +1,4 @@
+import {publicRunSheetDemoRows,publicRunSheetDemoSources} from '@/i18n/publicRunSheetDemoCopy';
 import { publicLiveViewCardRows } from '@/i18n/publicLiveViewCardCopy';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -26,7 +27,7 @@ it.each(['event-budget-planner','tables','guest-list','floor-plan','live-slidesh
   const product=productById(id)!;
   expect(screen.getByRole('heading',{level:1})).toHaveTextContent(id==='event-budget-planner'?'Budget':product.h1);
   expect(container.querySelector('#product-demo img')).toHaveAttribute('src',id==='dj-mc-questionnaire'?'/images/planning-products/dj-reception-real-1600.webp':id==='running-sheet'?'/images/planning-products/run-planning-real-1600.webp':product.image);
-  expect(within(container.querySelector('#product-demo') as HTMLElement).getByText(product.demonstration)).toBeInTheDocument();
+  expect(within(container.querySelector('#product-demo') as HTMLElement).getByText(id === 'running-sheet' ? publicRunSheetDemoSources[1] : product.demonstration)).toBeInTheDocument();
   const benefits=container.querySelector('[data-planning-card-grid="benefits"]') as HTMLElement;
   expect(within(benefits).getAllByRole('heading').slice(0,product.benefits.length).map(h=>h.textContent)).toEqual(product.benefits.map(b=>b.title));
   for(const benefit of product.benefits)expect(within(benefits).getByText(benefit.text)).toBeInTheDocument();
@@ -48,3 +49,5 @@ it.each(Object.keys(publicBudgetRefreshRows))('renders the short Budget hero tit
 it('limits the gallery mockup to the middle Photo & Video Sharing benefit',async()=>{const{container}=await page('photo-video-sharing');const imgs=[...container.querySelectorAll('[data-planning-card-grid="benefits"] img')];expect(imgs.map(i=>i.getAttribute('src'))).toEqual(['/images/planning-products/guest-uploads-960.webp','/images/photo-video-supplied/photo_video_guest_gallery_iphone-960.webp','/images/planning-products/shared-moments-960.webp']);expect(container.querySelectorAll('.ww-gallery-phone-media')).toHaveLength(1);});
 
 it.each(Object.keys(publicLiveViewCardRows))('adds the fourth Live View card only to Slideshow benefits in %s',async lang=>{const{container}=await page('live-slideshow',lang);const grid=container.querySelector('[data-planning-card-grid="benefits"]')!;expect(grid.children).toHaveLength(4);const last=grid.lastElementChild as HTMLElement;expect(within(last).getByRole('heading')).toHaveTextContent(publicLiveViewCardRows[lang][0]);expect(within(last).getByText(publicLiveViewCardRows[lang][1])).toBeInTheDocument();expect(last.querySelector('img')).toHaveAttribute('src','/images/planning-products/guest-moments-live-view-960.webp');});
+
+it.each(Object.keys(publicRunSheetDemoRows))('renders the requested Run Sheet introduction above its photo in %s',async lang=>{const{container}=await page('running-sheet',lang);const demo=container.querySelector('#product-demo')!;const heading=within(demo as HTMLElement).getByRole('heading',{level:2});expect(heading.textContent).toBe(publicRunSheetDemoRows[lang][0]);expect(within(demo as HTMLElement).getByText(publicRunSheetDemoRows[lang][1])).toBeInTheDocument();expect(heading.compareDocumentPosition(demo.querySelector('img')!)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();});

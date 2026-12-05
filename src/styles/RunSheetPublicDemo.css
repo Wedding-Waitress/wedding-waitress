@@ -1,0 +1,5 @@
+.ww-public .ww-run-sheet-public-demo { background:#fffdf9; padding-block:clamp(64px,7vw,112px); }
+.ww-run-sheet-demo-intro { max-width:860px; margin:0 auto 40px; text-align:center; }
+.ww-run-sheet-demo-photo { max-width:1180px; margin-inline:auto; overflow:hidden; border-radius:8px; background:#f6efe5; box-shadow:0 10px 30px #2b171112; }
+.ww-run-sheet-demo-photo img { display:block; width:100%; height:auto; max-height:680px; object-fit:cover; object-position:center; }
+@media(max-width:639px) { .ww-run-sheet-demo-intro { text-align:start; margin-bottom:28px; } .ww-run-sheet-demo-photo img { aspect-ratio:3/2; object-fit:cover; } }
