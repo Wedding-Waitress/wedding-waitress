@@ -15,7 +15,8 @@ export const publicHomepageUpdateSources = [
   "Seating Chart Sign",
   "Coming Soon",
   "Wedding Waitress brings wedding and event planning into one place, saving time, reducing stress and saving you lots of money on separate tools.",
-  "This is your all in one wedding assistant."
+  "This is your all in one wedding assistant.",
+  "tools to plan your celebration"
 ] as const;
 export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
   en: publicHomepageUpdateSources,
@@ -35,7 +36,8 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Cartello con la disposizione dei posti",
     "In arrivo",
     "Wedding Waitress riunisce la pianificazione di matrimoni ed eventi in un unico posto, facendo risparmiare tempo, riducendo lo stress e permettendoti di risparmiare molto sugli strumenti separati.",
-    "È la tua assistente per matrimoni tutto in uno."
+    "È la tua assistente per matrimoni tutto in uno.",
+    "strumenti per organizzare la tua festa"
   ],
   ar: [
     "أنشأها متخصصون في حفلات الزفاف بخبرة تزيد على 30 عامًا.",
@@ -53,7 +55,8 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "لوحة توزيع أماكن الجلوس",
     "قريبًا",
     "يجمع Wedding Waitress التخطيط لحفلات الزفاف والمناسبات في مكان واحد، مما يوفر الوقت ويقلل التوتر ويوفر عليك الكثير من تكاليف الأدوات المنفصلة.",
-    "هذا هو مساعدك الشامل لحفل الزفاف."
+    "هذا هو مساعدك الشامل لحفل الزفاف.",
+    "أداة للتخطيط لاحتفالك"
   ],
   zh: [
     "由拥有超过 30 年经验的婚礼专业人士打造。",
@@ -71,7 +74,8 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "座位安排指示牌",
     "即将推出",
     "Wedding Waitress 将婚礼与活动筹划集中在一处，节省时间、减轻压力，并为您省下购买各种独立工具的大笔费用。",
-    "这就是您的一站式婚礼助手。"
+    "这就是您的一站式婚礼助手。",
+    "款工具，助您筹划庆典"
   ],
   vi: [
     "Được tạo ra bởi các chuyên gia cưới với hơn 30 năm kinh nghiệm.",
@@ -89,7 +93,8 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Bảng sơ đồ chỗ ngồi",
     "Sắp ra mắt",
     "Wedding Waitress tập hợp việc lên kế hoạch đám cưới và sự kiện vào một nơi, tiết kiệm thời gian, giảm căng thẳng và giúp bạn tiết kiệm nhiều chi phí cho các công cụ riêng lẻ.",
-    "Đây là trợ lý cưới tất cả trong một của bạn."
+    "Đây là trợ lý cưới tất cả trong một của bạn.",
+    "công cụ để lên kế hoạch cho buổi lễ của bạn"
   ],
   hi: [
     "30 वर्षों से अधिक अनुभव वाले विवाह विशेषज्ञों द्वारा बनाया गया।",
@@ -107,7 +112,8 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "बैठने की व्यवस्था का बोर्ड",
     "जल्द आ रहा है",
     "Wedding Waitress शादी और कार्यक्रम की योजना को एक जगह लाता है, समय बचाता है, तनाव कम करता है और अलग-अलग टूल पर आपका बहुत सारा पैसा बचाता है।",
-    "यह आपका एक ही जगह सब कुछ देने वाला विवाह सहायक है।"
+    "यह आपका एक ही जगह सब कुछ देने वाला विवाह सहायक है।",
+    "आपके समारोह की योजना बनाने के टूल"
   ],
   tr: [
     "30 yılı aşkın deneyime sahip düğün profesyonelleri tarafından oluşturuldu.",
@@ -125,7 +131,8 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Oturma planı panosu",
     "Yakında",
     "Wedding Waitress düğün ve etkinlik planlamasını tek bir yerde bir araya getirerek zaman kazandırır, stresi azaltır ve ayrı araçlara harcayacağınız paradan büyük ölçüde tasarruf etmenizi sağlar.",
-    "Bu, hepsi bir arada düğün asistanınızdır."
+    "Bu, hepsi bir arada düğün asistanınızdır.",
+    "kutlamanızı planlamak için araç"
   ],
   de: [
     "Entwickelt von Hochzeitsprofis mit über 30 Jahren Erfahrung.",
@@ -143,7 +150,8 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Sitzplan-Schild",
     "Demnächst",
     "Wedding Waitress vereint Hochzeits- und Veranstaltungsplanung an einem Ort, spart Zeit, reduziert Stress und spart Ihnen viel Geld für separate Werkzeuge.",
-    "Dies ist Ihr Hochzeitsassistent für alles."
+    "Dies ist Ihr Hochzeitsassistent für alles.",
+    "Werkzeuge für die Planung Ihrer Feier"
   ],
   es: [
     "Creada por profesionales de bodas con más de 30 años de experiencia.",
@@ -161,7 +169,8 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Cartel del plano de asientos",
     "Próximamente",
     "Wedding Waitress reúne la planificación de bodas y eventos en un solo lugar, ahorra tiempo, reduce el estrés y te permite ahorrar mucho dinero en herramientas independientes.",
-    "Este es tu asistente de bodas todo en uno."
+    "Este es tu asistente de bodas todo en uno.",
+    "herramientas para planificar tu celebración"
   ],
   fr: [
     "Créée par des professionnels du mariage ayant plus de 30 ans d’expérience.",
@@ -179,7 +188,8 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Panneau du plan de table",
     "Bientôt disponible",
     "Wedding Waitress réunit la préparation des mariages et des événements au même endroit, fait gagner du temps, réduit le stress et vous permet de réaliser de belles économies sur les outils séparés.",
-    "Voici votre assistant de mariage tout-en-un."
+    "Voici votre assistant de mariage tout-en-un.",
+    "outils pour préparer votre célébration"
   ],
   nl: [
     "Gemaakt door bruiloftsprofessionals met meer dan 30 jaar ervaring.",
@@ -197,7 +207,8 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Bord met zitplaatsindeling",
     "Binnenkort",
     "Wedding Waitress brengt het plannen van bruiloften en evenementen samen op één plek, bespaart tijd, vermindert stress en bespaart u veel geld op losse hulpmiddelen.",
-    "Dit is uw alles-in-één bruiloftsassistent."
+    "Dit is uw alles-in-één bruiloftsassistent.",
+    "hulpmiddelen om je feest te plannen"
   ],
   ja: [
     "30年以上の経験を持つウェディングのプロが開発しました。",
@@ -215,7 +226,8 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "座席案内サイン",
     "近日公開",
     "Wedding Waitressは結婚式とイベントの準備を一か所にまとめ、時間を節約し、ストレスを軽減し、個別のツールにかかる費用を大幅に抑えます。",
-    "あなたのためのオールインワン・ウェディングアシスタントです。"
+    "あなたのためのオールインワン・ウェディングアシスタントです。",
+    "お祝いの準備に役立つツール"
   ],
   el: [
     "Δημιουργήθηκε από επαγγελματίες γάμου με πάνω από 30 χρόνια εμπειρίας.",
@@ -233,6 +245,7 @@ export const publicHomepageUpdateRows: Record<string, readonly string[]> = {
     "Πινακίδα πλάνου θέσεων",
     "Προσεχώς",
     "Το Wedding Waitress συγκεντρώνει τον σχεδιασμό γάμων και εκδηλώσεων σε ένα μέρος, εξοικονομεί χρόνο, μειώνει το άγχος και σας εξοικονομεί πολλά χρήματα από ξεχωριστά εργαλεία.",
-    "Αυτός είναι ο ολοκληρωμένος βοηθός γάμου σας."
+    "Αυτός είναι ο ολοκληρωμένος βοηθός γάμου σας.",
+    "εργαλεία για να σχεδιάσετε τη γιορτή σας"
   ],
 };
