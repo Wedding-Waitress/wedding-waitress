@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "path": "/events/weddings",
+      "status": 200,
+      "h1": "Plan the whole wedding from one connected place"
+    },
+    {
+      "path": "/events/engagements",
+      "status": 200,
+      "h1": "Bring the engagement celebration together beautifully"
+    },
+    {
+      "path": "/events/birthdays-parties",
+      "status": 200,
+      "h1": "Make the party easy to organise and easy to enjoy"
+    },
+    {
+      "path": "/events/corporate-events",
+      "status": 200,
+      "h1": "Keep attendees, suppliers and the venue working from one plan"
+    },
+    {
+      "path": "/events/christmas-seasonal-events",
+      "status": 200,
+      "h1": "Organise the season without losing the celebration"
+    },
+    {
+      "path": "/events/memorials-celebrations-of-life",
+      "status": 200,
+      "h1": "A calm place for the practical details of remembering someone"
+    }
+  ]
+}

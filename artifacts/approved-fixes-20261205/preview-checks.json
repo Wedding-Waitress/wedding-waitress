@@ -1,0 +1,60 @@
+{
+  "passed": true,
+  "base": "https://6b136ff68d6097203e2fcc8e--weddingwaitress.netlify.app",
+  "entrySha256": "e41d61a6dc92b86cf9476d1d19aa2991cd4e65d29833c3f17b33e9e2987931e1",
+  "checks": [
+    {
+      "device": "desktop",
+      "columns": 4,
+      "order": true,
+      "eventsHeading": true,
+      "exploreKeyboardOrTouch": true
+    },
+    {
+      "device": "tablet",
+      "columns": 2,
+      "order": true,
+      "eventsHeading": true,
+      "exploreKeyboardOrTouch": true
+    },
+    {
+      "device": "mobile",
+      "columns": 1,
+      "order": true,
+      "eventsHeading": true,
+      "exploreKeyboardOrTouch": true
+    }
+  ],
+  "destinations": [
+    "/my-events",
+    "/event-budget-planner",
+    "/tables",
+    "/guest-list",
+    "/floor-plan#product-demo",
+    "/qr-code-seating-chart",
+    "/live-slideshow",
+    "/invitations-cards",
+    "/invitations-cards#product-demo",
+    "/name-place-cards",
+    "/photo-video-sharing",
+    "/photo-video-sharing#guestbook",
+    "/photo-video-sharing#photo-booth",
+    "/seating-chart-signs",
+    "/individual-table-charts",
+    "/full-seating-chart",
+    "/dietary-requirements",
+    "/dj-mc-questionnaire",
+    "/running-sheet",
+    "/photo-group-list"
+  ],
+  "howItWorks": true,
+  "headingLanguages": [
+    "en",
+    "ar",
+    "de",
+    "fr",
+    "el"
+  ],
+  "pageErrors": [],
+  "physicalDevices": false
+}

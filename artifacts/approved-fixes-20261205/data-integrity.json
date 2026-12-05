@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "before": {
+    "media": {
+      "count": 420,
+      "digest": "48f5647212ea6dd89b71f26401a9d3c5"
+    },
+    "events": {
+      "count": 6,
+      "digest": "5c5584cfed507246a10494f711770e91"
+    },
+    "storage": {
+      "count": 497,
+      "digest": "6687aaeaf1da50c1ecc2a50604f08abd"
+    },
+    "messages": {
+      "count": 12,
+      "digest": "a216dfcf7b6a7705cb7b3ddf5d88ef89"
+    }
+  },
+  "after": {
+    "media": {
+      "count": 420,
+      "digest": "48f5647212ea6dd89b71f26401a9d3c5"
+    },
+    "events": {
+      "count": 6,
+      "digest": "5c5584cfed507246a10494f711770e91"
+    },
+    "storage": {
+      "count": 497,
+      "digest": "6687aaeaf1da50c1ecc2a50604f08abd"
+    },
+    "messages": {
+      "count": 12,
+      "digest": "a216dfcf7b6a7705cb7b3ddf5d88ef89"
+    }
+  },
+  "noCustomerRowsOrFilesChanged": true
+}

@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "permission",
+      "status": 200,
+      "denied": true
+    },
+    {
+      "name": "delete-rpc",
+      "status": 401,
+      "denied": true
+    },
+    {
+      "name": "delete-endpoint",
+      "status": 401,
+      "denied": true
+    },
+    {
+      "name": "legacy-delete-endpoint",
+      "status": 401,
+      "denied": true
+    }
+  ],
+  "noRealMediaTargeted": true
+}

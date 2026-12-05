@@ -1,0 +1,9 @@
+{
+  "mode": "production",
+  "commit": "c65ae4a64faf21160523f26041b66f9536b3c353",
+  "deployId": "6b137072840d8987ef4f98da",
+  "url": "https://6b137072840d8987ef4f98da--weddingwaitress.netlify.app",
+  "prior": "6b113888c5ec9218f71f4037",
+  "entrySha256": "e41d61a6dc92b86cf9476d1d19aa2991cd4e65d29833c3f17b33e9e2987931e1",
+  "locked": true
+}

@@ -1,0 +1,25 @@
+{
+  "removed": [
+    "E:\\Codex\\approved-fixes-20261205\\dist",
+    "E:\\Codex\\approved-fixes-20261205\\deno.lock",
+    "E:\\ChatGPT\\wedding-waitress\\backup-review-20261111\\runtime-cache\\approved-fixes-20261205\\publish",
+    "E:\\ChatGPT\\wedding-waitress\\backup-review-20261111\\runtime-cache\\approved-fixes-20261205\\browser-cache",
+    "E:\\ChatGPT\\wedding-waitress\\backup-review-20261111\\runtime-cache\\approved-fixes-20261205\\images-browser-cache",
+    "E:\\ChatGPT\\wedding-waitress\\backup-review-20261111\\runtime-cache\\homepage-browser-cache",
+    "E:\\ChatGPT\\wedding-waitress\\backup-review-20261111\\runtime-cache\\media-permission-browser-cache"
+  ],
+  "freeBytesBefore": 3636253863936,
+  "freeBytesAfter": 3640036016128,
+  "observedBytesReclaimed": 3782152192,
+  "retained": [
+    "Canonical source and unrelated work",
+    "Release worktree and Git history",
+    "Current verified publish-v2 package and previous production package",
+    "Dependencies, shared runtimes, screenshots and backup/recovery runtime"
+  ],
+  "backupVerifiedBeforeCleanup": "20261205T020336812Z-f34a8b55",
+  "disposableDatabasesRemoved": [
+    "media_permissions_20261205",
+    "media_permissions_final_20261205"
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "status": "verified_locally_release_in_progress",
+  "status": "published_and_live_verified",
   "applicationTypes": true,
   "backendTypes": true,
   "translationStructure": {
@@ -29,7 +29,7 @@
   "promoBackend": {
     "databaseAndThreeHandlersPublished": true,
     "ampersandInsertTest": "Hosted disposable insert succeeded and rolled back",
-    "authenticatedAdminCreation": "Not yet re-tested through a signed-in browser"
+    "authenticatedAdminCreation": "Not re-tested through a signed-in browser; W&BEXPO27 is not yet saved. Hosted disposable ampersand insertion succeeded and rolled back."
   },
   "limitations": [
     "Physical iPhone and Android software keyboards unavailable",
@@ -41,10 +41,33 @@
     "failed": 0
   },
   "lint": {
-    "currentErrors": 17,
+    "errors": 17,
     "publishedBaselineErrors": 17,
-    "noNewErrors": true,
-    "existingWarningsAndDebtRemain": true
+    "newErrors": 0,
+    "fullLintNotClean": true
   },
-  "publicSeoPages": 45
+  "publicSeoPages": 45,
+  "distinctPassedTests": 184,
+  "mediaBackend": {
+    "published": true,
+    "anonymousDirectRequestsDenied": true,
+    "actualLiveSignedInRoleMatrix": false,
+    "customerDataUnchanged": true
+  },
+  "live": {
+    "passed": true,
+    "devices": 3,
+    "destinations": 20,
+    "eventLinks": 6,
+    "all22ImagesDecoded": true,
+    "englishHeadingDesktopWidths": [
+      1024,
+      1280,
+      1440,
+      1920
+    ],
+    "codeCommit": "c65ae4a64faf21160523f26041b66f9536b3c353",
+    "deploy": "6b137072840d8987ef4f98da",
+    "locked": true
+  }
 }
