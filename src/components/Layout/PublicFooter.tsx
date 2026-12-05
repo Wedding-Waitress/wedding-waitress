@@ -47,7 +47,7 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({ showBackToTop = true
     </div>
     <div className="flex items-center justify-between gap-4 pt-8 text-sm font-normal text-white/65">
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="inline-flex flex-wrap items-center gap-x-2"><PublicCopy text={"Copyright © "} />{`2024–${new Date().getFullYear()}`}<PublicCopy text={" Wedding Waitress"} /><img src="/flags/australian-flag.jpg" alt={copy('Australian flag')} width="32" height="20" style={{ '--ww-flag-wave-filter': `url(#${flagWaveId})` } as React.CSSProperties} className="ww-footer-flag inline-block h-auto w-8 shrink-0 -translate-y-0.5 -rotate-12 object-contain" /></p>
+        <p className="inline-flex flex-wrap items-center gap-x-2"><PublicCopy text={"Copyright © "} />{`${new Date().getFullYear()}`}<PublicCopy text={" Wedding Waitress"} /><img src="/flags/australian-flag.jpg" alt={copy('Australian flag')} width="32" height="20" style={{ '--ww-flag-wave-filter': `url(#${flagWaveId})` } as React.CSSProperties} className="ww-footer-flag inline-block h-auto w-8 shrink-0 -translate-y-0.5 -rotate-12 object-contain" /></p>
         <span aria-hidden="true">|</span>
         <p><PublicCopy text={"Powered by: "} /><a className={footerLinkClass} href="https://marketingking.com.au/"><PublicCopy text={"Marketing King Australia"} /></a></p>
         <span aria-hidden="true">|</span>

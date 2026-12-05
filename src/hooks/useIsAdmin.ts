@@ -20,11 +20,15 @@ const ownerAdminCheck = (session: Session) => {
 export const useIsAdmin = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt(value => value + 1), []);
   const requestId = useRef(0);
 
   const checkAdmin = useCallback(async (session: Session | null) => {
     const currentRequest = ++requestId.current;
     setLoading(true);
+    setError(null);
 
     try {
       if (!session) {
@@ -38,13 +42,16 @@ export const useIsAdmin = () => {
       if (error) {
         console.error('Error checking admin status:', error);
         setIsAdmin(false);
+        if (error.code !== '42501') setError('Unable to verify administrator access. Please try again.');
       } else {
         setIsAdmin(data === true);
+        if (data !== true && data !== false) setError('Unable to verify administrator access. Please try again.');
       }
     } catch (error) {
       if (currentRequest === requestId.current) {
         console.error('Error checking admin status:', error);
         setIsAdmin(false);
+        setError('Unable to verify administrator access. Please try again.');
       }
     } finally {
       if (currentRequest === requestId.current) setLoading(false);
@@ -62,12 +69,14 @@ export const useIsAdmin = () => {
         ++requestId.current;
         setIsAdmin(false);
       }
+      setLoading(true);
       currentUser = session?.user.id ?? null;
       if (!session) { void checkAdmin(null); return; }
       // Supabase auth callbacks run under its session lock.
       timer = setTimeout(() => { if (active) void checkAdmin(session); }, 0);
     };
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!session && event !== 'SIGNED_OUT' && event !== 'INITIAL_SESSION') return;
       receivedAuthEvent = true;
       apply(session);
     });
@@ -81,7 +90,7 @@ export const useIsAdmin = () => {
       requestId.current += 1;
       data.subscription.unsubscribe();
     };
-  }, [checkAdmin]);
+  }, [checkAdmin, attempt]);
 
-  return { isAdmin, loading };
+  return { isAdmin, loading, error, retry };
 };

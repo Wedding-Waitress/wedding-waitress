@@ -492,3 +492,5 @@ describe('GalleryGrid toolbar and badge rendering', () => {
     expect(within(menu).queryByRole('option', { name: 'Photo Booth' })).not.toBeInTheDocument();
   });
 });
+
+it('keeps all deletion controls hidden unless an authoritative grant is supplied',()=>{const onDelete=vi.fn();const{rerender}=render(<GalleryGrid items={sampleItems} onDelete={onDelete} onSetModeration={noopAsync}/>);expect(screen.queryByTitle('Delete')).not.toBeInTheDocument();rerender(<GalleryGrid items={sampleItems} onDelete={onDelete} onSetModeration={noopAsync} canDelete/>);expect(screen.getAllByTitle('Delete')).toHaveLength(2);rerender(<GalleryGrid items={sampleItems} onDelete={onDelete} onSetModeration={noopAsync} canDelete={false}/>);expect(screen.queryByTitle('Delete')).not.toBeInTheDocument();expect(onDelete).not.toHaveBeenCalled();});

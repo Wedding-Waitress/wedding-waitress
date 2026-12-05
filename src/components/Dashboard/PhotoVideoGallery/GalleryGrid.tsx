@@ -71,10 +71,12 @@ export const GalleryGrid: React.FC<{
   toolbarRight?: React.ReactNode;
   /** Hide album filtering and per-item album actions (Photo Booth workspace). */
   hideAlbumFeature?: boolean;
+  /** Granted only after authoritative event ownership/admin verification. */
+  canDelete?: boolean;
   /** Owner-support mode: local browsing only; no moderation, sharing or deletion. */
   readOnly?: boolean;
   readOnlyMediaRenderer?: (item: GalleryItem, photoFit: 'cover' | 'contain') => React.ReactNode;
-}> = ({ items: itemsProp, onDelete, onDeleteMany, onSetModeration, onSetAlbum, onBulkSetAlbum, title, description, emptyText, dark, appearance = 'default', eventName, hideCardActions, hideStatusShortcuts = false, hideApprovedBadges = false, boothSetOrder, headerRight, toolbarRight, hideAlbumFeature, readOnly = false, readOnlyMediaRenderer }) => {
+}> = ({ items: itemsProp, onDelete, onDeleteMany, onSetModeration, onSetAlbum, onBulkSetAlbum, title, description, emptyText, dark, appearance = 'default', eventName, hideCardActions, hideStatusShortcuts = false, hideApprovedBadges = false, boothSetOrder, headerRight, toolbarRight, hideAlbumFeature, readOnly = false, canDelete = false, readOnlyMediaRenderer }) => {
   // Defence in depth: private Guestbook content is never rendered in a gallery grid.
   const items = React.useMemo(() => publicGalleryItems(itemsProp), [itemsProp]);
   const [lightboxId, setLightboxId] = useState<string | null>(null);
@@ -88,6 +90,7 @@ export const GalleryGrid: React.FC<{
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  useEffect(() => { if (!canDelete) setConfirmDelete(false); }, [canDelete]);
   const { toast } = useToast();
   const showAlbumControls = !hideAlbumFeature;
   const isEspressoGallery = appearance === 'espresso-glass';
@@ -225,7 +228,7 @@ export const GalleryGrid: React.FC<{
    * Cards stay visible until the backend confirms deletion.
    */
   const runDelete = async (ids: string[]) => {
-    if (readOnly) return;
+    if (readOnly || !canDelete) return;
     if (ids.length === 0) return;
     setBulkBusy(true);
     try {
@@ -375,7 +378,7 @@ export const GalleryGrid: React.FC<{
             <CircleCheck className="h-4 w-4 mr-1" />
             {allVisibleSelected ? 'Deselect All' : 'Select All'}
           </Button>
-          {visibleSelectedCount > 0 && (
+          {canDelete && visibleSelectedCount > 0 && (
             <Button
               className="lv-premium-shade"
               variant="destructive"
@@ -574,7 +577,7 @@ export const GalleryGrid: React.FC<{
             >
               <Download className="h-4 w-4 mr-1" /> Download
             </Button>
-            <Button
+            {canDelete && (<Button
               className="lv-premium-shade"
               variant="destructive"
               size="sm"
@@ -582,7 +585,7 @@ export const GalleryGrid: React.FC<{
               onClick={() => setConfirmDelete(true)}
             >
               <Trash2 className="h-4 w-4 mr-1" /> Delete
-            </Button>
+            </Button>)}
           </div>
         </div>
       )}
@@ -679,13 +682,13 @@ export const GalleryGrid: React.FC<{
                       >
                         {isHidden ? <Check className="h-3.5 w-3.5 text-green-600" /> : <EyeOff className="h-3.5 w-3.5 text-amber-600" />}
                       </button>
-                      <button
+                      {canDelete && (<button
                         onClick={() => { if (confirm('Delete this upload? This also removes the file from storage.')) runDelete([it.id]); }}
                         className="bg-white/90 rounded-md p-1 hover:bg-white min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 text-red-600"
                         title="Delete"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      </button>)}
                     </div>
                   )}
 

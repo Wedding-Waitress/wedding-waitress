@@ -1,3 +1,4 @@
+import { useMediaDeletionPermission } from '@/hooks/useMediaDeletionPermission';
 // Guest-facing browse gallery — shown in the "Gallery" tab of /gallery/:token
 // Read-only grid of ALL approved photos & videos. Hidden / unapproved items are
 // never returned by the gallery-live-feed edge function.
@@ -84,7 +85,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
   const feedController = useRef<AbortController | null>(null);
   const mediaLinks = useRef(new Map<string, { url: string; expires: number }>());
   const [slideshow, setSlideshow] = useState(false);
-  const [isAuthed, setIsAuthed] = useState(false);
+  const canDelete = useMediaDeletionPermission(null, token);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -92,17 +93,6 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
   const lightboxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
-
-  // Only an authenticated organiser sees the delete control (the RPC also enforces ownership).
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      if (mounted.current) setIsAuthed(!!data.user);
-    }).catch(() => { /* Browsing does not require an organiser session. */ });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      setIsAuthed(!!session?.user);
-    });
-    return () => sub.subscription.unsubscribe();
-  }, []);
 
   const load = useCallback(async (showSpinner: boolean) => {
     const request = ++feedRequest.current;
@@ -260,8 +250,9 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
     originalSaving.save();
   };
 
+  useEffect(() => { if (!canDelete) setConfirmDelete(false); }, [canDelete]);
   const deleteCurrent = async () => {
-    if (!current) return;
+    if (!current || !canDelete) return;
     setDeleting(true);
     setDeleteError(null);
     try {
@@ -392,7 +383,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
                 label: 'Delete',
                 icon: <Trash2 className="h-[21px] w-[21px]" />,
                 onClick: () => { setDeleteError(null); setConfirmDelete(true); },
-                show: isAuthed && current.source_category !== 'guestbook_text',
+                show: canDelete && current.source_category !== 'guestbook_text',
               },
             ].filter(b => b.show).map(b => (
               <div key={b.key} className="relative group flex items-center">

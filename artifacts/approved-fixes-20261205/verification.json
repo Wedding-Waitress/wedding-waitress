@@ -1,0 +1,50 @@
+{
+  "status": "verified_locally_release_in_progress",
+  "applicationTypes": true,
+  "backendTypes": true,
+  "translationStructure": {
+    "catalogues": 102,
+    "languages": 13
+  },
+  "focusedTests": {
+    "passed": 143,
+    "failed": 0
+  },
+  "databaseAuthorization": {
+    "checks": 43,
+    "disposableMediaOnly": true,
+    "existingTrustedAdminHelperIsStubbedInLocalFixture": true
+  },
+  "homepageBrowser": {
+    "devices": 3,
+    "destinations": 20,
+    "languages": 12,
+    "pageErrors": []
+  },
+  "mediaBrowser": {
+    "roleDeviceChecks": 27,
+    "viewportScroll": true,
+    "physicalKeyboard": false
+  },
+  "promoBackend": {
+    "databaseAndThreeHandlersPublished": true,
+    "ampersandInsertTest": "Hosted disposable insert succeeded and rolled back",
+    "authenticatedAdminCreation": "Not yet re-tested through a signed-in browser"
+  },
+  "limitations": [
+    "Physical iPhone and Android software keyboards unavailable",
+    "No real event media deleted during testing"
+  ],
+  "unrelatedLocalChangesExcluded": true,
+  "broaderTests": {
+    "passed": 56,
+    "failed": 0
+  },
+  "lint": {
+    "currentErrors": 17,
+    "publishedBaselineErrors": 17,
+    "noNewErrors": true,
+    "existingWarningsAndDebtRemain": true
+  },
+  "publicSeoPages": 45
+}

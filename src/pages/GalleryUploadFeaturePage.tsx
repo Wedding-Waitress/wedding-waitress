@@ -1,3 +1,4 @@
+import { useMediaDeletionPermission } from '@/hooks/useMediaDeletionPermission';
 // Feature workspace: Photo & Video Sharing (stage 1 — layout foundation).
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -18,6 +19,7 @@ export const GalleryUploadFeaturePage: React.FC<Partial<PhotoVideoWorkspaceSelec
   const navigate = useNavigate();
   const { toast } = useToast();
   const { selectedEventId, selectedEvent, selectionStatus, meta, items, loading, error, refreshRecordings, setOpen, deleteItem, deleteItems, setModeration, setAlbum, bulkSetAlbum, setGuestFeature } = usePhotoVideoFeatureWorkspace(selection);
+  const canDelete = useMediaDeletionPermission(selectedEventId);
   const [saving, setSaving] = useState(false);
 
   // Keep the photo/video ZIPs separate from the guestbook recordings download.
@@ -78,6 +80,7 @@ export const GalleryUploadFeaturePage: React.FC<Partial<PhotoVideoWorkspaceSelec
           <GalleryGuestbookMessagesCard streamlinedToolbar eventId={selectedEventId} items={items} eventName={selectedEvent?.name} eventDate={selectedEvent?.date} loading={loading} error={error} onSetItemModeration={setModeration} onRefreshRecordings={refreshRecordings} appearance="espresso-glass" />
           <GalleryGrid
             items={publicItems}
+            canDelete={canDelete}
             onDelete={deleteItem}
               onDeleteMany={deleteItems}
             onSetModeration={setModeration}

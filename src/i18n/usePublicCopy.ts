@@ -1,3 +1,4 @@
+import { publicHomepageUpdateRows, publicHomepageUpdateSources } from './publicHomepageUpdateCopy';
 import { publicPhotoGroupRows, publicPhotoGroupSources } from './publicPhotoGroupCopy';
 import { publicPricingComparisonRows, publicPricingComparisonSources } from './publicPricingComparisonCopy';
 import { publicFaqReviewRows, publicFaqReviewSources } from './publicFaqReviewCopy';
@@ -92,6 +93,7 @@ import { publicEventIndexMetadataRows, publicEventIndexMetadataSources } from '.
 import { publicEventSeoTitleRows, publicEventSeoTitleSources } from './publicEventSeoTitleCopy';
 import { publicEventSeoDescriptionRows, publicEventSeoDescriptionSources } from './publicEventSeoDescriptionCopy';
 
+const homepageUpdateKeys = new Map(publicHomepageUpdateSources.map((text,index)=>[text.replace(/\s+/g,' ').trim().toLowerCase(),index]));
 const photoGroupKeys = new Map(publicPhotoGroupSources.map((text,index)=>[text.replace(/\s+/g,' ').trim().toLowerCase(),index]));
 const normalize = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
 const pricingComparisonKeys = new Map(publicPricingComparisonSources.map((text, index) => [normalize(text), index]));
@@ -205,6 +207,8 @@ export function usePublicCopy() {
     if (language === 'en') return text;
     if (['Wedding Waitress', 'Marketing King Australia', 'Essential', 'Premium', 'Ultimate'].includes(text.trim())) return text;
     const normalized = normalize(text);
+    const homepageUpdateKey = homepageUpdateKeys.get(normalized);
+    if (homepageUpdateKey !== undefined) return publicHomepageUpdateRows[language]?.[homepageUpdateKey] || text;
     const photoGroupKey=photoGroupKeys.get(normalized);
     if(photoGroupKey!==undefined)return publicPhotoGroupRows[language]?.[photoGroupKey]||text;
     const faqReviewKey = faqReviewKeys.get(normalized);

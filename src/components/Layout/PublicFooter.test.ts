@@ -72,11 +72,11 @@ describe('public footer navigation', () => {
     expect(flag).toHaveAttribute('width', '32');
     expect(flag).toHaveAttribute('height', '20');
     expect(flag).toHaveClass('h-auto', 'object-contain', '-rotate-12', '-translate-y-0.5');
-    expect(flag.parentElement).toHaveTextContent(`Copyright © 2024–${new Date().getFullYear()} Wedding Waitress`);
+    expect(flag.parentElement).toHaveTextContent(`Copyright © ${new Date().getFullYear()} Wedding Waitress`);
     expect(credit.nextElementSibling).toBeNull();
     expect(flag.parentElement!.nextElementSibling).toHaveTextContent('|');
     const row = credit.closest('footer')!.lastElementChild!.lastElementChild!;
-    expect(row.textContent).toBe(`Copyright © 2024–${new Date().getFullYear()} Wedding Waitress|Powered by: Marketing King Australia|Privacy Policy|Terms and Conditions|Cookie Policy`);
+    expect(row.textContent).toBe(`Copyright © ${new Date().getFullYear()} Wedding Waitress|Powered by: Marketing King Australia|Privacy Policy|Terms and Conditions|Cookie Policy`);
     expect(row.lastElementChild).toBe(screen.getByRole('button', { name: 'Back to top' }));
   });
 

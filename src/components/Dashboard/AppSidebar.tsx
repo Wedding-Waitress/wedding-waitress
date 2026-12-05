@@ -51,7 +51,7 @@ interface AppSidebarProps {
 
   // Filter menu items based on feature flags
   const allMenuItems = [
-    ...PLANNING_WORKFLOW_STEPS,
+    ...PLANNING_WORKFLOW_STEPS.map(step => step.id === 'dashboard' ? { ...step, label: 'Budget Planner' } : step),
     ...productNavigationItems
       .filter(({ sidebarId }) => !PLANNING_WORKFLOW_IDS.has(sidebarId))
       .map(({ sidebarId: id, sidebarLabel: label, icon }) => ({ id, label, icon })),

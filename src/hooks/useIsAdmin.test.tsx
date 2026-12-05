@@ -24,7 +24,6 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 import { useIsAdmin } from './useIsAdmin';
 
-describe('useIsAdmin owner authorization', () => {
   beforeEach(() => {
     mocks.session = { user: { id: 'owner-user' } };
     mocks.rpcResult = { data: true, error: null };
@@ -33,6 +32,8 @@ describe('useIsAdmin owner authorization', () => {
     mocks.rpc.mockReset();
     mocks.rpc.mockImplementation(async () => mocks.rpcResult);
   });
+
+describe('useIsAdmin owner authorization', () => {
 
   it('uses the canonical backend owner/admin RPC for an authenticated session', async () => {
     const { result, unmount } = renderHook(() => useIsAdmin());
@@ -83,4 +84,12 @@ describe('useIsAdmin owner authorization', () => {
     expect(result.current.isAdmin).toBe(false);
     expect(mocks.rpc).toHaveBeenCalledTimes(callsBeforeSignOut);
   });
+});
+
+it('distinguishes a transient role failure from confirmed denial and recovers on refresh',async()=>{
+ const {result}=renderHook(()=>useIsAdmin());await waitFor(()=>expect(result.current.isAdmin).toBe(true));
+ mocks.rpcResult={data:null,error:{code:'NETWORK_ERROR'}};act(()=>mocks.authCallback?.('TOKEN_REFRESHED',mocks.session));
+ await waitFor(()=>expect(result.current.error).toMatch(/Unable to verify/));expect(result.current.isAdmin).toBe(false);
+ mocks.rpcResult={data:true,error:null};act(()=>mocks.authCallback?.('TOKEN_REFRESHED',mocks.session));await waitFor(()=>expect(result.current.isAdmin).toBe(true));expect(result.current.error).toBeNull();
+ mocks.rpcResult={data:false,error:null};act(()=>mocks.authCallback?.('SIGNED_IN',mocks.session));await waitFor(()=>expect(result.current.isAdmin).toBe(false));expect(result.current.error).toBeNull();
 });

@@ -8,7 +8,7 @@ const campaign={expiry_version:1,expiry_date:null,expires_at:null,id:'00000000-0
 beforeEach(()=>{invoke.mockReset();sessionStorage.clear();sessionStorage.setItem('ww_admin_grant','proof');sessionStorage.setItem('ww_admin_grant_sig','signature');});
 async function load(active=true) {
  invoke.mockResolvedValueOnce({data:{success:true,data:[{...campaign,active}]}});
- render(<AdminPromotions/>);fireEvent.click(screen.getByRole('button',{name:'Load campaigns'}));
+ render(<AdminPromotions/>);
  fireEvent.click(await screen.findByRole('button',{name:'Delete campaign Example campaign'}));
  return screen.getByRole('alertdialog');
 }
@@ -29,7 +29,7 @@ it('deletes only after confirmation, sends current verification and removes only
  expect(within(dialog).getByRole('button',{name:'Cancel'})).toBeDisabled();
  expect(invoke).toHaveBeenLastCalledWith('admin-promotions',{body:{action:'delete',id:campaign.id,admin_grant:'proof',admin_grant_signature:'signature'}});
  finish({data:{success:true,data:{...campaign,active:false,deleted_at:'2026-10-30T00:00:00Z'}}});
- expect(await screen.findByRole('status')).toHaveTextContent('Deleted campaign “Example campaign”.');
+ expect(await screen.findByText('Deleted campaign “Example campaign”.')).toBeInTheDocument();
  expect(screen.queryByRole('button',{name:'Delete campaign Example campaign'})).not.toBeInTheDocument();
 });
 it.each([

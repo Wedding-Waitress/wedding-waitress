@@ -1,17 +1,18 @@
 /** Pure rules shared by offer previews and the server. Never an authorization boundary. */
+import { PACKAGE_PRICES_AUD } from './packagePrices.ts';
 import { PACKAGE_GUEST_LIMITS } from './packageGuestLimits.ts';
 export const PROMOTION_PLANS = {
-  essential: { amountCents: 19900, credits: 150, guests: PACKAGE_GUEST_LIMITS.essential },
-  premium: { amountCents: 24900, credits: 250, guests: PACKAGE_GUEST_LIMITS.premium },
-  unlimited: { amountCents: 29900, credits: 450, guests: PACKAGE_GUEST_LIMITS.unlimited },
+  essential: { amountCents: PACKAGE_PRICES_AUD.essential * 100, credits: 150, guests: PACKAGE_GUEST_LIMITS.essential },
+  premium: { amountCents: PACKAGE_PRICES_AUD.premium * 100, credits: 250, guests: PACKAGE_GUEST_LIMITS.premium },
+  unlimited: { amountCents: PACKAGE_PRICES_AUD.unlimited * 100, credits: 450, guests: PACKAGE_GUEST_LIMITS.unlimited },
 } as const;
 export type PromotionPlan = keyof typeof PROMOTION_PLANS;
 
 export function normalizePromotionCode(value: unknown): string {
   if (typeof value !== 'string') throw new Error('Enter a promo code.');
   const code = value.trim().toUpperCase();
-  // Manual names including spaces and % are supported; HTML/control characters are not.
-  if (!/^[A-Z0-9][A-Z0-9 %_-]{0,63}$/.test(code)) throw new Error('Use 1–64 letters, numbers, spaces, %, hyphens or underscores.');
+  // Manual codes including spaces, & and % are supported; HTML/control characters are not.
+  if (!/^[A-Z0-9][A-Z0-9 &%_-]{0,63}$/.test(code)) throw new Error('Use 1–64 letters, numbers, spaces, &, %, hyphens or underscores.');
   return code;
 }
 

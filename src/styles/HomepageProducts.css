@@ -1,0 +1,29 @@
+/* Homepage only: keep the shared gathering cards and public product pages intact. */
+.ww-homepage .ww-home-introduction { padding-bottom: 1.5rem; }
+.ww-homepage .ww-home-introduction-copy { font-size: clamp(1.7rem, 3vw, 2.75rem); line-height: 1.28; }
+.ww-homepage .ww-home-product-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; text-align: start; }
+#root#root .ww-homepage .ww-home-product-card,
+#root#root .ww-homepage .ww-home-product-card:is(:hover, :focus-within, :active) { background: #fffdf9 !important; color: #412419 !important; }
+.ww-homepage .ww-home-product-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.ww-homepage .ww-home-product-media { position: relative; aspect-ratio: 3 / 2; background: #e7d8c7; }
+.ww-homepage .ww-home-product-media picture,
+.ww-homepage .ww-home-product-media img { display: block; width: 100%; height: 100%; }
+.ww-homepage .ww-home-product-media img { object-fit: cover; }
+.ww-homepage .ww-home-product-title { position: absolute; inset-inline: 0; bottom: 0; padding: .65rem 1rem; background: rgb(255 253 249 / 78%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ww-homepage .ww-home-product-title h3 { font-family: Manrope, sans-serif; font-size: 1.12rem; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.ww-homepage .ww-home-product-body { display: flex; flex: 1; flex-direction: column; padding: 1.25rem; gap: 1rem; }
+.ww-homepage .ww-home-product-body > p { color: #6f625b; font-size: .9rem; line-height: 1.65; }
+.ww-homepage .ww-home-product-link { display: inline-flex; align-items: center; align-self: flex-start; gap: .5rem; min-height: 44px; margin-top: auto; font-weight: 650; }
+.ww-homepage .ww-home-product-link:is(:hover, :focus-visible) svg { transform: translateX(3px); }
+.ww-homepage .ww-home-product-coming .ww-home-product-media { display: grid; place-items: center; background: radial-gradient(circle at 25% 20%, #f8f0e5, transparent 65%), linear-gradient(135deg, #d7c5b4, #b5a391); }
+.ww-homepage .ww-home-coming-question { display: grid; place-items: center; width: 5rem; height: 5rem; margin-bottom: 2rem; border: 1px solid rgb(255 255 255 / 65%); border-radius: 8px; background: rgb(255 255 255 / 35%); backdrop-filter: blur(12px); color: #412419; font-size: 3rem; font-family: Georgia, serif; }
+.ww-homepage .ww-home-product-coming .ww-home-product-body { min-height: 9rem; }
+.ww-homepage .ww-home-gathering-intro > p { max-width: 48rem; }
+@media (min-width: 640px) { .ww-homepage .ww-home-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .ww-homepage .ww-home-product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ww-homepage .ww-home-gathering-heading { max-width: none; white-space: nowrap; font-size: clamp(1.85rem, 3.45vw, 3.25rem); }
+}
+[dir="rtl"] .ww-homepage .ww-home-product-link svg { transform: scaleX(-1); }
+[dir="rtl"] .ww-homepage .ww-home-product-link:is(:hover, :focus-visible) svg { transform: translateX(-3px) scaleX(-1); }
+@media (prefers-reduced-motion: reduce) { .ww-homepage .ww-home-product-link svg { transition: none; } }

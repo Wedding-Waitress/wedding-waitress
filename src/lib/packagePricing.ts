@@ -1,10 +1,4 @@
-export const PACKAGE_PRICES_AUD = {
-  essential: 199,
-  premium: 249,
-  unlimited: 299,
-  /** Legacy billing reference only; Vendor Pro is not an active offering. */
-  vendor_pro: 300,
-} as const;
+export { PACKAGE_PRICES_AUD } from '../../supabase/functions/_shared/packagePrices';
 
 export const AUSTRALIAN_GST_RATE = 0.1;
 

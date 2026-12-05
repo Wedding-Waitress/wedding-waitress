@@ -11,11 +11,11 @@ describe('owner promotional controls', () => {
     expect(screen.getByLabelText('Promo code')).toHaveValue('');
     expect(screen.getByLabelText('Discount (%)')).toHaveAttribute('step', '1');
     expect(screen.queryByText(/generate random/i)).not.toBeInTheDocument();
-    expect(invoke).not.toHaveBeenCalled();
+    expect(invoke.mock.calls.filter(([,args])=>args.body.action!=='list')).toHaveLength(0);
   });
   it('discloses the exact 50/51 threshold before creation', () => {
     render(<AdminPromotions />);
-    expect(screen.getByText(/100 guests · 150 shared/)).toBeInTheDocument();
+    expect(screen.getByText(/150 guests · 150 shared/)).toBeInTheDocument();
     expect(screen.getByText(/Normal package sending credits included/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Discount (%)'), { target: { value: '51' } });
     expect(screen.getByText(/Zero new included email\/SMS credits/)).toBeInTheDocument();
@@ -26,15 +26,15 @@ describe('owner promotional controls', () => {
     const reminder = screen.getByRole('complementary', { name: 'Email and SMS credit reminder' });
     expect(reminder).toHaveTextContent('1–50% off: Full package Email & SMS credits are included.');
     expect(reminder).toHaveTextContent('51–100% off: Zero new Email & SMS credits are included. Customers must purchase sending-credit top-ups.');
-    expect(screen.getByLabelText('Discount (%)')).toHaveAttribute('aria-describedby', 'promotion-credit-reminder');
+    expect(screen.getByLabelText('Discount (%)')).toHaveAttribute('aria-describedby', 'promotion-credit-reminder promotion-percent_off-error');
     fireEvent.change(screen.getByLabelText('Discount (%)'), { target: { value: '100' } });
     expect(reminder).toHaveTextContent('1–50% off:');
     expect(reminder).toHaveTextContent('51–100% off:');
-    expect(invoke).not.toHaveBeenCalled();
+    expect(invoke.mock.calls.filter(([,args])=>args.body.action!=='list')).toHaveLength(0);
   });
   it('sends the owner verification and manually entered campaign, without any checkout call', async () => {
     sessionStorage.setItem('ww_admin_grant', 'fixture-grant'); sessionStorage.setItem('ww_admin_grant_sig', 'fixture-signature');
-    invoke.mockResolvedValue({ data: { success: true, data: { expiry_version:1,expiry_date:null,expires_at:null,id: 'fixture', code: 'VENUE50', campaign_name: 'Venue introduction', percent_off: 50, active: true, audience_version: 2, audience: 'general', usage_limit: 1, used: 0, reserved: 0, remaining: 1 } } });
+    invoke.mockResolvedValueOnce({data:{success:true,data:[]}}).mockResolvedValue({ data: { success: true, data: { expiry_version:1,expiry_date:null,expires_at:null,id: 'fixture', code: 'VENUE50', campaign_name: 'Venue introduction', percent_off: 50, active: true, audience_version: 2, audience: 'general', usage_limit: 1, used: 0, reserved: 0, remaining: 1 } } });
     render(<AdminPromotions />);
     fireEvent.change(screen.getByLabelText('Campaign name'), { target: { value: 'Venue introduction' } });
     fireEvent.change(screen.getByLabelText('Promo code'), { target: { value: 'VENUE50' } });
@@ -44,7 +44,7 @@ describe('owner promotional controls', () => {
   });
   it('reports backend unavailability instead of inventing a campaign', async () => {
     invoke.mockResolvedValue({ error: new Error('unavailable') }); render(<AdminPromotions />);
-    fireEvent.click(screen.getByRole('button', { name: 'Load campaigns' }));
+
     expect(await screen.findByRole('alert')).toHaveTextContent('unavailable');
     expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument();
   });

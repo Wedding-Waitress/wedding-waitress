@@ -1,17 +1,13 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-
+import { expect, it } from 'vitest';
 import { readEnglishPublicSource } from '@/test/readEnglishPublicSource';
-const landing = readEnglishPublicSource('src/pages/Landing.tsx');
-const publicSiteCss = readFileSync('src/styles/PublicSite.css', 'utf8');
 
-describe('homepage journey card description typography', () => {
-  it('targets only the five descriptions in the homepage journey list', () => {
-    expect(landing).toContain('From first event detail to final song');
-    expect(landing).toContain('className="ww-home-journey');
-    expect(landing.match(/<p className="text-sm leading-6 text-\[#6f625b\]">\{text\}<\/p>/g)).toHaveLength(5);
-    expect(publicSiteCss).toMatch(
-      /\.ww-home-journey\s*>\s*li\s*>\s*div:last-child\s*>\s*p\s*\{\s*font-size:\s*14px;\s*font-weight:\s*500;\s*line-height:\s*24px;\s*\}/,
-    );
-  });
+it('replaces the homepage journey with the approved introduction before the product ecosystem', () => {
+  const landing = readEnglishPublicSource('src/pages/Landing.tsx');
+  expect(landing).toContain('Created by wedding professionals with over 30 years of experience');
+  expect(landing).not.toContain('From first event detail to final song');
+  expect(landing).not.toContain('See the complete flow');
+  expect(landing).not.toContain('ww-home-journey');
+  expect(landing.indexOf('ww-home-introduction')).toBeLessThan(landing.indexOf('homepage-products-title'));
+  expect(readFileSync('src/components/Layout/Header.tsx', 'utf8')).toContain('/how-it-works');
 });

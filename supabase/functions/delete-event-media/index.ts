@@ -5,7 +5,7 @@ import { guardSuspendedCustomer } from '../_shared/suspension-guard.ts';
 // Security model:
 // - Caller must present a valid Supabase JWT (organiser). No service-role key ever leaves the server.
 // - Ownership is enforced INSIDE the database by delete_event_media_items(), which runs as the
-//   caller (auth.uid()) and checks can_access_event(). Private Guestbook content is excluded there.
+//   caller identity (auth.uid()) and checks the primary owner or verified platform administrator.
 // - Storage objects are removed with the service role ONLY for rows the database confirmed deleted,
 //   so a caller can never target another event's or another item's file.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -57,12 +57,12 @@ Deno.serve(async (req) => {
     });
 
     const { data: userData, error: userErr } = await userClient.auth.getUser();
-    if (userErr || !userData?.user) return json({ error: 'Authentication required' }, 401);
+    if (userErr || !userData?.user || userData.user.is_anonymous) return json({ error: 'Authentication required' }, 401);
 
     const { data: deletedRows, error: delErr } = await userClient.rpc('delete_event_media_items', {
       _item_ids: itemIds,
     });
-    if (delErr) return json({ error: delErr.message || 'Delete failed' }, 400);
+    if (delErr) return json({ error: 'Media deletion could not be authorised' }, delErr.code === '42501' ? 403 : 400);
 
     const rows = (deletedRows || []) as { id: string; storage_path: string; event_id: string }[];
     const deletedIds = rows.map((r) => r.id);

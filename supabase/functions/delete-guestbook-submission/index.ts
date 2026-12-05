@@ -20,6 +20,11 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
   try {
+    const authHeader = req.headers.get('Authorization') || '';
+    if (!/^Bearer /i.test(authHeader)) return json({ error:'Authentication required' },401);
+    const caller = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {global:{headers:{Authorization:authHeader}},auth:{persistSession:false}});
+    const {data:identity,error:identityError}=await caller.auth.getUser();
+    if(identityError || !identity.user || identity.user.is_anonymous) return json({error:'Authentication required'},401);
     const body = await req.json().catch(() => ({}));
     const galleryToken = typeof body?.galleryToken === 'string' ? body.galleryToken : '';
     const itemId = typeof body?.itemId === 'string' ? body.itemId : '';
@@ -30,12 +35,12 @@ Deno.serve(async (req) => {
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const admin = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    const { data: storagePath, error: deleteError } = await admin.rpc('consume_guestbook_media_delete', {
+    const { data: storagePath, error: deleteError } = await caller.rpc('consume_guestbook_media_delete', {
       _token: galleryToken,
       _item_id: itemId,
       _delete_token: deleteToken,
     });
-    if (deleteError) return json({ error: 'Could not remove this recording' }, 400);
+    if (deleteError) return json({ error: 'Recording deletion is not authorised' }, deleteError.code === '42501' ? 403 : 400);
     if (!storagePath) return json({ error: 'Recording not found' }, 404);
 
     const { error: storageError } = await admin.storage.from('event-media').remove([storagePath]);

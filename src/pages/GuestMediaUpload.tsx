@@ -1,3 +1,4 @@
+import { useUploadNameKeyboardReveal } from '@/hooks/useUploadNameKeyboardReveal';
 // Public guest upload page — /gallery/:token
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -149,6 +150,8 @@ export const GuestMediaUpload: React.FC = () => {
   const [pickerHint, setPickerHint] = useState<string | null>(null);
   const {name, setName, rememberedName, rememberName} = useGalleryGuestName(token);
   const {nameRef, nameRequired, validateName, onNameBlur, onNameFocus} = useGalleryGuestNameValidation(name, rememberName);
+  const nameSectionRef = useRef<HTMLDivElement>(null);
+  useUploadNameKeyboardReveal(nameRequired, nameSectionRef, nameRef);
   const [showThanks, setShowThanks] = useState(false);
   const [thanksSummary, setThanksSummary] = useState<{ success: number; failures: { name: string; reason: string }[] } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -838,7 +841,7 @@ export const GuestMediaUpload: React.FC = () => {
           })()}
 
 
-          {!rememberedName && <div className={`space-y-3 ${nameRequired ? publicUploadStyles.guestNameWarning : ''}`}>
+          {!rememberedName && <div ref={nameSectionRef} className={`space-y-3 ${nameRequired ? publicUploadStyles.guestNameWarning : ''}`}>
             <Label htmlFor="g-name" className={`block ${publicUploadStyles.sectionHeading}`}>{t('photoBoothSession.nameLabel')} <span className={publicUploadStyles.requiredMark} aria-hidden="true">*</span></Label>
             <Input id="g-name" ref={nameRef} onBlur={onNameBlur} onFocus={onNameFocus} onKeyDown={event => { if(event.key === 'Enter' && !event.nativeEvent.isComposing) event.currentTarget.blur(); }} required aria-required="true" aria-invalid={nameRequired || undefined} className={`h-14 text-base mt-1 rounded-xl px-4 ${publicUploadStyles.field} ${nameRequired ? publicUploadStyles.photoBoothNameRequired : ''}`} value={name} onChange={event => setName(event.target.value)} placeholder="Enter your full name" />
           </div>}

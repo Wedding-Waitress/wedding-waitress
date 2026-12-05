@@ -56,11 +56,15 @@ export const Admin: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { session, loading: authLoading } = useDashboardSession();
-  const { isAdmin, loading: adminLoading } = useIsAdmin();
+  const { isAdmin, loading: adminLoading, error: adminError, retry: retryAdmin } = useIsAdmin();
   const { profile } = useProfile();
   const [grantValid, setGrantValid] = useState(false);
   const [grantChecked, setGrantChecked] = useState(false);
+  const [grantUser, setGrantUser] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [grantError, setGrantError] = useState('');
+  const [grantAttempt, setGrantAttempt] = useState(0);
+  const [openedUser, setOpenedUser] = useState<string | null>(null);
 
   useEffect(() => {
     const expire = () => setGrantValid(false);
@@ -71,44 +75,52 @@ export const Admin: React.FC = () => {
     let cancelled = false;
     let timer: number | undefined;
     setGrantChecked(false);
-    setGrantValid(false);
+    setGrantError('');
+    const revoke = () => {
+      sessionStorage.removeItem('ww_admin_grant'); sessionStorage.removeItem('ww_admin_grant_sig');
+      clearAllCaches(); setGrantValid(false);
+    };
     const check = async () => {
       try {
         const grant = sessionStorage.getItem('ww_admin_grant');
-        if (!session || !grant) return;
-        const parsed = JSON.parse(atob(grant)) as { user_id?: string; exp?: number };
+        if (!session || !grant || !sessionStorage.getItem('ww_admin_grant_sig')) { revoke(); return; }
+        let parsed: { user_id?: string; exp?: number };
+        try { parsed = JSON.parse(atob(grant)); } catch { revoke(); return; }
         const expiresAt = Number(parsed.exp);
-        if (parsed.user_id !== session.user.id || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) return;
+        if (parsed.user_id !== session.user.id || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) { revoke(); return; }
+        // Expiry remains enforced even if the server check is temporarily unavailable.
+        timer = window.setTimeout(revoke, Math.max(0, expiresAt - Date.now()));
         const { data, error } = await supabase.rpc('admin_require_verified_session' as never);
         if (cancelled) return;
-        if (error || data !== true) {
-          sessionStorage.removeItem('ww_admin_grant');
-          sessionStorage.removeItem('ww_admin_grant_sig');
-          clearAllCaches();
-          return;
+        if (expiresAt <= Date.now()) { revoke(); return; }
+        if (error) {
+          if (error.code === '42501') { revoke(); return; }
+          throw error;
         }
-        setGrantValid(true);
-        timer = window.setTimeout(() => { clearAllCaches(); setGrantValid(false); }, Math.max(0, expiresAt - Date.now()));
+        if (data === false) { revoke(); return; }
+        if (data !== true) throw new Error('Unconfirmed verification response');
+        setGrantUser(session.user.id); setGrantValid(true);
       } catch {
-        if (!cancelled) clearAllCaches();
+        if (!cancelled) setGrantError('Administrator verification is temporarily unavailable. Your form has been kept. Please try again.');
       } finally {
         if (!cancelled) setGrantChecked(true);
       }
     };
     void check();
     return () => { cancelled = true; if (timer) window.clearTimeout(timer); };
-  }, [session?.user.id, session?.access_token]);
+  }, [session?.user.id, session?.access_token, grantAttempt]);
   useEffect(() => {
     if (adminLoading || authLoading || !grantChecked) return;
-    if (!isAdmin || !grantValid) { clearAllCaches(); navigate('/dashboard', { replace: true }); }
-  }, [adminLoading, authLoading, grantChecked, grantValid, isAdmin, navigate]);
+    if (!session || (!grantValid && !grantError) || (!isAdmin && !adminError)) {
+      clearAllCaches(); navigate('/dashboard', { replace: true });
+    } else if (isAdmin && grantValid && !grantError && !adminError) setOpenedUser(session.user.id);
+  }, [session?.user.id, adminLoading, authLoading, grantChecked, grantValid, grantError, adminError, isAdmin, navigate]);
   useEffect(() => {
     if (!mobileOpen) return;
     const close = (event: KeyboardEvent) => event.key === 'Escape' && setMobileOpen(false);
     document.addEventListener('keydown', close); document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', close); document.body.style.overflow = ''; };
   }, [mobileOpen]);
-
   const active = (section && valid.has(section as AdminSection) ? section : 'overview') as AdminSection;
   const definition = items.find((item) => item.id === active)!;
   const name = useMemo(() => [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || 'Administrator', [profile]);
@@ -116,8 +128,14 @@ export const Admin: React.FC = () => {
   if (section === 'events') return <Navigate to="/admin/customers#customer-events" replace />;
   if (section && legacy[section]) return <Navigate to={`/admin/${legacy[section]}`} replace />;
   if (section && !valid.has(section as AdminSection)) return <Navigate to="/admin/overview" replace />;
-  if (adminLoading || authLoading || !grantChecked) return <div className={`${styles.loading} ww-application-background`} role="status"><span />Opening Admin Centre…</div>;
-  if (!isAdmin || !grantValid) return null;
+  const checking = adminLoading || authLoading || !grantChecked;
+  const accessError = grantError || adminError;
+  const currentGrant = grantValid && grantUser === session?.user.id;
+  const retainingPage = !!session && openedUser === session.user.id && currentGrant;
+  const retryAccess = () => { retryAdmin?.(); setGrantAttempt(value => value + 1); };
+  if (!retainingPage && accessError) return <div role="alert"><p>{accessError}</p><button onClick={retryAccess}>Try administrator verification again</button></div>;
+  if (!retainingPage && checking) return <div className={`${styles.loading} ww-application-background`} role="status"><span />Opening Admin Centre…</div>;
+  if (!session || (!retainingPage && (!isAdmin || !currentGrant))) return null;
 
   const signOut = async () => { sessionStorage.removeItem('ww_admin_grant'); sessionStorage.removeItem('ww_admin_grant_sig'); clearAllCaches(); await supabase.auth.signOut(); navigate('/', { replace: true }); };
   const sidebar = <div className={styles.sidebarInner}>
@@ -131,7 +149,7 @@ export const Admin: React.FC = () => {
     <aside className={`${styles.desktop} ww-sidebar-background`}>{sidebar}</aside>
     <button type="button" className={styles.mobileTrigger} onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen} aria-controls="admin-mobile-nav"><Menu />Admin Centre</button>
     {mobileOpen && <div className={styles.mobileLayer}><button type="button" className={styles.backdrop} onClick={() => setMobileOpen(false)} aria-label="Close Admin Centre navigation" /><aside id="admin-mobile-nav" className={`${styles.drawer} ww-sidebar-background`} role="dialog" aria-modal="true" aria-label="Admin Centre navigation"><button type="button" className={styles.close} onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X /></button>{sidebar}</aside></div>}
-    <main className={styles.main}><header className={styles.pageHeader}><h1>{definition.label}</h1><p>{definition.description}</p></header><div className={styles.content}>{active==='customers'&&params.get('preview')?<AdminCustomerAccountPreview key={params.get('preview')} customerId={params.get('preview')!}/>:content[active]}</div></main>
+    <main className={styles.main}>{accessError && <div role="alert"><p>{accessError}</p><button onClick={retryAccess}>Try administrator verification again</button></div>}{checking && <p role="status">Checking administrator access…</p>}<header className={styles.pageHeader}><h1>{definition.label}</h1><p>{definition.description}</p></header><div className={styles.content} {...(checking || accessError || !isAdmin || !currentGrant ? { inert: '' } : {})}>{active==='customers'&&params.get('preview')?<AdminCustomerAccountPreview key={params.get('preview')} customerId={params.get('preview')!}/>:content[active]}</div></main>
   </div>;
 };
 export default Admin;

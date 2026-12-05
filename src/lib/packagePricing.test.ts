@@ -37,7 +37,7 @@ describe('package pricing catalogue', () => {
     expect(pricingPage).toContain("price: gstInclusiveAud(PACKAGE_PRICES_AUD.essential).toFixed(2)");
     expect(pricingPage).not.toContain("unitText: 'MONTH'");
     expect(cards).toContain('md:grid-cols-2 xl:grid-cols-3');
-    expect(cards).toContain('One event for 12 months');
+    // Current access and retention copy is covered by PublicPricingSection.copy.test.ts.
     expect(cards).not.toContain('Vendor Pro');
   });
 });

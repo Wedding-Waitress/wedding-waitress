@@ -37,16 +37,18 @@ Deno.serve(async req => {
     // A distinct action makes old deployed functions reject new audience requests instead of creating uncapped codes.
     if (body.action === 'create_audience_campaign' || body.action === 'create' || body.action === 'create_expiring_campaign') {
       let code: string, percent: number;
-      try { code = normalizePromotionCode(body.code); percent = validatePromotionPercent(body.percent_off); }
-      catch { return reply({ error: 'Enter a valid manual code and whole percentage from 1 to 100.' }, 400); }
-      if (typeof body.campaign_name !== 'string' || !body.campaign_name.trim() || body.campaign_name.trim().length > 120) return reply({ error: 'Enter a campaign name of 1–120 characters.' }, 400);
+      try { code = normalizePromotionCode(body.code); }
+      catch (error) { return reply({ field: 'code', error: (error as Error).message }, 400); }
+      try { percent = validatePromotionPercent(body.percent_off); }
+      catch (error) { return reply({ field: 'percent_off', error: (error as Error).message }, 400); }
+      if (typeof body.campaign_name !== 'string' || !body.campaign_name.trim() || body.campaign_name.trim().length > 120) return reply({ field: 'campaign_name', error: 'Enter a campaign name of 1–120 characters.' }, 400);
       let audience;
       try { audience = validatePromotionAudience(body); }
-      catch (error) { return reply({ error: (error as Error).message }, 400); }
-      if (body.action === 'create_expiring_campaign' && !Object.hasOwn(body, 'expiry_date')) return reply({ error: 'Choose No expiry or an expiry date.' }, 400);
+      catch (error) { return reply({ field: !['general', 'customer', 'venue_partner'].includes(body.audience) ? 'audience' : !Number.isInteger(body.usage_limit) || body.usage_limit < 0 || body.usage_limit > 100 ? 'usage_limit' : 'audience', error: (error as Error).message }, 400); }
+      if (body.action === 'create_expiring_campaign' && !Object.hasOwn(body, 'expiry_date')) return reply({ field: 'expiry_date', error: 'Choose No expiry or an expiry date.' }, 400);
       let expiry_date;
       try { expiry_date = validatePromotionExpiry(body.expiry_date); }
-      catch (error) { return reply({ error: (error as Error).message }, 400); }
+      catch (error) { return reply({ field: 'expiry_date', error: (error as Error).message }, 400); }
       payload = { code, percent_off: percent, campaign_name: body.campaign_name.trim(), ...audience, expiry_date };
     } else if (body.action === 'search_accounts') {
       try { payload = { email: promotionAccountSearchEmail(body.email) }; }
@@ -72,7 +74,7 @@ Deno.serve(async req => {
       }
       if (body.action === 'set_usage_limit' && error.code === 'P0002') return reply({ error: 'This campaign is no longer available. Load campaigns again.' }, 404);
       if (error.message === 'Expired campaigns cannot be reactivated') return reply({ error: error.message }, 409);
-      return reply({ error: error.code === '23505' ? 'That promo code already exists.' : 'Promotion management is unavailable. No success is confirmed.' }, 503);
+      return reply({ field: error.code === '23505' ? 'code' : undefined, error: error.code === '23505' ? 'That promo code already exists.' : 'Promotion management is unavailable. No success is confirmed.' }, error.code === '23505' ? 409 : 503);
     }
     return reply({ success: true, data });
   } catch { return reply({ error: 'Promotion management could not be confirmed.' }, 503); }

@@ -18,11 +18,11 @@ vi.mock('react-router-dom', async () => {
 vi.mock('@/components/Admin/AdminOtpModal', () => ({ AdminOtpModal: () => null }));
 
 describe('dashboard sidebar navigation control', () => {
-  it('selects My Events on entry and allows Event Budget Planner navigation', () => {
+  it('selects My Events on entry and allows Budget Planner navigation', () => {
     const onTabChange = vi.fn();
     render(<SidebarProvider><AppSidebar activeTab="my-events" onTabChange={onTabChange} onSignOut={vi.fn()} /></SidebarProvider>);
     expect(screen.getByRole('button', { name: /My Events/ })).toHaveAttribute('aria-current', 'page');
-    const budget = screen.getByRole('button', { name: /Event Budget Planner/ });
+    const budget = screen.getByRole('button', { name: /Budget Planner/ });
     expect(budget).not.toHaveAttribute('aria-current');
     fireEvent.click(budget);
     expect(onTabChange).toHaveBeenCalledWith('dashboard');
@@ -50,12 +50,12 @@ describe('dashboard sidebar navigation control', () => {
 
     const navigationNames = screen.getAllByRole('button').map((button) => button.textContent?.replace(/\s+/g, ' ').trim());
     const workflowNames = navigationNames.filter((name) =>
-      name && ['Event Budget Planner', 'My Events', 'Tables', 'Guest List', 'QR Code Seating Chart']
+      name && ['Budget Planner', 'My Events', 'Tables', 'Guest List', 'QR Code Seating Chart']
         .some((label) => name.startsWith(label)),
     );
     expect(workflowNames.slice(0, 5)).toEqual([
       'My EventsStart Here1',
-      'Event Budget Planner2',
+      'Budget Planner2',
       'TablesCreate3',
       'Guest ListAdd4',
       'QR Code Seating Chart',
