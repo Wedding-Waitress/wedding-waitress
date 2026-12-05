@@ -25,3 +25,9 @@ Windows WebKit and emulated visual viewport/keyboard checks are not a physical i
 ## Release procedure
 
 Push this scoped source to GitHub, retain existing hashed assets, deploy a preview, verify preview and matching bundle SHA-256, verify encrypted backup, publish the same package, restore the production lock, then verify live. Deployment and check evidence is retained in E:/ChatGPT/wedding-waitress/backup-review-20261111/runtime-cache/mobile-navigation-auth-20261206. Finish with identified temporary-cache cleanup and recheck remote encrypted backup.
+
+## Published result
+
+Code commit f9c61a7f4 is pushed to GitHub and published at https://weddingwaitress.com.au. Production deploy 6b1413cdbbd98db9242fcb0f is ready and locked; preview deploy 6b14131401b291b405a31d10. Preview and live each passed 24 route-width checks, with no page errors and identical tested bundle SHA-256: d3c92d303709c4905734a6bdb6e742bde21c961861101445806306b9320c19d9. Direct preview and live touch-input checks passed for signup scrolling, first-field access and keyboard-sized sign-in scrolling. The additional local 390px audit passed all 45 exported public routes for deep-scroll header reachability and horizontal page overflow.
+
+The existing automatic-backup watcher had stopped before this session. Its existing hidden supervisor was restarted without configuration/permission changes; fresh checkpoints for these fixes were remotely verified with no errors or pending uploads before publication. Final cleanup is limited to closed task browser caches and the unused partial WebKit installer/archive; the working extracted WebKit browser, source, history, dependencies, screenshots, current/previous publication packages and recovery materials remain preserved. Recheck the latest checkpoint after this report and cleanup.
