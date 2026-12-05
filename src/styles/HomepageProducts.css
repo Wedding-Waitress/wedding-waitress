@@ -40,3 +40,16 @@
 [dir="rtl"] .ww-homepage .ww-home-gathering-section .ww-home-product-card:is(:hover, :focus-visible) .ww-home-product-link svg { transform: translateX(-3px) scaleX(-1); }
 @media (min-width: 640px) { .ww-homepage .ww-home-gathering-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .ww-homepage .ww-home-gathering-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Desktop only: use the actual tallest tool card, without changing its grid. */
+@media (min-width: 1024px) {
+  .ww-homepage .ww-home-gathering-grid[data-sizing="true"],
+  .ww-homepage .ww-home-gathering-grid[data-sizing="true"] :is(.ww-home-product-card, .ww-home-product-media, .ww-home-product-body, .ww-home-product-link) { transition: none !important; }
+  .ww-homepage .ww-home-gathering-grid[data-match-tools="true"] { width: calc(var(--ww-gathering-card-width) * 3 + 48px); max-width: 100%; margin-inline: auto; grid-template-columns: repeat(3, var(--ww-gathering-card-width)); }
+  .ww-homepage .ww-home-gathering-grid[data-match-tools="true"] > .ww-home-product-card { height: var(--ww-gathering-card-height); min-height: 0; }
+  .ww-homepage .ww-home-gathering-grid[data-match-tools="true"] .ww-home-product-media { flex: 0 0 auto; }
+  .ww-homepage .ww-home-gathering-grid[data-match-tools="true"] .ww-home-product-body { min-height: 0; }
+  .ww-homepage .ww-home-gathering-grid[data-card-spacing="tight"] .ww-home-product-body { gap: 6px; }
+  .ww-homepage .ww-home-gathering-grid:is([data-card-spacing="tight"], [data-card-spacing="compact"]) .ww-home-product-link { min-height: 24px; }
+  .ww-homepage .ww-home-gathering-grid[data-card-spacing="compact"] .ww-home-product-body { padding: 8px 10px 4px; gap: 4px; }
+}
