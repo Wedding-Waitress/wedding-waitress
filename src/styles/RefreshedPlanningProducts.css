@@ -40,22 +40,23 @@
 .ww-refreshed-final-cta > .ww-container { display:flex; flex-direction:column; align-items:center; width:calc(100% - 32px); text-align:center; }
 .ww-refreshed-trial-line { display:block; }
 
-/* Photo & Video Sharing: seven informational experiences; existing anchor targets retained. */
+/* Supplied artwork is confined to these two Photo & Video Sharing sections. */
+.ww-refreshed-planning-page .ww-gallery-phone-media { background:#f5e9dc; }
+.ww-refreshed-planning-page .ww-refreshed-benefits .ww-gallery-phone-media img { object-fit:contain; mask-image:none; filter:none; }
 .ww-photo-experiences { background:linear-gradient(140deg,#faf5ee,#fffaf7); }
 .ww-experience-nav { display:flex; flex-wrap:wrap; gap:10px; margin:28px 0 36px; }
 .ww-experience-nav a { border:1px solid #d9c5aa; border-radius:999px; padding:10px 16px; background:#fff; font-size:14px; line-height:1.5; }
 .ww-experience-nav a:hover { background:#f4ece1; }
 .ww-experience-grid { display:grid; grid-template-columns:minmax(0,1fr); grid-auto-rows:1fr; gap:24px; }
-#root#root .ww-public .ww-experience-card { display:flex; flex-direction:column; align-items:flex-start; padding:28px; background:#fff !important; scroll-margin-top:112px; min-width:0; }
-.ww-experience-card h3 { font-family:'Playfair Display',Georgia,serif; font-size:27px; line-height:1.2; margin:24px 0 12px; overflow-wrap:anywhere; }
-.ww-experience-card p { font-size:15px; line-height:1.75; }
-.ww-experience-logo { display:block; width:168px; height:168px; min-height:168px; max-width:100%; object-fit:contain; flex-shrink:0; }
-.ww-experience-logo-designed { border-radius:50%; background:radial-gradient(circle at 35% 25%,#765330,#2f1a10 65%,#160d08); border:1px solid #b3935d; box-shadow:inset 0 0 0 5px #2e1b1280,inset 0 0 0 6px #b9985c65; color:#ead5ad; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; gap:10px; text-align:center; }
-.ww-experience-logo-symbol { position:relative; height:60px; }
-.ww-experience-logo-symbol > svg:last-child { position:absolute; left:50%; top:8px; transform:translateX(-50%); background:#3b2517; border-radius:8px; padding:3px; box-sizing:content-box; }
-.ww-experience-logo-designed span { font-family:'Playfair Display',Georgia,serif; font-size:17px; line-height:1.15; max-width:132px; overflow-wrap:anywhere; }
+#root#root .ww-public .ww-experience-card { display:flex; flex-direction:column; padding:0; overflow:hidden; background:#fff !important; scroll-margin-top:112px; min-width:0; }
+.ww-experience-artwork { display:flex; align-items:center; justify-content:center; height:248px; flex:0 0 248px; padding:20px; background:radial-gradient(ellipse at 50% 35%,#392013,#180e09 80%); border-bottom:1px solid #b38a4560; }
+.ww-experience-logo { display:block; width:208px; height:208px; max-width:100%; object-fit:contain; border-radius:50%; }
+.ww-experience-body { flex:1; padding:26px 28px 28px; }
+.ww-experience-card h3 { font-family:'Playfair Display',Georgia,serif; font-size:27px; line-height:1.2; margin:0 0 12px; overflow-wrap:anywhere; }
+.ww-experience-card p { font-size:15px; line-height:1.75; margin:0; }
 @media(min-width:640px) { .ww-experience-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(min-width:1024px) { .ww-experience-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .ww-experience-card:last-child { grid-column:2; } }
-@media(max-width:389px) { #root#root .ww-public .ww-experience-card { padding:24px; } }
+@media(max-width:389px) { .ww-experience-body { padding:24px; } }
 
-#root#root .ww-public .ww-experience-logo-designed span { color:#fff3da !important; -webkit-text-fill-color:#fff3da !important; font-weight:600; text-shadow:0 1px 2px #0008; }
+/* Clip the supplied square artwork to its gold medallion; espresso remains visible outside. */
+.ww-experience-artwork .ww-experience-logo { clip-path:circle(48% at 50% 49%); }

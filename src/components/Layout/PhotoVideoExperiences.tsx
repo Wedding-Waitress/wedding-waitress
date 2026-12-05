@@ -1,4 +1,3 @@
-import { BookOpen, Mic, Video, MonitorPlay } from 'lucide-react';
 import { PublicCopy } from '@/i18n/PublicCopy';
 const photoVideoExperiences = [
   {
@@ -38,11 +37,11 @@ const photoVideoExperiences = [
   }
 ] as const;
 const navLabels: Record<string,string> = {sharing:'Sharing',gallery:'Gallery',guestbook:'Guestbook','photo-booth':'Photo Booth','live-slideshow':'Live Slideshow'};
-function ExperienceLogo({id,title}: {id:string;title:string}) {
-  if (['sharing','gallery','guestbook','photo-booth'].includes(id)) return <img className="ww-experience-logo" src={'/images/photo-video-experiences/'+id+'.png'} width="168" height="168" alt="" loading="lazy" />;
-  const Icon = id === 'audio-guestbook' ? Mic : id === 'video-guestbook' ? Video : MonitorPlay;
-  return <div className="ww-experience-logo ww-experience-logo-designed" aria-hidden="true"><div className="ww-experience-logo-symbol"><BookOpen size={58} strokeWidth={1.1} /><Icon size={27} strokeWidth={1.5} /></div><span><PublicCopy text={title} /></span></div>;
+const artworkById: Record<string,string> = {sharing:'photo_video_sharing',gallery:'photo_video_gallery',guestbook:'digital_guestbook','audio-guestbook':'audio_guestbook','video-guestbook':'video_guestbook','photo-booth':'digital_photo_booth','live-slideshow':'live_slideshow'};
+function ExperienceArtwork({id}: {id:string}) {
+ const base='/images/photo-video-supplied/'+artworkById[id];
+ return <div className="ww-experience-artwork"><img className="ww-experience-logo" src={base+'-480.webp'} srcSet={base+'-480.webp 480w, '+base+'-960.webp 960w'} sizes="208px" width="480" height="480" alt="" loading="lazy" decoding="async" /></div>;
 }
 export function PhotoVideoExperiences() {
- return <section className="ww-section ww-photo-experiences"><div className="ww-container"><p className="ww-eyebrow mb-3"><PublicCopy text="Seven connected experiences" /></p><h2 id="photo-experience-heading" className="ww-title max-w-4xl"><PublicCopy text="Let guests contribute, interact and enjoy the moments together" /></h2><nav className="ww-experience-nav" aria-labelledby="photo-experience-heading">{photoVideoExperiences.map(c=><a key={c.id} className="ww-focus" href={'#'+c.id}><PublicCopy text={navLabels[c.id] || c.title} /></a>)}</nav><div className="ww-experience-grid">{photoVideoExperiences.map(c=><article key={c.id} id={c.id} className="ww-card ww-experience-card"><ExperienceLogo id={c.id} title={c.title}/><h3><PublicCopy text={c.title}/></h3><p><PublicCopy text={c.text}/></p></article>)}</div></div></section>;
+ return <section className="ww-section ww-photo-experiences"><div className="ww-container"><p className="ww-eyebrow mb-3"><PublicCopy text="Seven connected experiences" /></p><h2 id="photo-experience-heading" className="ww-title max-w-4xl"><PublicCopy text="Let guests contribute, interact and enjoy the moments together" /></h2><nav className="ww-experience-nav" aria-labelledby="photo-experience-heading">{photoVideoExperiences.map(c=><a key={c.id} className="ww-focus" href={'#'+c.id}><PublicCopy text={navLabels[c.id] || c.title} /></a>)}</nav><div className="ww-experience-grid">{photoVideoExperiences.map(c=><article key={c.id} id={c.id} className="ww-card ww-experience-card"><ExperienceArtwork id={c.id}/><div className="ww-experience-body"><h3><PublicCopy text={c.title}/></h3><p><PublicCopy text={c.text}/></p></div></article>)}</div></div></section>;
 }

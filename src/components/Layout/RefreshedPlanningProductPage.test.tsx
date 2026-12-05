@@ -43,3 +43,5 @@ it.each(Object.keys(publicBudgetRefreshRows))('renders the short Budget hero tit
   await page('event-budget-planner',lang);
   expect(screen.getByRole('heading',{level:1})).toHaveTextContent(publicBudgetRefreshRows[lang][0]);
 });
+
+it('limits the gallery mockup to the middle Photo & Video Sharing benefit',async()=>{const{container}=await page('photo-video-sharing');const imgs=[...container.querySelectorAll('[data-planning-card-grid="benefits"] img')];expect(imgs.map(i=>i.getAttribute('src'))).toEqual(['/images/planning-products/guest-uploads-960.webp','/images/photo-video-supplied/photo_video_guest_gallery_iphone-960.webp','/images/planning-products/shared-moments-960.webp']);expect(container.querySelectorAll('.ww-gallery-phone-media')).toHaveLength(1);});
