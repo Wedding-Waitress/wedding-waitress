@@ -1,0 +1,5 @@
+.ww-public .ww-faq-content { position:relative; isolation:isolate; overflow:hidden; background:#fcf8f2; }
+.ww-faq-content::before { content:''; position:absolute; top:8px; right:0; width:clamp(180px,23vw,340px); aspect-ratio:340/355; background:url('/images/homepage-wendy/florals-left-340.webp') top left/contain no-repeat; transform:scaleX(-1); opacity:.32; pointer-events:none; z-index:-1; }
+.ww-faq-content > .ww-container { position:relative; }
+.ww-public .ww-faq-content .ww-event-faq-panel { background:#fffdf9; }
+@media(max-width:639px) { .ww-faq-content::before { width:160px; opacity:.22; } .ww-faq-content .ww-title { max-width:85%; } }
