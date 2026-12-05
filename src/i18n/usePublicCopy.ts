@@ -1,3 +1,4 @@
+import { publicPhotoVideoRefreshSources, publicPhotoVideoRefreshRows } from './publicPhotoVideoRefreshCopy';
 import { publicBudgetRefreshSources, publicBudgetRefreshRows } from './publicBudgetRefreshCopy';
 import { publicHowStageImageRows, publicHowStageImageSources } from './publicHowStageImageCopy';
 import { publicHomepageFeatureSources, publicHomepageFeatureRows } from './publicHomepageFeatureCopy';
@@ -99,6 +100,7 @@ import { publicEventSeoDescriptionRows, publicEventSeoDescriptionSources } from 
 const homepageUpdateKeys = new Map(publicHomepageUpdateSources.map((text,index)=>[text.replace(/\s+/g,' ').trim().toLowerCase(),index]));
 const photoGroupKeys = new Map(publicPhotoGroupSources.map((text,index)=>[text.replace(/\s+/g,' ').trim().toLowerCase(),index]));
 const normalize = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
+const photoVideoRefreshKeys = new Map(publicPhotoVideoRefreshSources.map((text, index) => [normalize(text), index]));
 const budgetRefreshKeys = new Map(publicBudgetRefreshSources.map((text, index) => [normalize(text), index]));
 const howStageImageKeys = new Map(publicHowStageImageSources.map((text, index) => [normalize(text), index]));
 const homepageFeatureKeys = new Map(publicHomepageFeatureSources.map((text, index) => [normalize(text), index]));
@@ -213,6 +215,8 @@ export function usePublicCopy() {
     if (language === 'en') return text;
     if (['Wedding Waitress', 'Marketing King Australia', 'Essential', 'Premium', 'Ultimate'].includes(text.trim())) return text;
     const normalized = normalize(text);
+    const photoVideoRefreshKey = photoVideoRefreshKeys.get(normalized);
+    if (photoVideoRefreshKey !== undefined) return publicPhotoVideoRefreshRows[language]?.[photoVideoRefreshKey] || text;
     const budgetRefreshKey = budgetRefreshKeys.get(normalized);
     if (budgetRefreshKey !== undefined) return publicBudgetRefreshRows[language]?.[budgetRefreshKey] || text;
     const howStageImageKey = howStageImageKeys.get(normalized);

@@ -17,6 +17,6 @@ export const ProductFullSeatingChart = () => <ProductPageLayout productId="full-
 export const ProductLiveSlideshow = () => <RefreshedPlanningProductPage productId="live-slideshow" />;
 export const ProductDjMcQuestionnaire = () => <ProductPageLayout productId="dj-mc-questionnaire" />;
 export const ProductRunningSheet = () => <ProductPageLayout productId="running-sheet" />;
-export const ProductPhotoVideoSharing = () => <ProductPageLayout productId="photo-video-sharing" />;
+export const ProductPhotoVideoSharing = () => <RefreshedPlanningProductPage productId="photo-video-sharing" />;
 
 export const ProductPhotoGroupList = () => <ProductPageLayout productId="photo-callout-cards" />;
