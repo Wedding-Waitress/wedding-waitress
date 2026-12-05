@@ -1,3 +1,4 @@
+import '@/styles/MobileMenuBackdrop.css';
 import { MobileLanguageMenu } from '@/components/Layout/MobileLanguageMenu';
 import { PublicCopy } from '@/i18n/PublicCopy';
 /**
@@ -166,6 +167,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="ww-public-phone-header bg-white/95 backdrop-blur-md border-b border-gray-100 sticky top-0 z-50">
+      {mobileMenuOpen && <div className="ww-mobile-menu-backdrop" data-mobile-menu-backdrop aria-hidden="true" />}
       <div className="w-full px-4 py-3">
         <div
           className={`mx-auto flex items-center justify-between ww-header-phone-layout ${

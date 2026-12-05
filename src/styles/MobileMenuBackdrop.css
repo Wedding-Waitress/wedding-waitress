@@ -1,0 +1,3 @@
+/* Presentation only: existing dropdown geometry and interactions are unchanged. */
+.ww-public-phone-header > .ww-mobile-menu-backdrop { position:absolute; top:100%; inset-inline:0; height:100vh; height:100dvh; z-index:0; background:#fff; pointer-events:none; }
+@media(min-width:1320px) { .ww-public-phone-header > .ww-mobile-menu-backdrop { display:none; } }
