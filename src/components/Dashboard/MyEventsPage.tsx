@@ -340,7 +340,7 @@ export const MyEventsPage: React.FC<MyEventsPageProps> = ({
             selectedEvent={selectedEvent}
             eventLimits={eventLimits}
             refinedControls
-            planControls={<PlanUpgradeStatus />}
+            planControls={<PlanUpgradeStatus page="my-events" />}
           />
         </div>
     </div>;

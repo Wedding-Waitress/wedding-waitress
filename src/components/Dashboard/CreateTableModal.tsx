@@ -436,6 +436,7 @@ export const CreateTableModal: React.FC<CreateTableModalProps> = ({
             <Label htmlFor="name" className="flex items-center gap-1.5"><Table2 size={18} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />Table Name or No *</Label>
             <Input
               id="name"
+              aria-describedby="table-name-guidance"
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -456,6 +457,7 @@ export const CreateTableModal: React.FC<CreateTableModalProps> = ({
                     : 'border-[#967A59] focus-visible:border-[#967A59]'
               }`}
             />
+            <p id="table-name-guidance" className="text-xs text-muted-foreground">Enter a table number or name only. The word TABLE is added automatically.</p>
             {validationState === 'duplicate' && (
               <p className="text-sm text-destructive">This table number already exists. Please choose another.</p>
             )}

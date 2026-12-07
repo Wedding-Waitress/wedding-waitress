@@ -1,3 +1,4 @@
+@layer dashboard-stage-two, dashboard-interface;
 /* The approved Budget Planner editor is the dashboard UI reference.
    A named important layer beats legacy per-page !important rules without
    changing their source, layout, responsive breakpoints or export renderers.
@@ -16,7 +17,7 @@
     body[data-ww-dashboard-ui] [data-admin-shell] main,
     body[data-ww-dashboard-ui] :is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="tooltip"], [data-radix-popper-content-wrapper])
   ) to (
-    [data-print-mirror-document], [data-print-mirror-presentation],
+    [data-print-mirror-document], [data-individual-table-chart-page], #printA4-individual-table, [data-print-mirror-presentation],
     [data-dashboard-artwork], [data-reception-room-canvas],
     [data-slideshow-preview-stage], [data-signage-fit-preview],
     [data-a4-preview-page], [data-dietary-a4-preview],
@@ -108,7 +109,7 @@
     body[data-ww-dashboard-ui] [data-admin-shell] main,
     body[data-ww-dashboard-ui] :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[data-radix-popper-content-wrapper])
   ) to (
-    [data-print-mirror-document], [data-print-mirror-presentation],
+    [data-print-mirror-document], [data-individual-table-chart-page], #printA4-individual-table, [data-print-mirror-presentation],
     [data-dashboard-artwork], [data-reception-room-canvas], [data-slideshow-preview-stage],
     [data-signage-fit-preview], [data-a4-preview-page], [data-dietary-a4-preview],
     .ww-itc-preview, .ww-placecards-preview, .ww-invitations-preview, .dietary-a4-preview, #qr-preview,
@@ -136,7 +137,7 @@
     body[data-ww-dashboard-ui] [data-admin-shell] main,
     body[data-ww-dashboard-ui] :is([role="dialog"],[role="alertdialog"])
   ) to (
-    [data-print-mirror-document],[data-print-mirror-presentation],[data-dashboard-artwork],
+    [data-print-mirror-document], [data-individual-table-chart-page], #printA4-individual-table,[data-print-mirror-presentation],[data-dashboard-artwork],
     [class*="previewStage"],.ww-itc-preview,.ww-placecards-preview,.ww-invitations-preview,.dietary-a4-preview,
     [data-reception-room-canvas],[data-slideshow-preview-stage],svg,canvas,img,video,iframe
   ) {

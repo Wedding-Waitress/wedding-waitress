@@ -3,20 +3,30 @@ import { useUserPlan } from '@/hooks/useUserPlan';
 import { isActiveFreeTrial } from '@/lib/activeTrial';
 import { getPlanByName, getWeddingPlanUpgrades } from '@/lib/planRegistry';
 import './TrialUpgradeButton.css';
+import './TargetedPlanStatus.css';
 
 const UpgradePlanModal = lazy(() => import('./UpgradePlanModal').then(m => ({default: m.UpgradePlanModal})));
 
 /** Status follows confirmed entitlement, including promotion fulfilment. */
-export function PlanUpgradeStatus() {
+export function PlanUpgradeStatus({page}: {page?: 'my-events' | 'guest-list'} = {}) {
   const {plan, loading, hasPlatformOwnerAccess} = useUserPlan();
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(Date.now);
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 60000); return () => window.clearInterval(timer); }, []);
+  const adminInformation = <>
+    <span className="ww-current-plan-badge ww-platform-admin-label" role="status">Platform Admin Access Only</span>
+    <span className="ww-plan-allowance">All features included · No guest limit.</span>{' '}
+    <span className="ww-plan-upgrade-help">Browse customer packages. Your admin access stays unchanged.</span>
+  </>;
   if (loading) return null;
-  if (hasPlatformOwnerAccess) return <div className="ww-plan-upgrade-status" aria-label="Your plan">
-    <span className="ww-current-plan-badge" role="status">Platform Owner Access</span>
-    <span className="ww-plan-allowance">All features included · no guest limit</span>
-    <span className="ww-plan-upgrade-help">Browse customer packages. Your owner access stays unchanged.</span>
+  if (hasPlatformOwnerAccess) return <div className="ww-plan-upgrade-status" data-plan-status-page={page} aria-label="Your plan">
+    {page ? (page === 'guest-list'
+      ? <div className="ww-platform-admin-information">{adminInformation}</div>
+      : adminInformation) : <>
+      <span className="ww-current-plan-badge" role="status">Platform Owner Access</span>
+      <span className="ww-plan-allowance">All features included · no guest limit</span>
+      <span className="ww-plan-upgrade-help">Browse customer packages. Your owner access stays unchanged.</span>
+    </>}
     <button type="button" className="ww-trial-upgrade-button" onClick={() => setOpen(true)}>Upgrade Now</button>
     {open && <Suspense fallback={<p role="status">Loading packages…</p>}><UpgradePlanModal open onOpenChange={setOpen}/></Suspense>}
   </div>;
@@ -28,7 +38,7 @@ export function PlanUpgradeStatus() {
   const higherPlans = getWeddingPlanUpgrades(plan.plan_name);
   const canUpgrade = higherPlans.length > 0;
   const allowance = plan.guest_limit ?? registered?.limits.guests ?? null;
-  return <div className="ww-plan-upgrade-status" aria-label="Your plan">
+  return <div className="ww-plan-upgrade-status" data-plan-status-page={page} aria-label="Your plan">
     {!trial && registered && <>
       <span className="ww-current-plan-badge" role="status">You are on the {registered.name.replace(/ Plan$/, '')} plan</span>
       <span className="ww-plan-allowance">{allowance == null ? 'Unlimited guests' : 'Up to ' + allowance + ' guests'}</span>

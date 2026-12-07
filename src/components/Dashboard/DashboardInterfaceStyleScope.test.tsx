@@ -24,3 +24,15 @@ describe('dashboard interface route boundary', () => {
     expect(document.body).not.toHaveAttribute('data-ww-dashboard-ui');
   });
 });
+
+describe('Stage 2 strict route isolation', () => {
+ it.each(['/dashboard','/account/plan-billing','/admin/promotions'])('enables Stage 2 only for owned interface %s', route => {
+  const view=render(<MemoryRouter initialEntries={[route]}><DashboardInterfaceStyleScope /></MemoryRouter>);
+  expect(document.body).toHaveAttribute('data-ww-dashboard-stage-two');
+  view.unmount();expect(document.body).not.toHaveAttribute('data-ww-dashboard-stage-two');
+ });
+ it.each(['/','/qr/event','/gallery/event','/rsvp/event','/djmc/token','/shared-running-sheet/event/token','/running-sheet/token'])('does not restyle public or guest/shared route %s',route=>{
+  render(<MemoryRouter initialEntries={[route]}><DashboardInterfaceStyleScope /></MemoryRouter>);
+  expect(document.body).not.toHaveAttribute('data-ww-dashboard-stage-two');
+ });
+});

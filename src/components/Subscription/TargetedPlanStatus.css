@@ -1,0 +1,43 @@
+/* Opt-in presentation for the two requested dashboard pages only. */
+@layer dashboard-stage-two {
+  body[data-ww-dashboard-stage-two] #root .ww-plan-upgrade-status[data-plan-status-page]:has(> .ww-platform-admin-information) {
+    justify-content:flex-start !important;
+    text-align:left !important;
+  }
+  body[data-ww-dashboard-stage-two] #root .ww-platform-admin-information {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px 12px;
+    min-width:0;
+    max-width:100% !important;
+    text-align:left !important;
+  }
+  body[data-ww-dashboard-stage-two] #root .ww-platform-admin-information .ww-plan-upgrade-help {
+    max-width:38rem;
+  }
+  body[data-ww-dashboard-stage-two] #root .ww-plan-upgrade-status[data-plan-status-page] .ww-platform-admin-label {
+    background:#FBF907 !important;
+    color:#2f1b14 !important;
+    -webkit-text-fill-color:#2f1b14 !important;
+    border-radius:9999px !important;
+    box-shadow:none !important;
+    text-shadow:none !important;
+    cursor:default;
+  }
+  body[data-ww-dashboard-stage-two] #root .ww-plan-upgrade-status[data-plan-status-page] button.ww-trial-upgrade-button {
+    background-color:#FBF907 !important;
+    background-image:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0)) !important;
+    color:#2f1b14 !important;
+    -webkit-text-fill-color:#2f1b14 !important;
+    box-shadow:0 2px 7px rgba(43,23,17,.12) !important;
+    text-shadow:none !important;
+  }
+  body[data-ww-dashboard-stage-two] #root .ww-guest-plan-slot:has(> [data-plan-status-page="guest-list"] > .ww-platform-admin-information) {
+    width:100% !important;
+    justify-self:stretch !important;
+  }
+  body[data-ww-dashboard-stage-two] #root [data-plan-status-page="guest-list"]:has(> .ww-platform-admin-information) > button.ww-trial-upgrade-button {
+    margin-left:auto !important;
+  }
+}

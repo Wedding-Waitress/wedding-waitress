@@ -1,3 +1,4 @@
+import { tableLabelValue } from '@/lib/tableDisplayName';
 import React, { useMemo } from 'react';
 import {DOCUMENT_EVENT_TITLE_STYLE} from '@/lib/documentEventTitle';
 import { Guest } from '@/hooks/useGuests';
@@ -187,7 +188,7 @@ const RadialTable = ({ settings, table, guests }: { settings: IndividualChartSet
         background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000',
       }}>
         <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '16pt', lineHeight: 1.35 }}>
-          <div>TABLE</div><div>{table.table_no ?? table.name}</div>
+          <div>TABLE</div><div>{tableLabelValue(table)}</div>
         </div>
       </div>
       {guests.map((guest, index) => {
@@ -247,7 +248,7 @@ const LongTable = ({ settings, table, guests }: { settings: IndividualChartSetti
       {side(left, true)}
       <div style={{ width: '110px', border: '1px solid #000', borderRadius: '4px', position: 'relative', color: '#000', flex: '0 0 auto' }}>
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ transform: 'rotate(-90deg)', whiteSpace: 'nowrap', fontWeight: 700, fontSize: '16pt' }}>TABLE&nbsp;&nbsp;{table.table_no ?? table.name}</div>
+          <div data-table-label="true" style={{ transform: 'rotate(-90deg)', whiteSpace: 'nowrap', fontWeight: 700, fontSize: '16pt', textAlign: 'center' }}><div>TABLE</div><div>{tableLabelValue(table)}</div></div>
         </div>
         {endGuests[0] && <div style={{ position: 'absolute', left: '50%', top: '-6px', transform: 'translate(-50%, -100%)', width: '180px', textAlign: 'center' }}><GuestLabel guest={endGuests[0]} settings={settings} align="center" fontSizePt={fontSizePt} /><div style={{ display: 'flex', justifyContent: 'center', marginTop: '5px' }}><Seat number={endGuests[0].seat_no || sideGuests.length + 1} show={settings.showSeatNumbers} color={settings.seatNumberColor} size={seatSize} /></div></div>}
         {endGuests[1] && <div style={{ position: 'absolute', left: '50%', bottom: '-6px', transform: 'translate(-50%, 100%)', width: '180px', textAlign: 'center' }}><div style={{ display: 'flex', justifyContent: 'center', marginBottom: '5px' }}><Seat number={endGuests[1].seat_no || sideGuests.length + 2} show={settings.showSeatNumbers} color={settings.seatNumberColor} size={seatSize} /></div><GuestLabel guest={endGuests[1]} settings={settings} align="center" fontSizePt={fontSizePt} /></div>}
@@ -310,7 +311,7 @@ const HeadTable = ({ settings, table, guests, event }: {
         ))}
       </div>
       <div style={{ height: '90px', marginTop: '7px', border: '1px solid #000', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16pt', fontWeight: 700 }}>
-        {table.name}
+        <div data-table-label="true" style={{ textAlign: 'center' }}><div>TABLE</div><div>{tableLabelValue(table)}</div></div>
       </div>
     </div>
   );

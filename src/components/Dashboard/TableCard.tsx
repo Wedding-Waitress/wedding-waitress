@@ -1,3 +1,4 @@
+import { tableLabelValue } from '@/lib/tableDisplayName';
 /**
  * ⚠️ PRODUCTION-READY — LOCKED FOR PRODUCTION ⚠️
  * 
@@ -177,23 +178,12 @@ export const TableCard: React.FC<TableCardProps> = ({
         <CardContent className="px-4 py-2 flex flex-col min-h-fit">
           {/* Table Name */}
           <div className="ww-table-name text-xl font-bold text-foreground mb-3 text-center">
-            {isHeadTable ? (
-              <>
-                <span className="ww-head-table-badge mx-auto mb-2 flex w-fit items-center gap-1 rounded-full border px-2 py-1 text-[10px] tracking-widest">
-                  <Crown size={12} aria-hidden="true" />
-                  HEAD TABLE
-                </span>
-                {table.name}
-              </>
-            ) : table.table_no != null ? (
-              <span className="relative mx-auto flex h-7 w-7 items-center justify-center">
-                <span
-                  className="ww-regular-table-number pointer-events-none absolute h-[34px] w-[34px] rounded-full border"
-                  aria-hidden="true"
-                />
-                <span className="relative">{table.name}</span>
-              </span>
-            ) : table.name}
+            <div data-table-label="true">
+              <div className="flex items-center justify-center gap-1">
+                {isHeadTable && <Crown size={12} aria-hidden="true" />}TABLE
+              </div>
+              <div>{tableLabelValue(table)}</div>
+            </div>
           </div>
 
           {isHeadTable && (

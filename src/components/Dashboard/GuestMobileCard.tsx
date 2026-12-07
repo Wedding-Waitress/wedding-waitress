@@ -95,7 +95,7 @@ export const GuestMobileCard: React.FC<GuestMobileCardProps> = ({
                 {guest.first_name} {guest.last_name}
               </span>
               <Badge 
-                variant={getRsvpBadgeVariant(guest.rsvp)} 
+                variant={getRsvpBadgeVariant(guest.rsvp)} data-stage-two-rsvp={getRsvpDisplayLabel(guest.rsvp)} 
                 className="text-xs text-white flex-shrink-0"
               >
                 {getRsvpDisplayLabel(guest.rsvp)}

@@ -2208,3 +2208,20 @@
     -webkit-text-fill-color:#2f1b14 !important;
   }
 }
+
+/* Only the existing bulk RSVP invitation action changes colour/finish. */
+@layer dashboard-stage-two {
+  :global(body[data-ww-dashboard-stage-two]) :global(#root#root) .page .tableWrap thead button.sendInviteHeaderButton {
+    background-color:#FBF907 !important;
+    background-image:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0)) !important;
+    color:#2f1b14 !important;
+    -webkit-text-fill-color:#2f1b14 !important;
+    box-shadow:0 2px 7px rgba(43,23,17,.12) !important;
+    text-shadow:none !important;
+  }
+  :global(body[data-ww-dashboard-stage-two]) :global(#root#root) .page .tableWrap thead button.sendInviteHeaderButton :is(span,svg) {
+    color:#2f1b14 !important;
+    -webkit-text-fill-color:#2f1b14 !important;
+    text-shadow:none !important;
+  }
+}

@@ -1,0 +1,148 @@
+/* Stage 2: authenticated interface presentation only. Dimensions, spacing,
+   handlers and artwork are owned by existing components and remain unchanged.
+   Important layer order is explicit so legacy embossed !important rules cannot
+   leak back into controls. Public and shared/guest routes never get this flag. */
+@layer dashboard-refinements, dashboard-stage-two, dashboard-interface;
+@layer dashboard-stage-two {
+  body[data-ww-dashboard-stage-two] {
+    --ww-application-background-color:#fffdf9;
+    --ww-application-background-image:none;
+  }
+  body[data-ww-dashboard-stage-two] :is([data-dashboard-shell],[data-dashboard-content],[data-account-shell],[data-admin-shell]) {
+    background-color:#fffdf9 !important;
+    background-image:none !important;
+  }
+  @scope (
+    body[data-ww-dashboard-stage-two] [data-dashboard-content],
+    body[data-ww-dashboard-stage-two] [data-account-shell] main,
+    body[data-ww-dashboard-stage-two] [data-admin-shell] main,
+    body[data-ww-dashboard-stage-two] :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[data-radix-popper-content-wrapper])
+  ) to (
+    [data-print-mirror-document], [data-individual-table-chart-page], #printA4-individual-table,[data-print-mirror-presentation],
+    [data-dashboard-artwork],[data-reception-room-canvas],[data-slideshow-preview-stage],
+    [data-signage-fit-preview],[data-a4-preview-page],[data-dietary-a4-preview],
+    .ww-itc-preview,.ww-placecards-preview,.ww-invitations-preview,.dietary-a4-preview,#qr-preview,
+    [class*="previewStage"],[class*="previewCanvas"],[class*="previewSheet"],
+    [class*="previewViewport"],[class*="boothCapturePreview"],
+    [data-dashboard-sidebar],[data-dashboard-profile-menu],[data-sidebar="sidebar"],img,canvas,video,iframe
+  ) {
+    :scope:is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"]) {
+      background:#fffdf9 !important;
+      border-color:#d9c6ad !important;
+      box-shadow:0 6px 24px rgba(65,36,25,.1) !important;
+    }
+    :is([class*="_page_"],[class*="LandingContent"],[class*="WorkspaceContent"]) {
+      background:#fffdf9 !important;
+    }
+    :is(h1,h2,h3,.font-serif) {
+      font-family:'Playfair Display',Georgia,serif !important;
+      color:#2b1711 !important;
+      -webkit-text-fill-color:#2b1711 !important;
+    }
+    :is(.ww-box,.bg-card,[class*="_section_"],.ww-events-table-panel,.ww-events-table-header,[class*="_panel_"],[class*="_card_"],[data-account-section],[data-admin-section],[class*="_planner_"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],
+      [class*="glassCard"],[class*="surfacePanel"],[class*="sectionCard"],
+      [class*="mainStudio"],[class*="designerShell"],[class*="contentPanel"],
+      [class*="settingsPanel"],[class*="settingsCard"],[class*="emptyPanel"],
+      [class*="shareModal"],[class*="cardSurface"]):not(button):not([role="button"]):not([data-status]):not([data-tone]) {
+      background-color:#ffffff !important;
+      background-image:none !important;
+      border-color:#d9c6ad !important;
+      box-shadow:0 3px 14px rgba(65,36,25,.055) !important;
+    }
+    :is([data-export-controls-panel],[class*="insetPanel"],[class*="InsetPanel"],
+      [class*="drawerHeader"],[class*="sectionHeader"],[class*="drawerActions"],[class*="notesPanel"],
+      [class*="statCard"],[class*="summaryCard"]) {
+      background-color:#fcf8f1 !important;
+      background-image:none !important;
+      border-color:#d9c6ad !important;
+    }
+    :is(input:not([type="color"],[type="checkbox"],[type="radio"],[type="range"]),textarea,select,[role="combobox"]) {
+      background-color:#f8f0e5 !important;
+      border-color:#cdb99e !important;
+      border-radius:8px !important;
+    }
+    /* Status remains data-driven; only the displayed palette changes. */
+    [data-stage-two-rsvp] { box-shadow:none !important; text-shadow:none !important; }
+    [data-stage-two-rsvp="Attending"] { background:#6BD633 !important; color:#000 !important; -webkit-text-fill-color:#000 !important; border-color:#6BD633 !important; }
+    [data-stage-two-rsvp="Not Attending"] { background:#E33C1B !important; color:#000 !important; -webkit-text-fill-color:#000 !important; border-color:#E33C1B !important; }
+    [data-stage-two-rsvp="Pending"] { background:#FBF907 !important; color:#2b1711 !important; -webkit-text-fill-color:#2b1711 !important; border-color:#FBF907 !important; }
+    [data-stage-two-rsvp] * { color:inherit !important; -webkit-text-fill-color:currentColor !important; text-shadow:none !important; }
+    /* Only actual action controls. Select triggers, tabs, editable grid cells,
+       toggles, radio choices and colour chips keep their existing geometry. */
+    :is(button,[role="button"],a:is([class*="Button"],[class*="button"],[class*="Action"],[class*="btn-"]),input[type="submit"],input[type="button"]):not(
+      [role="switch"],[role="checkbox"],[role="radio"],[role="tab"],[role="combobox"],
+      [aria-haspopup],[aria-pressed],:has(img),:has(video),.cursor-text,[class*="colorSwatch"],[class*="colorOption"],
+      [class*="swatchButton"],[class*="editableCell"],[class*="shapeOption"],
+      [data-sidebar="trigger"]
+    ) {
+      --stage2-action-top:#63412f;
+      --stage2-action-bottom:#392018;
+      --stage2-action-text:#ffffff;
+      border-radius:9999px !important;
+      border-color:transparent !important;
+      background-color:var(--stage2-action-bottom) !important;
+      background-image:linear-gradient(180deg,var(--stage2-action-top),var(--stage2-action-bottom)) !important;
+      color:var(--stage2-action-text) !important;
+      -webkit-text-fill-color:var(--stage2-action-text) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 7px rgba(43,23,17,.14) !important;
+      text-shadow:none !important;
+      transform:none !important;
+    }
+    :is(button,[role="button"],a:is([class*="Button"],[class*="button"],[class*="Action"],[class*="btn-"])):not([role="switch"],[role="radio"],[role="checkbox"],[role="tab"],[role="combobox"],[aria-haspopup],[aria-pressed],:has(img),:has(video),.cursor-text,[class*="colorSwatch"],[class*="colorOption"],[class*="swatchButton"],[class*="editableCell"],[class*="shapeOption"]) :is(span,svg,svg *) {
+      color:inherit !important;
+      stroke:currentColor !important;
+      -webkit-text-fill-color:currentColor !important;
+      text-shadow:none !important;
+      filter:none !important;
+    }
+    /* Cream icon badges need dark icons rather than the button's white label. */
+    :is(button,[role="button"])[type] :is([class*="manageIcon"],span[class*="bg-white"]:has(> svg)) {
+      color:#2b1711 !important;
+      -webkit-text-fill-color:#2b1711 !important;
+    }
+    :is(button,[role="button"],a:is([class*="Button"],[class*="button"],[class*="Action"],[class*="btn-"])):is([class*="ww-emboss-green"],[class*="actionGreen"],[class*="exportButton" i],[class*="greenAction"],[class*="greenButton"],[class*="successButton"],[class*="primaryAction"],[class*="primaryButton"],[class*="bg-success"],[class*="bg-green"],[class*="bg-emerald"],[class*="btn-embossed-green"],[class*="_green_"]) {
+      --stage2-action-top:color-mix(in srgb, #6BD633 96%, white) !important;
+      --stage2-action-bottom:#6BD633 !important;
+      --stage2-action-text:#000000 !important;
+    }
+    :is(button,[role="button"],a:is([class*="Button"],[class*="button"],[class*="Action"],[class*="btn-"])):is([class*="ww-emboss-red"],[class*="actionRed"],[class*="danger" i],[class*="destructive" i],[class*="redAction"],[class*="redButton"],[class*="bg-red"],[class*="bg-rose"],[class*="_red_"],[data-variant="destructive"]) {
+      --stage2-action-top:color-mix(in srgb, #E33C1B 96%, white) !important;
+      --stage2-action-bottom:#E33C1B !important;
+      --stage2-action-text:#000000 !important;
+    }
+    :is(button,[role="button"],a:is([class*="Button"],[class*="button"],[class*="Action"],[class*="btn-"])):is([class*="ww-emboss-yellow"],[class*="yellowAction"],[class*="yellowButton"],[class*="warningButton"],[class*="bg-yellow"],[class*="bg-amber"]) {
+      --stage2-action-top:color-mix(in srgb, #FBF907 96%, white) !important;
+      --stage2-action-bottom:#FBF907 !important;
+      --stage2-action-text:#2b1711 !important;
+    }
+    :is(button,[role="button"],a:is([class*="Button"],[class*="button"],[class*="Action"],[class*="btn-"])):not(:disabled,[aria-disabled="true"],[role="switch"],[role="radio"],[role="checkbox"],[role="tab"],[role="combobox"],[aria-haspopup],[aria-pressed],:has(img),:has(video),[class*="colorSwatch"]):hover { filter:brightness(1.025) !important; }
+    :is(button,[role="button"],a:is([class*="Button"],[class*="button"],[class*="Action"],[class*="btn-"])):not([aria-pressed],[role="switch"],[role="radio"],[role="checkbox"]):focus-visible { outline:2px solid #896b49; outline-offset:2px; }
+    :is([class*="colorSwatch"],[class*="swatchButton"]) { border-radius:50% !important; }
+    :is([aria-label="Photo group statistics"] > span,[class*="statPill"],[class*="statBadge"],[class*="countPill"],[class*="summaryPill"],[data-compact-stat]):not(button):not([role="button"]) {
+      border-radius:9999px !important;
+      background:#f8f0e5 !important;
+      border-color:#cdb99e !important;
+      color:#2b1711 !important;
+      -webkit-text-fill-color:#2b1711 !important;
+      box-shadow:none !important;
+      text-shadow:none !important;
+      cursor:default !important;
+      filter:none !important;
+    }
+  }
+  /* Only the four guided-planning navigation rows change shape. */
+  body[data-ww-dashboard-stage-two] [data-sidebar="menu-button"][class*="specialNav"] {
+    border-radius:9999px !important;
+    background-image:linear-gradient(180deg,#4e3023,#29160f) !important;
+    box-shadow:inset 0 1px 0 rgba(255,241,218,.12),0 1px 4px rgba(0,0,0,.12) !important;
+  }
+  body[data-ww-dashboard-stage-two] [data-sidebar="menu-button"][class*="specialNav"][data-active="true"] {
+    background-image:linear-gradient(180deg,#76513a,#4a2b1f) !important;
+  }
+}
+
+@layer dashboard-stage-two {
+ @scope (body[data-ww-dashboard-stage-two] [data-dashboard-content]) to ([data-print-mirror-document], [data-individual-table-chart-page], #printA4-individual-table,[data-print-mirror-presentation],[data-dashboard-artwork]) {
+  :is([aria-label="Photo group statistics"] > span,[class*="statPill"],[class*="statBadge"],[data-compact-stat]):not(button):not([role="button"]) { outline:1px solid #cdb99e; outline-offset:-1px; }
+ }
+}

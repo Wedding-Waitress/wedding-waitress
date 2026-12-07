@@ -22,3 +22,32 @@ it.each([['Essential',100,true,'Essential'],['Premium',200,true,'Premium'],['Unl
 it.each(['Essential','Premium'])('offers Ultimate by its public name in %s upgrade guidance',(plan_name)=>{state.plan={...state.plan,plan_name};render(<PlanUpgradeStatus/>);expect(screen.getByText(/only pay the difference/)).toHaveTextContent('Ultimate');expect(screen.queryByText(/Unlimited/)).not.toBeInTheDocument();});
 
 it('shows the same yellow entry for owner access without pretending an old Starter record is a current trial',async()=>{state.hasPlatformOwnerAccess=true;state.plan={...state.plan,expires_at:'2020-01-01T00:00:00Z'};render(<PlanUpgradeStatus/>);expect(screen.getByRole('status')).toHaveTextContent('Platform Owner Access');expect(screen.getByText('All features included · no guest limit')).toBeInTheDocument();expect(screen.queryByText(/trial start|20 guests|Free Trial/i)).not.toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Upgrade Now'}));expect(await screen.findByRole('dialog')).toBeInTheDocument();});
+
+it.each(['my-events','guest-list'] as const)('shows non-clickable admin information only with confirmed owner access on %s',async(page)=>{
+ state.hasPlatformOwnerAccess=true;
+ const view=render(<PlanUpgradeStatus page={page}/>);
+ expect(screen.getByRole('status')).toHaveTextContent(/^Platform Admin Access Only$/);
+ expect(screen.getByLabelText('Your plan')).toHaveTextContent('All features included · No guest limit. Browse customer packages. Your admin access stays unchanged.');
+ expect(screen.queryByRole('button',{name:'Platform Admin Access Only'})).not.toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Upgrade Now'}));
+ expect(await screen.findByRole('dialog')).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Cancel packages'}));
+ state.hasPlatformOwnerAccess=false;
+ state.plan={...state.plan,plan_name:'Premium'};
+ view.rerender(<PlanUpgradeStatus page={page}/>);
+ expect(screen.queryByText(/Platform Admin Access Only|Your admin access stays unchanged/)).not.toBeInTheDocument();
+ expect(screen.getByRole('status')).toHaveTextContent('You are on the Premium plan');
+ fireEvent.click(screen.getByRole('button',{name:'Upgrade Now'}));
+ expect(await screen.findByRole('dialog')).toBeInTheDocument();
+});
+it.each(['my-events','guest-list'] as const)('retains customer tier visibility and hides admin details while loading on %s',(page)=>{
+ state.plan={...state.plan,plan_name:'Ultimate'};
+ const view=render(<PlanUpgradeStatus page={page}/>);
+ expect(screen.getByRole('status')).toHaveTextContent('You are on the Ultimate plan');
+ expect(screen.queryByText(/Platform Admin Access Only|Your admin access stays unchanged/)).not.toBeInTheDocument();
+ expect(screen.queryByRole('button',{name:'Upgrade Now'})).not.toBeInTheDocument();
+ state.loading=true;state.hasPlatformOwnerAccess=true;
+ view.rerender(<PlanUpgradeStatus page={page}/>);
+ expect(screen.queryByRole('status')).not.toBeInTheDocument();
+ expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});

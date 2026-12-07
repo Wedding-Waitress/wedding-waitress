@@ -1578,7 +1578,7 @@ export const GuestListTable: React.FC<GuestListTableProps> = ({
       <Card className={styles.pagePanel}>
         <div className="p-8 text-center space-y-4">
           <div className="text-muted-foreground">Select an event to view its guest list</div>
-          <PlanUpgradeStatus />
+          <PlanUpgradeStatus page="guest-list" />
           
           {/* Event dropdown */}
           <div className="flex justify-center">
@@ -2201,7 +2201,7 @@ export const GuestListTable: React.FC<GuestListTableProps> = ({
             </div>
           </div>
 
-          <div data-plan-controls-location="guest-table-toolbar" className="ww-guest-plan-slot"><PlanUpgradeStatus /></div>
+          <div data-plan-controls-location="guest-table-toolbar" className="ww-guest-plan-slot"><PlanUpgradeStatus page="guest-list" /></div>
           {/* Existing add, sort and CSV actions retain their handlers. */}
           <div className="ww-guest-table-actions flex items-center gap-2 flex-wrap">
             <Button variant="default" size="lg" onClick={handleAddGuest} disabled={!selectedEventId} data-tone="inverse" className="ww-guest-toolbar-button ww-setup-green-action bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center gap-2 px-8 py-3 text-base lv-premium-shade shrink-0">
@@ -2372,7 +2372,7 @@ export const GuestListTable: React.FC<GuestListTableProps> = ({
                         {/* Status row: RSVP + group type (centered, one line) — identical pill sizing */}
                         <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
                           <Badge
-                            variant={getRsvpBadgeVariant(guest.rsvp)}
+                            variant={getRsvpBadgeVariant(guest.rsvp)} data-stage-two-rsvp={getRsvpDisplayLabel(guest.rsvp)}
                             className="text-xs font-semibold text-white px-2.5 py-0.5 leading-tight inline-flex items-center justify-center text-center min-w-[68px]"
                           >
                             {isNotAttending ? (
@@ -2686,7 +2686,7 @@ export const GuestListTable: React.FC<GuestListTableProps> = ({
                               const isNotAttending = label === 'Not Attending';
                               return (
                                 <Badge 
-                                  variant={getRsvpBadgeVariant(guest.rsvp)} 
+                                  variant={getRsvpBadgeVariant(guest.rsvp)} data-stage-two-rsvp={getRsvpDisplayLabel(guest.rsvp)} 
                                   data-tone="inverse"
                                   className={`${styles.whiteBadge} text-xs text-white px-2 py-0.5 leading-tight lv-premium-shade`}
                                 >
