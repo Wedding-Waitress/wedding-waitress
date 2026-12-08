@@ -84,21 +84,39 @@ export function startSoftInterfaceBorders(){
  const schedule=(scope:ParentNode=document.body)=>{if(stopped)return;pending.add(scope);if(!frame)frame=requestAnimationFrame(flush);};
  const observer=new MutationObserver(records=>{
   for(const record of records){
-   if(record.type==='attributes')schedule(record.target as Element);
+   if(record.type==='attributes'){
+    if(!(record.target instanceof HTMLElement))continue;
+    if(record.attributeName==='style'){
+     const borderStyle=(css:string|null)=>(css||'').split(';').filter(part=>/^\s*(?:border(?:-[a-z-]+)?|color|display|visibility)\s*:/i.test(part)).join(';');
+     if(borderStyle(record.oldValue)===borderStyle(record.target.getAttribute('style')))continue;
+    }else if(record.oldValue===record.target.getAttribute(record.attributeName!))continue;
+    schedule(record.target);
+   }
    else for(const node of record.addedNodes)if(node instanceof HTMLElement)schedule(node);
   }
  });
- observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','aria-invalid','data-state','data-tone','data-status']});
- const stylesObserver=new MutationObserver(()=>schedule());
+ observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class','style','aria-invalid','data-state','data-tone','data-status']});
+ const stylesObserver=new MutationObserver(records=>{
+  const changed=new Set<Element>();
+  for(const record of records){
+   const target=record.target instanceof Element?record.target:record.target.parentElement;
+   if(target)changed.add(target);
+   for(const node of [...record.addedNodes,...record.removedNodes])if(node instanceof Element)changed.add(node);
+  }
+  for(const element of changed){
+   if(element instanceof HTMLLinkElement&&element.rel==='stylesheet'){element.addEventListener('load',()=>schedule(),{once:true});schedule();}
+   else if(element instanceof HTMLStyleElement&&/\bborder(?:-(?:color|width|style|top|right|bottom|left))?\s*:/i.test(element.textContent||''))schedule();
+  }
+ });
  stylesObserver.observe(document.head,{childList:true,subtree:true,characterData:true});
  const interaction=(event:Event)=>{if(event.target instanceof HTMLElement)schedule(event.target);};
  const resize=()=>schedule();
- for(const event of ['pointerover','pointerout','focusin','focusout','change'])document.addEventListener(event,interaction,true);
+ for(const event of ['change'])document.addEventListener(event,interaction,true);
  window.addEventListener('resize',resize);
  updateSoftInterfaceBorders();
  void document.fonts?.ready.then(resize);
  return()=>{stopped=true;observer.disconnect();stylesObserver.disconnect();window.removeEventListener('resize',resize);
-  for(const event of ['pointerover','pointerout','focusin','focusout','change'])document.removeEventListener(event,interaction,true);
+  for(const event of ['change'])document.removeEventListener(event,interaction,true);
   if(frame)cancelAnimationFrame(frame);
   document.querySelectorAll<HTMLElement>('[data-ww-soft-border-top],[data-ww-soft-border-right],[data-ww-soft-border-bottom],[data-ww-soft-border-left],[data-ww-dashboard-border-top],[data-ww-dashboard-border-right],[data-ww-dashboard-border-bottom],[data-ww-dashboard-border-left]').forEach(element=>SIDES.forEach(side=>{element.removeAttribute(`data-ww-soft-border-${side}`);element.removeAttribute(`data-ww-dashboard-border-${side}`);}));
  };
