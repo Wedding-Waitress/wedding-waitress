@@ -22,10 +22,16 @@ describe('rendered interface branches',()=>{
   expect(createRenderedInterfaceFilter()(document.querySelector('span')!)).toBe(true);
  });
  it('preserves normalization for hover menus and hidden document outputs',()=>{
-  document.body.innerHTML='<div class="hidden group-hover:block"><span id="menu">Menu</span></div><div data-print-mirror-document class="hidden lg:block" style="display:none"><span id="paper">Paper</span></div>';
+  document.body.innerHTML='<div class="hidden group-hover:block sm:rounded-lg"><span id="menu">Menu</span></div><div data-print-mirror-document class="hidden lg:block" style="display:none"><span id="paper">Paper</span></div>';
   const rendered=createRenderedInterfaceFilter();
   expect(rendered(document.getElementById('menu')!)).toBe(true);
   expect(rendered(document.getElementById('paper')!)).toBe(true);
+ });
+
+ it('does not prune visibility controlled by hover, print or the hidden attribute',()=>{
+  document.body.innerHTML='<div class="hidden lg:block group-hover:block" style="display:none"><span id="hover">Menu</span></div><div class="hidden lg:block print:block" style="display:none"><span id="print">Print</span></div><div hidden class="hidden lg:block" style="display:none"><span id="attribute">Panel</span></div>';
+  const rendered=createRenderedInterfaceFilter();
+  for(const id of ['hover','print','attribute'])expect(rendered(document.getElementById(id)!)).toBe(true);
  });
 
 });
