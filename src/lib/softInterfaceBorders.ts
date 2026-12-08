@@ -48,45 +48,53 @@ export function updateSoftInterfaceBorders(scope:ParentNode=document.body,change
  const rendered=createRenderedInterfaceFilter();
  const candidates=elements.filter(element=>{
   if(!(element instanceof HTMLElement)||!(element.closest("#root")||element.closest(PORTALS))||!rendered(element))return false;
-  // Locked Guest List rows use borderless text/cell wrappers. Keep measuring
-  // the row outline, actual controls, badges, and every explicit border hook.
+  // Guest List owns borderless text wrappers and semantic status/action controls.
   const row=element.closest('.ww-guest-list-page [data-guest-id]');
   if(row&&element!==row&&element.closest('[data-tone],[data-stage-two-rsvp],[data-record-action-pair],[role="checkbox"],[role="radio"]'))return false;
   return !row||element===row||element.matches('button,input,textarea,select,[role="combobox"],[class*="border"],[class*="badge" i],[class*="pill" i],[style*="border"]');
  });
  if(!candidates.length)return;
- const measurementRoot=scope instanceof HTMLElement?scope:document.body;
- if(refining){measurementRoot.setAttribute("data-ww-border-measuring-quiet","");measurementRoot.setAttribute("data-ww-border-measuring","");}
+ const measuring=new Set<HTMLElement>(),quiet=new Set<HTMLElement>();
+ const pause=(element:HTMLElement)=>{if(refining&&!quiet.has(element)){element.setAttribute('data-ww-border-measuring-quiet','');quiet.add(element);}};
  try{
-  // Batch removals, then all style reads, then all writes. Interleaving writes
-  // with getComputedStyle forced a new style calculation for every guest cell.
-  for(const element of candidates)for(const side of SIDES)element.removeAttribute(`data-ww-soft-border-${side}`);
+  // Override only an already-painted element, never its unchanged descendants.
+  // New guest rows have no markers yet and need no measurement override at all.
+  for(const element of candidates){
+   if(refining&&(element.hasAttribute('data-ww-dashboard-divider')||SIDES.some(side=>element.hasAttribute('data-ww-dashboard-border-'+side)||element.hasAttribute('data-ww-soft-border-'+side)))){
+    pause(element);element.setAttribute('data-ww-border-measuring','');measuring.add(element);
+   }
+   for(const side of SIDES)element.removeAttribute('data-ww-soft-border-'+side);
+  }
   const measurements=candidates.map(element=>{
-   if(element.closest(SOFT_BORDER_EXCLUSIONS)||element.closest("[aria-invalid=true]"))return {element,borders:[],divider:false};
+   if(element.closest(SOFT_BORDER_EXCLUSIONS)||element.closest('[aria-invalid=true]'))return {element,borders:[],divider:false};
    const style=getComputedStyle(element);
-   return {element,divider:element.matches('[role=separator],.ww-stats-divider')&&isNeutralInterfaceBorder(style.backgroundColor),borders:SIDES.map(side=>{const width=parseFloat(style.getPropertyValue(`border-${side}-width`));return width>0?{side,width,kind:style.getPropertyValue(`border-${side}-style`),color:style.getPropertyValue(`border-${side}-color`)}:{side,width,kind:'none',color:'transparent'};})};
+   return {element,divider:element.matches('[role=separator],.ww-stats-divider')&&isNeutralInterfaceBorder(style.backgroundColor),borders:SIDES.map(side=>{const width=parseFloat(style.getPropertyValue('border-'+side+'-width'));return width>0?{side,width,kind:style.getPropertyValue('border-'+side+'-style'),color:style.getPropertyValue('border-'+side+'-color')}:{side,width,kind:'none',color:'transparent'};})};
   });
   for(const {element,borders,divider}of measurements){
-   const paintHere=(refinedPage||Boolean(element.closest("[data-ww-auth-dialog]")))&&!element.closest(REFINED_BORDER_EXCLUSIONS);
-   if(paintHere&&divider&&!element.hasAttribute('data-ww-dashboard-divider'))element.setAttribute('data-ww-dashboard-divider','');
-   else if((!paintHere||!divider)&&element.hasAttribute('data-ww-dashboard-divider'))element.removeAttribute('data-ww-dashboard-divider');
+   const paintHere=(refinedPage||Boolean(element.closest('[data-ww-auth-dialog]')))&&!element.closest(REFINED_BORDER_EXCLUSIONS);
+   const dividerPaint=paintHere&&divider;
+   if(dividerPaint!==element.hasAttribute('data-ww-dashboard-divider')){
+    pause(element);if(dividerPaint)element.setAttribute('data-ww-dashboard-divider','');else element.removeAttribute('data-ww-dashboard-divider');
+   }
    const semantic=/(?:^|\s)(?:\S*:)?border-(?:red|rose|green|emerald|blue|sky|amber|yellow|orange|destructive|success|warning)(?:-|\s|$)/.test(element.className);
    for(const side of SIDES){
     const border=borders.find(border=>border.side===side);
-    const visible=Boolean(border&&border.width>0&&border.kind!=="none"&&border.kind!=="hidden");
+    const visible=Boolean(border&&border.width>0&&border.kind!=='none'&&border.kind!=='hidden');
     const paint=Boolean(paintHere&&visible&&border&&isNeutralInterfaceBorder(border.color));
-    const attribute=`data-ww-dashboard-border-${side}`;
-    if(paint&&!element.hasAttribute(attribute))element.setAttribute(attribute,"");
-    else if(!paint&&element.hasAttribute(attribute))element.removeAttribute(attribute);
-    if(!semantic&&visible&&border&&isDarkNeutralBorder(border.color))element.setAttribute(`data-ww-soft-border-${side}`,"");
+    const attribute='data-ww-dashboard-border-'+side;
+    if(paint!==element.hasAttribute(attribute)){
+     pause(element);if(paint)element.setAttribute(attribute,'');else element.removeAttribute(attribute);
+    }
+    if(!semantic&&visible&&border&&isDarkNeutralBorder(border.color)){
+     pause(element);element.setAttribute('data-ww-soft-border-'+side,'');
+    }
    }
   }
  }finally{
-  if(refining){
-   measurementRoot.removeAttribute("data-ww-border-measuring");
-   void getComputedStyle(measurementRoot).borderTopColor;
-   measurementRoot.removeAttribute("data-ww-border-measuring-quiet");
-  }
+  for(const element of measuring)element.removeAttribute('data-ww-border-measuring');
+  const first=quiet.values().next().value;
+  if(first)void getComputedStyle(first).borderTopColor;
+  for(const element of quiet)element.removeAttribute('data-ww-border-measuring-quiet');
  }
 }
 

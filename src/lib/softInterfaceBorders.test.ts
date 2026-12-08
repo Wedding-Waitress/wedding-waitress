@@ -66,7 +66,7 @@ it('keeps a subtree border refresh from invalidating the full dashboard',()=>{
  }finally{document.body.removeAttribute('data-ww-dashboard-stage-two');}
 });
 
-it('batches sibling row border mutations into one shared subtree measurement',async()=>{
+it('batches sibling mutations without invalidating their shared parent or unchanged neighbours',async()=>{
  document.body.setAttribute('data-ww-dashboard-stage-two','');
  document.body.innerHTML='<div id="root"><section id="rows"><div id="left" style="border:1px solid black"></div><div id="right" style="border:1px solid black"></div><div id="unchanged" style="border:1px solid black"></div></section></div>';
  const stop=startSoftInterfaceBorders(),records:MutationRecord[]=[];
@@ -77,7 +77,7 @@ it('batches sibling row border mutations into one shared subtree measurement',as
  document.getElementById('right')!.style.borderWidth='2px';
  const frame=()=>new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
  await frame();await frame();
- expect(records.filter(record=>record.oldValue===null).map(record=>(record.target as Element).id)).toEqual(['rows']);
+ expect(records.filter(record=>record.oldValue===null).map(record=>(record.target as Element).id)).toEqual(['left','right']);
  expect(styles.mock.calls.some(([element])=>element.id==='unchanged')).toBe(false);
  styles.mockRestore();
  observer.disconnect();stop();document.body.removeAttribute('data-ww-dashboard-stage-two');

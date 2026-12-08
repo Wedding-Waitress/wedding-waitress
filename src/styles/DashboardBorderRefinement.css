@@ -2,24 +2,24 @@
    border observer; ordinary attribute selectors avoid full-page @scope work. */
 @layer ww-soft-interface-borders {
   @media screen {
-    [data-ww-border-measuring-quiet], [data-ww-border-measuring-quiet] * { transition:none !important; }
-    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-border-top])[data-ww-dashboard-border-top]:not([data-ww-border-measuring], [data-ww-border-measuring] *),
-    :is([data-ww-auth-dialog],[data-ww-auth-dialog] *)[data-ww-dashboard-border-top]:not([data-ww-border-measuring], [data-ww-border-measuring] *) {
+    [data-ww-border-measuring-quiet] { transition:none !important; }
+    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-border-top])[data-ww-dashboard-border-top]:not([data-ww-border-measuring]),
+    :is([data-ww-auth-dialog],[data-ww-auth-dialog] *)[data-ww-dashboard-border-top]:not([data-ww-border-measuring]) {
       border-top-color:#aca4a1 !important;
     }
-    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-border-right])[data-ww-dashboard-border-right]:not([data-ww-border-measuring], [data-ww-border-measuring] *),
-    :is([data-ww-auth-dialog],[data-ww-auth-dialog] *)[data-ww-dashboard-border-right]:not([data-ww-border-measuring], [data-ww-border-measuring] *) {
+    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-border-right])[data-ww-dashboard-border-right]:not([data-ww-border-measuring]),
+    :is([data-ww-auth-dialog],[data-ww-auth-dialog] *)[data-ww-dashboard-border-right]:not([data-ww-border-measuring]) {
       border-right-color:#aca4a1 !important;
     }
-    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-border-bottom])[data-ww-dashboard-border-bottom]:not([data-ww-border-measuring], [data-ww-border-measuring] *),
-    :is([data-ww-auth-dialog],[data-ww-auth-dialog] *)[data-ww-dashboard-border-bottom]:not([data-ww-border-measuring], [data-ww-border-measuring] *) {
+    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-border-bottom])[data-ww-dashboard-border-bottom]:not([data-ww-border-measuring]),
+    :is([data-ww-auth-dialog],[data-ww-auth-dialog] *)[data-ww-dashboard-border-bottom]:not([data-ww-border-measuring]) {
       border-bottom-color:#aca4a1 !important;
     }
-    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-border-left])[data-ww-dashboard-border-left]:not([data-ww-border-measuring], [data-ww-border-measuring] *),
-    :is([data-ww-auth-dialog],[data-ww-auth-dialog] *)[data-ww-dashboard-border-left]:not([data-ww-border-measuring], [data-ww-border-measuring] *) {
+    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-border-left])[data-ww-dashboard-border-left]:not([data-ww-border-measuring]),
+    :is([data-ww-auth-dialog],[data-ww-auth-dialog] *)[data-ww-dashboard-border-left]:not([data-ww-border-measuring]) {
       border-left-color:#aca4a1 !important;
     }
-    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-divider])[data-ww-dashboard-divider]:not([data-ww-border-measuring], [data-ww-border-measuring] *) {
+    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-divider])[data-ww-dashboard-divider]:not([data-ww-border-measuring]) {
       background-color:#aca4a1 !important;
     }
   }
