@@ -36,9 +36,12 @@ function isNeutralInterfaceBorder(color:string){
   ||(r>=g&&g>=b&&r-b>=10&&r-b<110&&g>=r*0.45&&r<245));
 }
 
-export function updateSoftInterfaceBorders(scope:ParentNode=document.body) {
- const elements=Array.from(scope.querySelectorAll<HTMLElement>("*"));
- if(scope instanceof HTMLElement)elements.unshift(scope);
+export function updateSoftInterfaceBorders(scope:ParentNode=document.body,changedScopes?:readonly ParentNode[]) {
+ const elements=[...new Set((changedScopes??[scope]).flatMap(root=>{
+  const nodes=Array.from(root.querySelectorAll<HTMLElement>("*"));
+  if(root instanceof HTMLElement)nodes.unshift(root);
+  return nodes;
+ }))];
  const refinedPage=document.body.hasAttribute("data-ww-dashboard-stage-two")
   ||document.body.getAttribute("data-ww-tables-reference")==="guided-setup";
  const refining=refinedPage||Boolean(document.querySelector("[data-ww-auth-dialog]"));
@@ -47,7 +50,8 @@ export function updateSoftInterfaceBorders(scope:ParentNode=document.body) {
   if(!(element instanceof HTMLElement)||!(element.closest("#root")||element.closest(PORTALS))||!rendered(element))return false;
   // Locked Guest List rows use borderless text/cell wrappers. Keep measuring
   // the row outline, actual controls, badges, and every explicit border hook.
-  const row=element.closest('.ww-guest-list-page tr[data-guest-id]');
+  const row=element.closest('.ww-guest-list-page [data-guest-id]');
+  if(row&&element!==row&&element.closest('[data-tone],[data-stage-two-rsvp],[data-record-action-pair],[role="checkbox"],[role="radio"]'))return false;
   return !row||element===row||element.matches('button,input,textarea,select,[role="combobox"],[class*="border"],[class*="badge" i],[class*="pill" i],[style*="border"]');
  });
  if(!candidates.length)return;
@@ -96,7 +100,7 @@ export function startSoftInterfaceBorders(){
   // Separate subtree passes would each force style resolution after the last writes.
   let common=scopes[0] instanceof Element?scopes[0]:null;
   while(common&&!scopes.every(scope=>common!.contains(scope as Node)))common=common.parentElement;
-  if(common&&common!==document.body&&common.id!=="root")updateSoftInterfaceBorders(common);
+  if(common)updateSoftInterfaceBorders(common,scopes);
   else for(const scope of scopes)updateSoftInterfaceBorders(scope);
  };
  const schedule=(scope:ParentNode=document.body)=>{if(stopped)return;pending.add(scope);if(!frame)frame=requestAnimationFrame(flush);};

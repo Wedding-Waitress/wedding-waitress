@@ -68,8 +68,9 @@ it('keeps a subtree border refresh from invalidating the full dashboard',()=>{
 
 it('batches sibling row border mutations into one shared subtree measurement',async()=>{
  document.body.setAttribute('data-ww-dashboard-stage-two','');
- document.body.innerHTML='<div id="root"><section id="rows"><div id="left" style="border:1px solid black"></div><div id="right" style="border:1px solid black"></div></section></div>';
+ document.body.innerHTML='<div id="root"><section id="rows"><div id="left" style="border:1px solid black"></div><div id="right" style="border:1px solid black"></div><div id="unchanged" style="border:1px solid black"></div></section></div>';
  const stop=startSoftInterfaceBorders(),records:MutationRecord[]=[];
+ const styles=vi.spyOn(window,'getComputedStyle');
  const observer=new MutationObserver(changes=>records.push(...changes));
  observer.observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['data-ww-border-measuring-quiet']});
  document.getElementById('left')!.style.borderWidth='2px';
@@ -77,6 +78,8 @@ it('batches sibling row border mutations into one shared subtree measurement',as
  const frame=()=>new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
  await frame();await frame();
  expect(records.filter(record=>record.oldValue===null).map(record=>(record.target as Element).id)).toEqual(['rows']);
+ expect(styles.mock.calls.some(([element])=>element.id==='unchanged')).toBe(false);
+ styles.mockRestore();
  observer.disconnect();stop();document.body.removeAttribute('data-ww-dashboard-stage-two');
 });
 
