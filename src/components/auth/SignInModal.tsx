@@ -1,3 +1,4 @@
+import '@/styles/DashboardBorderRefinement.css';
 import { useAuthDialogViewport, preventMobileDialogAutofocus } from './useAuthDialogViewport';
 import { PublicCopy } from '@/i18n/PublicCopy';
 /**
@@ -282,7 +283,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent ref={dialogRef} onOpenAutoFocus={preventMobileDialogAutofocus}
+      <DialogContent data-ww-auth-dialog ref={dialogRef} onOpenAutoFocus={preventMobileDialogAutofocus}
         className={styles.dialog}
         overlayClassName="bg-black/75"
         onPointerDownOutside={(e) => e.preventDefault()}

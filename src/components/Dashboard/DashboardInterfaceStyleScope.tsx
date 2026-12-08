@@ -6,6 +6,7 @@ import '@/styles/DashboardRefinements.css';
 import '@/styles/DashboardInterface.css';
 import '@/styles/DashboardTablesReference.css';
 import '@/styles/DashboardDetailRefinements.css';
+import '@/styles/DashboardBorderRefinement.css';
 
 const TABLES_REFERENCE_TABS = new Set([
   'my-events', 'dashboard', 'table-list', 'guest-list', 'qr-code', 'signage',

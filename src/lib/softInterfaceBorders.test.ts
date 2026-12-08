@@ -25,3 +25,27 @@ describe('existing dark interface border normalization',()=>{
   expect(button.hasAttribute('data-ww-soft-border-top')).toBe(false);
  });
 });
+
+describe('approved dashboard border paint boundaries',()=>{
+ afterEach(()=>{document.body.removeAttribute('data-ww-dashboard-stage-two');});
+ it('annotates only visible neutral sides without changing author widths or hidden dividers',()=>{
+  document.body.setAttribute('data-ww-dashboard-stage-two','');
+  document.body.innerHTML='<div id="root"><div id="panel" style="border:2px solid rgb(47,27,20);border-bottom-color:transparent"></div><div id="gold" style="border:1px solid rgb(205,185,158)"></div><div data-print-mirror-document><div id="paper" style="border:1px solid rgb(47,27,20)"></div></div><input id="error" aria-invalid="true" style="border:1px solid red"/></div>';
+  updateSoftInterfaceBorders();
+  expect(document.getElementById('panel')).toHaveAttribute('data-ww-dashboard-border-top');
+  expect(document.getElementById('panel')).not.toHaveAttribute('data-ww-dashboard-border-bottom');
+  expect(document.getElementById('panel')?.style.borderTopWidth).toBe('2px');
+  expect(document.getElementById('gold')).toHaveAttribute('data-ww-dashboard-border-top');
+  for(const id of ['paper','error'])expect(document.getElementById(id)).not.toHaveAttribute('data-ww-dashboard-border-top');
+  expect(document.body).not.toHaveAttribute('data-ww-border-measuring');
+  expect(document.body).not.toHaveAttribute('data-ww-border-measuring-quiet');
+ });
+ it('keeps public page borders unchanged while including the explicitly marked sign-in dialog',()=>{
+  document.body.innerHTML='<div id="root"><div id="public" style="border:1px solid rgb(47,27,20)"></div></div><div role="dialog" data-ww-auth-dialog><input id="auth" style="border:1px solid rgb(47,27,20)"/></div>';
+  updateSoftInterfaceBorders();
+  expect(document.getElementById('public')).not.toHaveAttribute('data-ww-dashboard-border-top');
+  expect(document.getElementById('auth')).toHaveAttribute('data-ww-dashboard-border-top');
+  document.getElementById('auth')!.style.borderColor='transparent';updateSoftInterfaceBorders();
+  expect(document.getElementById('auth')).not.toHaveAttribute('data-ww-dashboard-border-top');
+ });
+});

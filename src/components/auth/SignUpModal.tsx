@@ -1,3 +1,4 @@
+import '@/styles/DashboardBorderRefinement.css';
 import { useAuthDialogViewport, preventMobileDialogAutofocus } from './useAuthDialogViewport';
 import {useTranslation} from 'react-i18next';
 import {signupCountryOptions,resolveSignupCountry} from '@/lib/signupCountries';
@@ -218,7 +219,7 @@ export const SignUpModal: React.FC<SignUpModalProps> = ({ children, selectedPlan
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent ref={dialogRef} onOpenAutoFocus={preventMobileDialogAutofocus} className={styles.dialog} overlayClassName="bg-black/75" onEscapeKeyDown={(event) => { if (loading) event.preventDefault(); }}>
+      <DialogContent data-ww-auth-dialog ref={dialogRef} onOpenAutoFocus={preventMobileDialogAutofocus} className={styles.dialog} overlayClassName="bg-black/75" onEscapeKeyDown={(event) => { if (loading) event.preventDefault(); }}>
         {step === 'form' ? (
           <>
             <AuthModalHeader icon={UserPlus} title="Create your free account" description="" signUpReassurance={!PRELAUNCH_SIGNUP_HOLD} selectedPlan={selectedPlan?.name} />
