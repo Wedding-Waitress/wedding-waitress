@@ -1,3 +1,4 @@
+import { createRenderedInterfaceFilter } from "./renderedInterfaceFilter";
 /** Normalize existing dark interface outlines, including page-specific CSS and
  * portalled controls. Do not introduce borders or alter document/artwork output. */
 export const SOFT_BORDER_EXCLUSIONS = [
@@ -41,10 +42,12 @@ export function updateSoftInterfaceBorders(scope:ParentNode=document.body) {
  const refinedPage=document.body.hasAttribute("data-ww-dashboard-stage-two")
   ||document.body.getAttribute("data-ww-tables-reference")==="guided-setup";
  const refining=refinedPage||Boolean(document.querySelector("[data-ww-auth-dialog]"));
+ const rendered=createRenderedInterfaceFilter();
+ const candidates=elements.filter(element=>element instanceof HTMLElement&&(element.closest("#root")||element.closest(PORTALS))&&rendered(element));
+ if(!candidates.length)return;
  const measurementRoot=scope instanceof HTMLElement?scope:document.body;
  if(refining){measurementRoot.setAttribute("data-ww-border-measuring-quiet","");measurementRoot.setAttribute("data-ww-border-measuring","");}
  try{
-  const candidates=elements.filter(element=>element instanceof HTMLElement&&(element.closest("#root")||element.closest(PORTALS)));
   // Batch removals, then all style reads, then all writes. Interleaving writes
   // with getComputedStyle forced a new style calculation for every guest cell.
   for(const element of candidates)for(const side of SIDES)element.removeAttribute(`data-ww-soft-border-${side}`);
@@ -87,7 +90,7 @@ export function startSoftInterfaceBorders(){
   // Separate subtree passes would each force style resolution after the last writes.
   let common=scopes[0] instanceof Element?scopes[0]:null;
   while(common&&!scopes.every(scope=>common!.contains(scope as Node)))common=common.parentElement;
-  if(common)updateSoftInterfaceBorders(common);
+  if(common&&common!==document.body&&common.id!=="root")updateSoftInterfaceBorders(common);
   else for(const scope of scopes)updateSoftInterfaceBorders(scope);
  };
  const schedule=(scope:ParentNode=document.body)=>{if(stopped)return;pending.add(scope);if(!frame)frame=requestAnimationFrame(flush);};

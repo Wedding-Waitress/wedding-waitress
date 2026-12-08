@@ -198,6 +198,7 @@ describe("app-owned typography normalization", () => {
     const stop = startAppOwnedTypographyNormalization();
     const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     await frame(); await frame();
+    const section = document.createElement("section"); document.getElementById("root")!.append(section);
     const log: string[] = [], originalStyle = window.getComputedStyle.bind(window), originalSet = Element.prototype.setAttribute;
     const styles = vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
       log.push("read:" + element.id); return originalStyle(element, pseudo);
@@ -206,12 +207,24 @@ describe("app-owned typography normalization", () => {
       if (name === MANROPE_14_MEDIUM_MARKER) log.push("paint:" + this.id);
       return originalSet.call(this, name, value);
     });
-    const left = renderText("font-family: Manrope; font-style: normal; font-size: 14px; font-weight: 400;"); left.id = "left";
-    const right = renderText("font-family: Manrope; font-style: normal; font-size: 14px; font-weight: 400;"); right.id = "right";
+    const left = renderText("font-family: Manrope; font-style: normal; font-size: 14px; font-weight: 400;"); left.id = "left"; section.append(left);
+    const right = renderText("font-family: Manrope; font-style: normal; font-size: 14px; font-weight: 400;"); right.id = "right"; section.append(right);
     await frame(); await frame();
     expect(log.indexOf("read:right")).toBeLessThan(log.indexOf("paint:left"));
     expect(left).toHaveAttribute(MANROPE_14_MEDIUM_MARKER); expect(right).toHaveAttribute(MANROPE_14_MEDIUM_MARKER);
     styles.mockRestore(); attributes.mockRestore(); stop();
+  });
+
+  it("normalizes a responsive branch when it becomes displayed", async () => {
+    const branch = document.createElement("section"); branch.className = "hidden"; branch.style.display = "none";
+    document.getElementById("root")!.append(branch);
+    const text = renderText("font-family: Manrope; font-style: normal; font-size: 14px; font-weight: 400;"); branch.append(text);
+    const stop = startAppOwnedTypographyNormalization();
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    await frame(); await frame(); expect(text).not.toHaveAttribute(MANROPE_14_MEDIUM_MARKER);
+    branch.style.display = "block";
+    await frame(); await frame(); expect(text).toHaveAttribute(MANROPE_14_MEDIUM_MARKER);
+    stop();
   });
 
 });

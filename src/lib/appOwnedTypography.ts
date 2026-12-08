@@ -1,3 +1,4 @@
+import { createRenderedInterfaceFilter } from "./renderedInterfaceFilter";
 export const MANROPE_14_MEDIUM_MARKER = "data-ww-manrope-14-medium";
 
 const APP_PORTAL_SELECTOR = [
@@ -82,14 +83,16 @@ export const normalizeAppOwnedTypography = (scope: ParentNode = document.body) =
     element.style.setProperty("transition", "none", "important");
   };
 
-  const previouslyMarked = candidates.filter((element) =>
+  const rendered = createRenderedInterfaceFilter();
+  const visibleCandidates = candidates.filter(rendered);
+  const previouslyMarked = visibleCandidates.filter((element) =>
     element.hasAttribute(MANROPE_14_MEDIUM_MARKER),
   );
   previouslyMarked.forEach(disableTransition);
   previouslyMarked.forEach((element) =>
     element.removeAttribute(MANROPE_14_MEDIUM_MARKER),
   );
-  const qualifying = candidates.filter(elementQualifies);
+  const qualifying = visibleCandidates.filter(elementQualifies);
   qualifying.forEach(disableTransition);
   qualifying.forEach((element) =>
     element.setAttribute(MANROPE_14_MEDIUM_MARKER, ""),
@@ -131,7 +134,7 @@ export const startAppOwnedTypographyNormalization = () => {
     const scopes = [...pendingScopes];
     let common = scopes[0] instanceof Element ? scopes[0] : null;
     while (common && !scopes.every((scope) => common!.contains(scope as Node))) common = common.parentElement;
-    if (common) normalizeAppOwnedTypography(common);
+    if (common && common !== document.body && common.id !== "root") normalizeAppOwnedTypography(common);
     else scopes.forEach((scope) => normalizeAppOwnedTypography(scope));
     pendingScopes.clear();
     observer.takeRecords();
@@ -166,7 +169,7 @@ export const startAppOwnedTypographyNormalization = () => {
         if (mutation.attributeName === "style") {
           const typography = (value: string | null) => (value ?? "")
             .split(";").map((part) => part.trim())
-            .filter((part) => /^(?:font(?:-[\w-]+)?|line-height|all|--[\w-]+)\s*:/i.test(part))
+            .filter((part) => /^(?:font(?:-[\w-]+)?|line-height|display|all|--[\w-]+)\s*:/i.test(part))
             .sort().join(";");
           if (typography(mutation.oldValue) === typography(current)) return;
         }
