@@ -51,7 +51,7 @@ export function updateSoftInterfaceBorders(scope:ParentNode=document.body) {
   const measurements=candidates.map(element=>{
    if(element.closest(SOFT_BORDER_EXCLUSIONS)||element.closest("[aria-invalid=true]"))return {element,borders:[],divider:false};
    const style=getComputedStyle(element);
-   return {element,divider:element.matches('[role=separator],.ww-stats-divider')&&isNeutralInterfaceBorder(style.backgroundColor),borders:SIDES.map(side=>({side,width:parseFloat(style.getPropertyValue(`border-${side}-width`)),kind:style.getPropertyValue(`border-${side}-style`),color:style.getPropertyValue(`border-${side}-color`)}))};
+   return {element,divider:element.matches('[role=separator],.ww-stats-divider')&&isNeutralInterfaceBorder(style.backgroundColor),borders:SIDES.map(side=>{const width=parseFloat(style.getPropertyValue(`border-${side}-width`));return width>0?{side,width,kind:style.getPropertyValue(`border-${side}-style`),color:style.getPropertyValue(`border-${side}-color`)}:{side,width,kind:'none',color:'transparent'};})};
   });
   for(const {element,borders,divider}of measurements){
    const paintHere=(refinedPage||Boolean(element.closest("[data-ww-auth-dialog]")))&&!element.closest(REFINED_BORDER_EXCLUSIONS);
@@ -100,26 +100,15 @@ export function startSoftInterfaceBorders(){
   }
  });
  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class','style','aria-invalid','data-state','data-tone','data-status']});
- const stylesObserver=new MutationObserver(records=>{
-  const changed=new Set<Element>();
-  for(const record of records){
-   const target=record.target instanceof Element?record.target:record.target.parentElement;
-   if(target)changed.add(target);
-   for(const node of [...record.addedNodes,...record.removedNodes])if(node instanceof Element)changed.add(node);
-  }
-  for(const element of changed){
-   if(element instanceof HTMLLinkElement&&element.rel==='stylesheet'){element.addEventListener('load',()=>schedule(),{once:true});schedule();}
-   else if(element instanceof HTMLStyleElement&&/\bborder(?:-(?:color|width|style|top|right|bottom|left))?\s*:/i.test(element.textContent||''))schedule();
-  }
- });
- stylesObserver.observe(document.head,{childList:true,subtree:true,characterData:true});
+ // Route chunks load their CSS before mounting. New nodes are already observed;
+ // rescanning the whole page for each head/link change starves large guest lists.
  const interaction=(event:Event)=>{if(event.target instanceof HTMLElement)schedule(event.target);};
- const resize=()=>schedule();
+ let resizeTimer:ReturnType<typeof setTimeout>|undefined;
+ const resize=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>schedule(),120);};
  for(const event of ['change'])document.addEventListener(event,interaction,true);
  window.addEventListener('resize',resize);
  updateSoftInterfaceBorders();
- void document.fonts?.ready.then(resize);
- return()=>{stopped=true;observer.disconnect();stylesObserver.disconnect();window.removeEventListener('resize',resize);
+ return()=>{stopped=true;observer.disconnect();clearTimeout(resizeTimer);window.removeEventListener('resize',resize);
   for(const event of ['change'])document.removeEventListener(event,interaction,true);
   if(frame)cancelAnimationFrame(frame);
   document.querySelectorAll<HTMLElement>('[data-ww-soft-border-top],[data-ww-soft-border-right],[data-ww-soft-border-bottom],[data-ww-soft-border-left],[data-ww-dashboard-border-top],[data-ww-dashboard-border-right],[data-ww-dashboard-border-bottom],[data-ww-dashboard-border-left],[data-ww-dashboard-divider]').forEach(element=>{element.removeAttribute('data-ww-dashboard-divider');SIDES.forEach(side=>{element.removeAttribute(`data-ww-soft-border-${side}`);element.removeAttribute(`data-ww-dashboard-border-${side}`);});});
