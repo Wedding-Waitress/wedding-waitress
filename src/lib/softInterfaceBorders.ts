@@ -43,7 +43,13 @@ export function updateSoftInterfaceBorders(scope:ParentNode=document.body) {
   ||document.body.getAttribute("data-ww-tables-reference")==="guided-setup";
  const refining=refinedPage||Boolean(document.querySelector("[data-ww-auth-dialog]"));
  const rendered=createRenderedInterfaceFilter();
- const candidates=elements.filter(element=>element instanceof HTMLElement&&(element.closest("#root")||element.closest(PORTALS))&&rendered(element));
+ const candidates=elements.filter(element=>{
+  if(!(element instanceof HTMLElement)||!(element.closest("#root")||element.closest(PORTALS))||!rendered(element))return false;
+  // Locked Guest List rows use borderless text/cell wrappers. Keep measuring
+  // the row outline, actual controls, badges, and every explicit border hook.
+  const row=element.closest('.ww-guest-list-page tr[data-guest-id]');
+  return !row||element===row||element.matches('button,input,textarea,select,[role="combobox"],[class*="border"],[class*="badge" i],[class*="pill" i],[style*="border"]');
+ });
  if(!candidates.length)return;
  const measurementRoot=scope instanceof HTMLElement?scope:document.body;
  if(refining){measurementRoot.setAttribute("data-ww-border-measuring-quiet","");measurementRoot.setAttribute("data-ww-border-measuring","");}

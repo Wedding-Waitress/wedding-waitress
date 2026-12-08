@@ -1,4 +1,4 @@
-import {afterEach,describe,it,expect} from 'vitest';
+import {afterEach,describe,it,expect,vi} from 'vitest';
 import {isDarkNeutralBorder,updateSoftInterfaceBorders,startSoftInterfaceBorders} from './softInterfaceBorders';
 afterEach(()=>{document.body.innerHTML='';});
 describe('existing dark interface border normalization',()=>{
@@ -78,4 +78,15 @@ it('batches sibling row border mutations into one shared subtree measurement',as
  await frame();await frame();
  expect(records.filter(record=>record.oldValue===null).map(record=>(record.target as Element).id)).toEqual(['rows']);
  observer.disconnect();stop();document.body.removeAttribute('data-ww-dashboard-stage-two');
+});
+
+it('avoids style queries for borderless guest-row text while retaining outlined controls',()=>{
+ document.body.setAttribute('data-ww-dashboard-stage-two','');
+ document.body.innerHTML='<div id="root"><div class="ww-guest-list-page"><table><tbody><tr data-guest-id="fixture"><td><span id="text">Guest</span><button id="button" style="border:1px solid black">Edit</button><span id="badge" class="border" style="border:1px solid black">Detail</span></td></tr></tbody></table></div></div>';
+ const styles=vi.spyOn(window,'getComputedStyle');
+ updateSoftInterfaceBorders();
+ expect(styles.mock.calls.some(([element])=>element.id==='text')).toBe(false);
+ expect(document.getElementById('button')).toHaveAttribute('data-ww-dashboard-border-top');
+ expect(document.getElementById('badge')).toHaveAttribute('data-ww-dashboard-border-top');
+ styles.mockRestore();document.body.removeAttribute('data-ww-dashboard-stage-two');
 });

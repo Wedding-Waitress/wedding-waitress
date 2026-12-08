@@ -216,7 +216,7 @@ describe("app-owned typography normalization", () => {
   });
 
   it("normalizes a responsive branch when it becomes displayed", async () => {
-    const branch = document.createElement("section"); branch.className = "hidden"; branch.style.display = "none";
+    const branch = document.createElement("section"); branch.className = "hidden lg:block"; branch.style.display = "none";
     document.getElementById("root")!.append(branch);
     const text = renderText("font-family: Manrope; font-style: normal; font-size: 14px; font-weight: 400;"); branch.append(text);
     const stop = startAppOwnedTypographyNormalization();
@@ -225,6 +225,15 @@ describe("app-owned typography normalization", () => {
     branch.style.display = "block";
     await frame(); await frame(); expect(text).toHaveAttribute(MANROPE_14_MEDIUM_MARKER);
     stop();
+  });
+
+  it("retains the Guest List font contract while honoring explicit font overrides", () => {
+    const root = document.getElementById("root")!;
+    root.innerHTML = '<div class="ww-guest-list-page"><span id="fixed">Guest</span><span id="override" style="font-family:Manrope;font-style:normal;font-size:14px;font-weight:400">Custom</span></div>';
+    const styles = vi.spyOn(window,"getComputedStyle"); normalizeAppOwnedTypography();
+    expect(styles.mock.calls.some(([element])=>element.id==='fixed')).toBe(false);
+    expect(document.getElementById("override")).toHaveAttribute(MANROPE_14_MEDIUM_MARKER);
+    styles.mockRestore();
   });
 
 });

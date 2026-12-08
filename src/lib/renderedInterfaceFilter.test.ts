@@ -15,10 +15,17 @@ describe('rendered interface branches',()=>{
   expect(createRenderedInterfaceFilter()(document.querySelector('span')!)).toBe(true);
  });
  it('re-evaluates display changes and respects an outer hidden ancestor',()=>{
-  document.body.innerHTML='<section hidden style="display:none"><div class="hidden" style="display:block"><span>Text</span></div></section>';
+  document.body.innerHTML='<section class="hidden lg:block" style="display:none"><div class="hidden lg:block" style="display:block"><span>Text</span></div></section>';
   expect(createRenderedInterfaceFilter()(document.querySelector('span')!)).toBe(false);
   document.querySelector('section')!.removeAttribute('hidden');
   document.querySelector('section')!.style.display='block';
   expect(createRenderedInterfaceFilter()(document.querySelector('span')!)).toBe(true);
  });
+ it('preserves normalization for hover menus and hidden document outputs',()=>{
+  document.body.innerHTML='<div class="hidden group-hover:block"><span id="menu">Menu</span></div><div data-print-mirror-document class="hidden lg:block" style="display:none"><span id="paper">Paper</span></div>';
+  const rendered=createRenderedInterfaceFilter();
+  expect(rendered(document.getElementById('menu')!)).toBe(true);
+  expect(rendered(document.getElementById('paper')!)).toBe(true);
+ });
+
 });
