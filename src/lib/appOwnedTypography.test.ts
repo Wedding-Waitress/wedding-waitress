@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MANROPE_14_MEDIUM_MARKER,
   isManrope14Regular,
@@ -160,4 +160,22 @@ describe("app-owned typography normalization", () => {
     expect(text).not.toHaveAttribute(MANROPE_14_MEDIUM_MARKER);
     stop();
   });
+  it("ignores popup scroll-lock styles while preserving font updates", async () => {
+    const text = renderText("font-family: Manrope; font-style: normal; font-size: 14px; font-weight: 400;");
+    const stop = startAppOwnedTypographyNormalization();
+    const frame = () => new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+    await frame(); await frame();
+    const computed = vi.spyOn(window, "getComputedStyle");
+    document.body.style.pointerEvents = "none";
+    document.body.style.overflow = "hidden";
+    await frame(); await frame();
+    expect(computed).not.toHaveBeenCalled();
+    expect(text).toHaveAttribute(MANROPE_14_MEDIUM_MARKER);
+    text.style.fontSize = "16px";
+    await frame(); await frame();
+    expect(text).not.toHaveAttribute(MANROPE_14_MEDIUM_MARKER);
+    computed.mockRestore(); stop();
+    document.body.removeAttribute("style");
+  });
+
 });

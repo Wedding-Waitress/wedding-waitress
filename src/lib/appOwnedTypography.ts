@@ -118,6 +118,7 @@ export const startAppOwnedTypographyNormalization = () => {
     observer.observe(document.body, {
       attributes: true,
       attributeFilter: ["class", "style"],
+      attributeOldValue: true,
       childList: true,
       characterData: true,
       subtree: true,
@@ -144,7 +145,20 @@ export const startAppOwnedTypographyNormalization = () => {
         mutation.target.nodeType === Node.TEXT_NODE
           ? mutation.target.parentElement
           : mutation.target;
-      if (target instanceof Element) schedule(target);
+      if (!(target instanceof Element)) return;
+      if (mutation.type === "attributes") {
+        const current = target.getAttribute(mutation.attributeName!);
+        if (mutation.oldValue === current) return;
+        // Popup scroll locking and positioning do not change text typography.
+        if (mutation.attributeName === "style") {
+          const typography = (value: string | null) => (value ?? "")
+            .split(";").map((part) => part.trim())
+            .filter((part) => /^(?:font(?:-[\w-]+)?|line-height|all|--[\w-]+)\s*:/i.test(part))
+            .sort().join(";");
+          if (typography(mutation.oldValue) === typography(current)) return;
+        }
+      }
+      schedule(target);
     });
   });
 
