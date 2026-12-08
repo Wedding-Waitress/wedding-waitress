@@ -2208,7 +2208,7 @@ export const GuestListTable: React.FC<GuestListTableProps> = ({
                   <UserPlus size={16} strokeWidth={1.8} aria-hidden="true" />
                   + Add Guest
                 </Button>
-            <DropdownMenu>
+            <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <button
                   data-tone="inverse" className="ww-guest-toolbar-button inline-flex items-center gap-2 h-7 px-2.5 text-xs font-medium border-2 border-green-500 rounded-full text-green-600 bg-background hover:bg-green-50 transition-colors disabled:opacity-50 disabled:pointer-events-none"
@@ -2234,7 +2234,7 @@ export const GuestListTable: React.FC<GuestListTableProps> = ({
             </DropdownMenu>
 
             <div className="ww-guest-csv-control">
-            <DropdownMenu>
+            <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <button
                   data-tone="inverse" className="ww-guest-toolbar-button inline-flex items-center gap-2 h-7 px-2.5 text-xs font-medium border-2 border-green-500 rounded-full text-green-600 bg-background hover:bg-green-50 transition-colors disabled:opacity-50 disabled:pointer-events-none"
