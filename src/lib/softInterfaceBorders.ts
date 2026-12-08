@@ -60,6 +60,8 @@ export function updateSoftInterfaceBorders(scope:ParentNode=document.body,change
   // Override only an already-painted element, never its unchanged descendants.
   // New guest rows have no markers yet and need no measurement override at all.
   for(const element of candidates){
+   // Read the final author border, not an in-flight zero-width transition.
+   if(refining&&!element.closest(SOFT_BORDER_EXCLUSIONS)&&!element.closest('[aria-invalid=true]'))pause(element);
    if(refining&&(element.hasAttribute('data-ww-dashboard-divider')||SIDES.some(side=>element.hasAttribute('data-ww-dashboard-border-'+side)||element.hasAttribute('data-ww-soft-border-'+side)))){
     pause(element);element.setAttribute('data-ww-border-measuring','');measuring.add(element);
    }
