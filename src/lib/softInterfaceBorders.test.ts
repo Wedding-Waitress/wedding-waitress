@@ -49,3 +49,19 @@ describe('approved dashboard border paint boundaries',()=>{
   expect(document.getElementById('auth')).not.toHaveAttribute('data-ww-dashboard-border-top');
  });
 });
+
+it('keeps a subtree border refresh from invalidating the full dashboard',()=>{
+ document.body.setAttribute('data-ww-dashboard-stage-two','');
+ try{
+  document.body.innerHTML='<div id="root"><div id="other" style="border:1px solid rgb(47,27,20)"></div><section id="changed"><button style="border:1px solid rgb(47,27,20)">Edit</button></section></div>';
+  const observer=new MutationObserver(()=>{});observer.observe(document.body,{attributes:true});
+  const changed=document.getElementById('changed')!;
+  updateSoftInterfaceBorders(changed);
+  expect(observer.takeRecords()).toHaveLength(0);
+  expect(changed).not.toHaveAttribute('data-ww-border-measuring');
+  expect(changed).not.toHaveAttribute('data-ww-border-measuring-quiet');
+  expect(changed.querySelector('button')).toHaveAttribute('data-ww-dashboard-border-top');
+  expect(document.getElementById('other')).not.toHaveAttribute('data-ww-dashboard-border-top');
+  observer.disconnect();
+ }finally{document.body.removeAttribute('data-ww-dashboard-stage-two');}
+});

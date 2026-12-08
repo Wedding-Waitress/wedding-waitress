@@ -34,42 +34,41 @@ function isNeutralInterfaceBorder(color:string){
 }
 
 export function updateSoftInterfaceBorders(scope:ParentNode=document.body) {
- const elements=Array.from(scope.querySelectorAll<HTMLElement>('*'));
+ const elements=Array.from(scope.querySelectorAll<HTMLElement>("*"));
  if(scope instanceof HTMLElement)elements.unshift(scope);
- const refinedPage=document.body.hasAttribute('data-ww-dashboard-stage-two')
-  ||document.body.getAttribute('data-ww-tables-reference')==='guided-setup';
- const refining=refinedPage||Boolean(document.querySelector('[data-ww-auth-dialog]'));
- // Read author borders underneath the paint-only refinement, including hidden sides.
- // Restore the final paint before resuming transitions to avoid a measurement flash.
- if(refining){document.body.setAttribute('data-ww-border-measuring-quiet','');document.body.setAttribute('data-ww-border-measuring','');}
+ const refinedPage=document.body.hasAttribute("data-ww-dashboard-stage-two")
+  ||document.body.getAttribute("data-ww-tables-reference")==="guided-setup";
+ const refining=refinedPage||Boolean(document.querySelector("[data-ww-auth-dialog]"));
+ const measurementRoot=scope instanceof HTMLElement?scope:document.body;
+ if(refining){measurementRoot.setAttribute("data-ww-border-measuring-quiet","");measurementRoot.setAttribute("data-ww-border-measuring","");}
  try{
- for(const element of elements){
-  if(!(element instanceof HTMLElement)||(!element.closest('#root')&&!element.closest(PORTALS)))continue;
-  // Remove our screen-only annotations before measuring the current author CSS.
-  for(const side of SIDES){element.removeAttribute(`data-ww-soft-border-${side}`);element.removeAttribute(`data-ww-dashboard-border-${side}`);}
-  if(element.closest(SOFT_BORDER_EXCLUSIONS))continue;
-  // Some neutral cards (including the six budget totals) carry semantic tone
-  // metadata. Judge the actual border color, while preserving invalid controls.
-  if(element.closest('[aria-invalid="true"]'))continue;
-
-  const style=getComputedStyle(element);
-  // Snapshot all sides before annotations change the computed style object.
-  const borders=SIDES.map(side=>({side,width:parseFloat(style.getPropertyValue(`border-${side}-width`)),kind:style.getPropertyValue(`border-${side}-style`),color:style.getPropertyValue(`border-${side}-color`)}));
-  if(refinedPage||element.closest('[data-ww-auth-dialog]')){
-   for(const {side,width,kind,color}of borders)
-    if(width>0&&kind!=='none'&&kind!=='hidden'&&isNeutralInterfaceBorder(color))element.setAttribute(`data-ww-dashboard-border-${side}`,'');
+  const candidates=elements.filter(element=>element instanceof HTMLElement&&(element.closest("#root")||element.closest(PORTALS)));
+  // Batch removals, then all style reads, then all writes. Interleaving writes
+  // with getComputedStyle forced a new style calculation for every guest cell.
+  for(const element of candidates)for(const side of SIDES)element.removeAttribute(`data-ww-soft-border-${side}`);
+  const measurements=candidates.map(element=>{
+   if(element.closest(SOFT_BORDER_EXCLUSIONS)||element.closest("[aria-invalid=true]"))return {element,borders:[]};
+   const style=getComputedStyle(element);
+   return {element,borders:SIDES.map(side=>({side,width:parseFloat(style.getPropertyValue(`border-${side}-width`)),kind:style.getPropertyValue(`border-${side}-style`),color:style.getPropertyValue(`border-${side}-color`)}))};
+  });
+  for(const {element,borders}of measurements){
+   const paintHere=refinedPage||Boolean(element.closest("[data-ww-auth-dialog]"));
+   const semantic=/(?:^|\s)(?:\S*:)?border-(?:red|rose|green|emerald|blue|sky|amber|yellow|orange|destructive|success|warning)(?:-|\s|$)/.test(element.className);
+   for(const side of SIDES){
+    const border=borders.find(border=>border.side===side);
+    const visible=Boolean(border&&border.width>0&&border.kind!=="none"&&border.kind!=="hidden");
+    const paint=Boolean(paintHere&&visible&&border&&isNeutralInterfaceBorder(border.color));
+    const attribute=`data-ww-dashboard-border-${side}`;
+    if(paint&&!element.hasAttribute(attribute))element.setAttribute(attribute,"");
+    else if(!paint&&element.hasAttribute(attribute))element.removeAttribute(attribute);
+    if(!semantic&&visible&&border&&isDarkNeutralBorder(border.color))element.setAttribute(`data-ww-soft-border-${side}`,"");
+   }
   }
-  if(/(?:^|\s)(?:\S*:)?border-(?:red|rose|green|emerald|blue|sky|amber|yellow|orange|destructive|success|warning)(?:-|\s|$)/.test(element.className))continue;
-  for(const {side,width,kind,color} of borders){
-   if(width>0&&kind!=='none'&&kind!=='hidden'&&isDarkNeutralBorder(color))
-    element.setAttribute(`data-ww-soft-border-${side}`,'');
-  }
- }
  }finally{
   if(refining){
-   document.body.removeAttribute('data-ww-border-measuring');
-   if(elements[0])void getComputedStyle(elements[0]).borderTopColor;
-   document.body.removeAttribute('data-ww-border-measuring-quiet');
+   measurementRoot.removeAttribute("data-ww-border-measuring");
+   void getComputedStyle(measurementRoot).borderTopColor;
+   measurementRoot.removeAttribute("data-ww-border-measuring-quiet");
   }
  }
 }
