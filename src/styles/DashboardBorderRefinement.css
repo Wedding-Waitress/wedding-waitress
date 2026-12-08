@@ -20,7 +20,6 @@
       [data-ww-colour-swatch], [data-customer-colour],
       [class*="colorSwatch"], [class*="colorOption"], [class*="swatchButton"],
       [data-dashboard-sidebar], [data-sidebar="sidebar"],
-      [data-status], [data-tone], [data-stage-two-rsvp],
       [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], [role="progressbar"],
       [type="color"], [type="checkbox"], [type="radio"], [type="range"],
       [aria-invalid="true"], [class*="avatar" i], [class*="spinner" i], .animate-spin,
