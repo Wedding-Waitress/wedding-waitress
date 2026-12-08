@@ -24,6 +24,7 @@ describe("app-owned typography normalization", () => {
 
   afterEach(() => {
     document.head.querySelectorAll("style").forEach((style) => style.remove());
+    document.body.removeAttribute("data-ww-dashboard-stage-two");
   });
 
   it("changes only normal Manrope text at exactly 14px and 400", () => {
@@ -216,6 +217,7 @@ describe("app-owned typography normalization", () => {
   });
 
   it("normalizes a responsive branch when it becomes displayed", async () => {
+    document.body.setAttribute("data-ww-dashboard-stage-two", "");
     const branch = document.createElement("section"); branch.className = "hidden lg:block"; branch.style.display = "none";
     document.getElementById("root")!.append(branch);
     const text = renderText("font-family: Manrope; font-style: normal; font-size: 14px; font-weight: 400;"); branch.append(text);

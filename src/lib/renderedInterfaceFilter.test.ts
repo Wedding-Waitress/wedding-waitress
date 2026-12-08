@@ -1,6 +1,7 @@
-import {afterEach,describe,expect,it,vi} from 'vitest';
+import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {createRenderedInterfaceFilter} from './renderedInterfaceFilter';
-afterEach(()=>{vi.restoreAllMocks();document.body.innerHTML='';});
+beforeEach(()=>document.body.setAttribute('data-ww-dashboard-stage-two',''));
+afterEach(()=>{vi.restoreAllMocks();document.body.innerHTML='';document.body.removeAttribute('data-ww-dashboard-stage-two');});
 describe('rendered interface branches',()=>{
  it('measures a hidden responsive ancestor once without resolving its descendants',()=>{
   document.body.innerHTML='<section class="lg:hidden" style="display:none"><span id="a">One</span><span id="b">Two</span></section>';
@@ -32,6 +33,12 @@ describe('rendered interface branches',()=>{
   document.body.innerHTML='<div class="hidden lg:block group-hover:block" style="display:none"><span id="hover">Menu</span></div><div class="hidden lg:block print:block" style="display:none"><span id="print">Print</span></div><div hidden class="hidden lg:block" style="display:none"><span id="attribute">Panel</span></div>';
   const rendered=createRenderedInterfaceFilter();
   for(const id of ['hover','print','attribute'])expect(rendered(document.getElementById(id)!)).toBe(true);
+ });
+
+ it('leaves public and guest responsive content on the existing normalization path',()=>{
+  document.body.removeAttribute('data-ww-dashboard-stage-two');
+  document.body.innerHTML='<div class="hidden lg:block" style="display:none"><span>Guest or public content</span></div>';
+  expect(createRenderedInterfaceFilter()(document.querySelector('span')!)).toBe(true);
  });
 
 });

@@ -1,6 +1,7 @@
 /** Cache visibility only for viewport-controlled interface branches. Other hidden
  * content keeps its existing normalization, including hover menus and exports. */
 export function createRenderedInterfaceFilter() {
+  if (!document.body.hasAttribute("data-ww-dashboard-stage-two") && document.body.getAttribute("data-ww-tables-reference") !== "guided-setup") return (_element: Element) => true;
   const hidden = new Map<Element, boolean>();
   const branches = '.hidden,[class*="' + ':hidden"]';
   const responsive = /^(?:(?:max-|min-)?(?:sm|md|lg|xl|2xl)|(?:max|min)-\[[^\]]+\]):!?(?:hidden|block|inline|inline-block|flex|inline-flex|grid|inline-grid|table|table-row|table-cell|contents)$/;
