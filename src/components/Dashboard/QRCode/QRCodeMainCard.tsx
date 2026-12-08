@@ -591,8 +591,8 @@ export const QRCodeMainCard: React.FC<QRCodeMainCardProps> = ({
             {/* Accordions for Color, Shape, Logo */}
             <Accordion type="multiple" className="w-full space-y-2">
               {/* COLOR Section */}
-              <AccordionItem value="color" className="border border-primary rounded-lg bg-[#F5F0EB]/30">
-                <AccordionTrigger className="px-3 py-2 hover:no-underline !border-0 !outline-none !shadow-none !ring-0">
+              <AccordionItem data-qr-design-section value="color" className="border border-primary rounded-lg bg-[#F5F0EB]/30">
+                <AccordionTrigger data-qr-design-trigger className="px-3 py-2 hover:no-underline !border-0 !outline-none !shadow-none !ring-0">
                   <div className="flex items-center gap-[7px]">
                     <Palette strokeWidth={1.8} className="h-[17px] w-[17px] text-[#856A4C]" />
                     <span className="text-sm font-medium">Color</span>
@@ -624,8 +624,8 @@ export const QRCodeMainCard: React.FC<QRCodeMainCardProps> = ({
               </AccordionItem>
 
               {/* SHAPE Section */}
-              <AccordionItem value="shape" className="border border-primary rounded-lg bg-[#F5F0EB]/30">
-                <AccordionTrigger className="px-3 py-2 hover:no-underline !border-0 !outline-none !shadow-none !ring-0">
+              <AccordionItem data-qr-design-section value="shape" className="border border-primary rounded-lg bg-[#F5F0EB]/30">
+                <AccordionTrigger data-qr-design-trigger className="px-3 py-2 hover:no-underline !border-0 !outline-none !shadow-none !ring-0">
                   <div className="flex items-center gap-[7px]">
                     <Shapes strokeWidth={1.8} className="h-[17px] w-[17px] text-[#856A4C]" />
                     <span className="text-sm font-medium">Shape & Form</span>
@@ -713,8 +713,8 @@ export const QRCodeMainCard: React.FC<QRCodeMainCardProps> = ({
               </AccordionItem>
 
               {/* LOGO Section */}
-              <AccordionItem value="logo" className="border border-primary rounded-lg bg-[#F5F0EB]/30">
-                <AccordionTrigger className="px-3 py-2 hover:no-underline !border-0 !outline-none !shadow-none !ring-0">
+              <AccordionItem data-qr-design-section value="logo" className="border border-primary rounded-lg bg-[#F5F0EB]/30">
+                <AccordionTrigger data-qr-design-trigger className="px-3 py-2 hover:no-underline !border-0 !outline-none !shadow-none !ring-0">
                   <div className="flex items-center gap-[7px]">
                     <ImagePlus strokeWidth={1.8} className="h-[17px] w-[17px] text-[#856A4C]" />
                     <span className="text-sm font-medium">Logo</span>
@@ -1009,7 +1009,7 @@ export const QRCodeMainCard: React.FC<QRCodeMainCardProps> = ({
                                 input.click();
                               }}
                             >
-                              <Upload strokeWidth={1.8} className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
+                              <Upload data-qr-upload-icon strokeWidth={1.8} className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
                               <p className="text-xs font-medium">Upload Digital Invitation</p>
                               <p className="text-xs text-muted-foreground">PDF, JPG, or PNG</p>
                             </div>
@@ -1729,7 +1729,7 @@ export const QRCodeMainCard: React.FC<QRCodeMainCardProps> = ({
                                 input.click();
                               }}
                             >
-                              <Upload strokeWidth={1.8} className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
+                              <Upload data-qr-upload-icon strokeWidth={1.8} className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
                               <p className="text-xs font-medium">Upload Wedding Menu</p>
                               <p className="text-xs text-muted-foreground">PDF, JPG, or PNG</p>
                             </div>

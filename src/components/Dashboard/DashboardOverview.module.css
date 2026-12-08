@@ -147,3 +147,10 @@
   border-radius: 8px !important;
   font-family: 'Segoe UI', Arial, sans-serif !important;
 }
+
+/* Budget Planner exposed page background only. */
+@layer dashboard-stage-two {
+  :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface {
+    background-color: #FAE1D1 !important;
+  }
+}

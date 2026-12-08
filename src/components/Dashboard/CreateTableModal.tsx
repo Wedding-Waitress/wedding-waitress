@@ -369,7 +369,7 @@ export const CreateTableModal: React.FC<CreateTableModalProps> = ({
         side="right"
         className={`ww-table-panel w-full sm:max-w-3xl flex flex-col overflow-hidden p-6 mobile-scroll-container ${eventDrawerStyles.drawer} ${tableDrawerStyles.drawer}`}
       >
-        <SheetHeader className={`max-lg:pt-6 lg:pr-12 text-left space-y-0 ${eventDrawerStyles.header} ${tableDrawerStyles.header}`}>
+        <SheetHeader data-dashboard-editor-heading className={`max-lg:pt-6 lg:pr-12 text-left space-y-0 ${eventDrawerStyles.header} ${tableDrawerStyles.header}`}>
           <SheetTitle className={`text-xl sm:text-2xl font-semibold tracking-[-0.012em] leading-tight text-white flex items-center gap-2 ${eventDrawerStyles.title} ${tableDrawerStyles.title}`}>
             {editingTable
               ? <Pencil size={18} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />
@@ -615,7 +615,7 @@ export const CreateTableModal: React.FC<CreateTableModalProps> = ({
           )}
         </div>
 
-        <div className={`py-4 border-t max-lg:sticky max-lg:bottom-0 max-lg:grid max-lg:grid-cols-2 max-lg:gap-3 lg:flex lg:justify-end lg:gap-3 ${eventDrawerStyles.footer}`}>
+        <div data-dashboard-editor-actions className={`py-4 border-t max-lg:sticky max-lg:bottom-0 max-lg:grid max-lg:grid-cols-2 max-lg:gap-3 lg:flex lg:justify-end lg:gap-3 ${eventDrawerStyles.footer}`}>
           <Button
             variant="default"
             size="xs"

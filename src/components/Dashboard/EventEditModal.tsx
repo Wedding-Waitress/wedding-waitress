@@ -564,7 +564,7 @@ export const EventEditModal: React.FC<EventEditModalProps> = ({
   );
 
   const renderHeader = () => (
-    <SheetHeader className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 items-center max-lg:pt-8 max-lg:gap-5 lg:pr-12 px-6 pt-6">
+    <SheetHeader data-dashboard-editor-heading className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 items-center max-lg:pt-8 max-lg:gap-5 lg:pr-12 px-6 pt-6">
       <SheetTitle className="text-xl lg:text-2xl font-medium text-primary whitespace-nowrap w-full lg:w-auto">Edit Event</SheetTitle>
       <div className="flex-1 w-full max-w-full lg:max-w-[75%] max-lg:px-3">
         <Input
@@ -580,7 +580,7 @@ export const EventEditModal: React.FC<EventEditModalProps> = ({
   if (isMobile) {
     if (!isOpen) return null;
     return ReactDOM.createPortal(
-      <div role="dialog" aria-modal="true" className={`ww-create-event-panel ${styles.drawer} ${compactControls ? controls.root : ''}`} style={{
+      <div role="dialog" aria-modal="true" data-event-edit-panel className={`ww-create-event-panel ${styles.drawer} ${compactControls ? controls.root : ''}`} style={{
         position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
         width: '100%', height: '100dvh', zIndex: 9999,
         background: 'white', display: 'flex', flexDirection: 'column', overflow: 'hidden',
@@ -594,7 +594,7 @@ export const EventEditModal: React.FC<EventEditModalProps> = ({
           <X className="h-4 w-4 text-primary" strokeWidth={2.5} />
         </button>
         <div style={{ flex: 1, overflowY: 'auto', padding: 16 }}>
-          <div className={`flex flex-col gap-3 items-center pt-8 gap-5 pr-12 ${styles.header}`}>
+          <div data-dashboard-editor-heading className={`flex flex-col gap-3 items-center pt-8 gap-5 pr-12 ${styles.header}`}>
             <h2 className={`text-xl font-medium text-primary whitespace-nowrap w-full text-center ${styles.title}`}>Edit Event</h2>
             <div className="flex-1 w-full max-w-full px-3">
               <Input
@@ -609,7 +609,7 @@ export const EventEditModal: React.FC<EventEditModalProps> = ({
             {bodyContent}
           </div>
         </div>
-        <div className={`${styles.footer} ${compactControls ? controls.footer : ''}`} style={{
+        <div data-dashboard-editor-actions className={`${styles.footer} ${compactControls ? controls.footer : ''}`} style={{
           position: 'sticky', bottom: 0,
           padding: '16px 16px max(16px, env(safe-area-inset-bottom))',
           background: 'white', borderTop: '1px solid #eee',
@@ -636,9 +636,10 @@ export const EventEditModal: React.FC<EventEditModalProps> = ({
     <Sheet open={isOpen} onOpenChange={onClose}>
       <SheetContent
         side="right"
+        data-event-edit-panel
         className={`ww-create-event-panel w-full sm:max-w-3xl flex flex-col overflow-hidden p-6 mobile-scroll-container ${styles.drawer} ${compactControls ? controls.root : ''}`}
       >
-        <SheetHeader className={`flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 items-center max-lg:pt-8 max-lg:gap-5 lg:pr-12 text-left space-y-0 ${styles.header}`}>
+        <SheetHeader data-dashboard-editor-heading className={`flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 items-center max-lg:pt-8 max-lg:gap-5 lg:pr-12 text-left space-y-0 ${styles.header}`}>
           <SheetTitle className={`text-xl sm:text-2xl font-semibold tracking-[-0.012em] leading-tight text-white break-words whitespace-nowrap w-full lg:w-auto ${styles.title}`}>Edit Event</SheetTitle>
           <div className="flex-1 w-full max-w-full lg:max-w-[75%] max-lg:px-3">
             <Input
@@ -654,7 +655,7 @@ export const EventEditModal: React.FC<EventEditModalProps> = ({
           {bodyContent}
         </div>
 
-        <div className={`flex flex-row gap-3 w-full pt-2 border-t lg:justify-end max-lg:grid max-lg:grid-cols-2 max-lg:gap-3 max-lg:px-3 max-lg:pb-2 max-md:sticky max-md:bottom-0 max-md:left-0 max-md:right-0 max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-[max(16px,env(safe-area-inset-bottom))] ${styles.footer} ${compactControls ? controls.footer : ''}`}>
+        <div data-dashboard-editor-actions className={`flex flex-row gap-3 w-full pt-2 border-t lg:justify-end max-lg:grid max-lg:grid-cols-2 max-lg:gap-3 max-lg:px-3 max-lg:pb-2 max-md:sticky max-md:bottom-0 max-md:left-0 max-md:right-0 max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-[max(16px,env(safe-area-inset-bottom))] ${styles.footer} ${compactControls ? controls.footer : ''}`}>
           <Button
             variant="default"
             onClick={handleSave}

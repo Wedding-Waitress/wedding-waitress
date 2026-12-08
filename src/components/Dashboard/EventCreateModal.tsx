@@ -332,7 +332,7 @@ export const EventCreateModal: React.FC<EventCreateModalProps> = ({
   );
 
   const footerNode = (
-    <div className="flex flex-row gap-3 w-full pt-2 border-t lg:justify-end max-lg:grid max-lg:grid-cols-2 max-lg:gap-3 max-lg:px-3 max-lg:pb-2 max-md:sticky max-md:bottom-0 max-md:left-0 max-md:right-0 max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-[max(16px,env(safe-area-inset-bottom))]">
+    <div data-dashboard-editor-actions className="flex flex-row gap-3 w-full pt-2 border-t lg:justify-end max-lg:grid max-lg:grid-cols-2 max-lg:gap-3 max-lg:px-3 max-lg:pb-2 max-md:sticky max-md:bottom-0 max-md:left-0 max-md:right-0 max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-[max(16px,env(safe-area-inset-bottom))]">
       <Button
         onClick={handleCreate}
         disabled={isSaving}
@@ -565,7 +565,7 @@ export const EventCreateModal: React.FC<EventCreateModalProps> = ({
             {bodyContent}
           </div>
         </div>
-        <div className={styles.footer} style={{
+        <div data-dashboard-editor-actions className={styles.footer} style={{
           position: 'sticky', bottom: 0,
           padding: '16px 16px max(16px, env(safe-area-inset-bottom))',
           background: 'white', borderTop: '1px solid #eee',
@@ -601,7 +601,7 @@ export const EventCreateModal: React.FC<EventCreateModalProps> = ({
         side="right"
         className={`ww-create-event-panel w-full sm:max-w-3xl flex flex-col overflow-hidden p-6 mobile-scroll-container ${styles.drawer}`}
       >
-        <SheetHeader className={`flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 items-center max-lg:pt-8 max-lg:gap-5 lg:pr-12 text-left space-y-0 ${styles.header}`}>
+        <SheetHeader data-dashboard-editor-heading className={`flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 items-center max-lg:pt-8 max-lg:gap-5 lg:pr-12 text-left space-y-0 ${styles.header}`}>
           <SheetTitle className={`text-xl sm:text-2xl font-semibold tracking-[-0.012em] leading-tight text-white break-words whitespace-nowrap w-full lg:w-auto ${styles.title}`}>Create Event</SheetTitle>
           <div className="flex-1 w-full max-w-full lg:max-w-[75%] max-lg:px-3">
             <Input
@@ -618,7 +618,7 @@ export const EventCreateModal: React.FC<EventCreateModalProps> = ({
           {bodyContent}
         </div>
 
-        <div className={`flex flex-row gap-3 w-full pt-2 border-t lg:justify-end max-lg:grid max-lg:grid-cols-2 max-lg:gap-3 max-lg:px-3 max-lg:pb-2 max-md:sticky max-md:bottom-0 max-md:left-0 max-md:right-0 max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-[max(16px,env(safe-area-inset-bottom))] ${styles.footer}`}>
+        <div data-dashboard-editor-actions className={`flex flex-row gap-3 w-full pt-2 border-t lg:justify-end max-lg:grid max-lg:grid-cols-2 max-lg:gap-3 max-lg:px-3 max-lg:pb-2 max-md:sticky max-md:bottom-0 max-md:left-0 max-md:right-0 max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-[max(16px,env(safe-area-inset-bottom))] ${styles.footer}`}>
           <Button
             onClick={handleCreate}
             disabled={isSaving}

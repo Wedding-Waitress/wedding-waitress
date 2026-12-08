@@ -605,3 +605,11 @@
     padding:0 !important;border-radius:0 !important;
   }
 }
+
+/* Individual Table Charts: screen-only settings divider and external paper surround. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    .page .settingsPanel > div:last-child { border-top-color:transparent !important; }
+    .page .previewStage { background-color:transparent !important; }
+  }
+}

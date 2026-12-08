@@ -67,8 +67,9 @@ export function ColorPickerPopover({ value, onChange, className, contentClassNam
           className={cn("w-full justify-start gap-2", className)}
         >
           <div
+            data-ww-colour-swatch
             className="h-5 w-5 rounded border border-border"
-            style={{ backgroundColor: value }}
+            style={{ backgroundColor: value, '--ww-swatch-colour': value } as React.CSSProperties}
           />
           <span className="flex-1 text-left">{value.toUpperCase()}</span>
         </Button>
@@ -84,8 +85,9 @@ export function ColorPickerPopover({ value, onChange, className, contentClassNam
                   {row.map((color, colIndex) => (
                     <button
                       key={`${rowIndex}-${colIndex}`}
+                      data-ww-colour-swatch
                       className="h-6 w-full rounded border border-border hover:ring-2 hover:ring-primary transition-all"
-                      style={{ backgroundColor: color }}
+                      style={{ backgroundColor: color, '--ww-swatch-colour': color } as React.CSSProperties}
                       onClick={() => handleColorSelect(color)}
                       onMouseEnter={() => setHoveredColor(color)}
                       onMouseLeave={() => setHoveredColor(null)}

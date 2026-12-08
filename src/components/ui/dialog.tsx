@@ -84,7 +84,7 @@ const DialogContent = React.forwardRef<
         <div className="md:hidden mx-auto mb-2 h-1 w-10 rounded-full bg-[#ccc]" aria-hidden />
       )}
       {children}
-      <DialogPrimitive.Close title={closeLabel} className={cn("absolute right-4 top-4 inline-flex shrink-0 items-center justify-center h-10 w-10 min-h-[40px] min-w-[40px] aspect-square box-border rounded-full border-2 border-primary bg-white p-0 m-0 leading-none opacity-100 ring-offset-background transition-opacity hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none", closeButtonClassName)}>
+      <DialogPrimitive.Close data-dashboard-panel-close title={closeLabel} className={cn("absolute right-4 top-4 inline-flex shrink-0 items-center justify-center h-10 w-10 min-h-[40px] min-w-[40px] aspect-square box-border rounded-full border-2 border-primary bg-white p-0 m-0 leading-none opacity-100 ring-offset-background transition-opacity hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none", closeButtonClassName)}>
         <X className="h-4 w-4 shrink-0 text-primary stroke-[2.5] block" />
         <span className="sr-only">{closeLabel}</span>
       </DialogPrimitive.Close>

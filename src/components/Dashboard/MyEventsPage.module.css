@@ -940,3 +940,10 @@
     filter:none !important; text-shadow:none !important;
   }
 }
+/* My Events exposed page background only. */
+@layer dashboard-stage-two {
+  :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface,
+  :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface .page {
+    background-color: #FFF4EC !important;
+  }
+}

@@ -141,10 +141,10 @@ export const ExpenseDrawer: React.FC<ExpenseDrawerProps> = ({
         onOpenAutoFocus={(event) => { event.preventDefault(); window.setTimeout(() => firstFieldRef.current?.focus(), 0); }}
         onCloseAutoFocus={(event) => { event.preventDefault(); returnFocusRef.current?.focus(); }}
       >
-        <SheetHeader className={styles.drawerHeader}>
+        <SheetHeader data-dashboard-editor-heading className={styles.drawerHeader}>
           <SheetTitle>{expense ? 'Edit Expense' : 'Add Expense'}</SheetTitle>
           <SheetDescription className="sr-only">{expense ? 'Update or delete this event budget expense.' : 'Add an expense to the selected event budget.'}</SheetDescription>
-          <button type="button" className={styles.drawerClose} onClick={requestClose} aria-label="Close expense drawer"><X size={19} /></button>
+          <button type="button" data-dashboard-panel-close className={styles.drawerClose} onClick={requestClose} aria-label="Close expense drawer"><X size={19} /></button>
         </SheetHeader>
         <form className={styles.drawerForm} onSubmit={submit} noValidate>
           <div className={styles.formGrid}>
@@ -164,7 +164,7 @@ export const ExpenseDrawer: React.FC<ExpenseDrawerProps> = ({
             <label className={`${styles.formField} ${styles.fullField}`} htmlFor="budget-notes"><span>Notes</span><textarea id="budget-notes" value={form.notes} onChange={update('notes')} rows={4} /></label>
           </div>
           {submitError && <p className={styles.formError} role="alert">{submitError}</p>}
-          <div className={styles.drawerActions}>
+          <div data-dashboard-editor-actions className={styles.drawerActions}>
             {expense && <button type="button" className={styles.dangerButton} onClick={() => setConfirmation('delete')} disabled={saving || deleting}><Trash2 size={16} />Delete Expense</button>}
             <button type="submit" className={styles.successButton} disabled={saving || deleting}>{saving ? <><span className={styles.spinner} />Saving…</> : <><Save size={16} />{expense ? 'Save Changes' : 'Save Expense'}</>}</button>
             <button type="button" className={styles.dangerButton} onClick={requestClose} disabled={saving || deleting}><X size={16} aria-hidden="true" />Cancel</button>

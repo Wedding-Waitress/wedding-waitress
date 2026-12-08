@@ -1,0 +1,205 @@
+/* Only the requested dashboard details; no public, guest or print styling. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    body[data-ww-dashboard-ui][data-ww-tables-reference="my-events"] [class*="_countdownCircle_"] {
+      border-color:transparent !important;
+      background:transparent !important;
+      box-shadow:none !important;
+    }
+    body[data-ww-dashboard-ui][data-ww-tables-reference="my-events"] [class*="_countdownRing_"] circle:last-child { stroke:#2f1b14 !important; }
+    body[data-ww-dashboard-ui][data-ww-tables-reference="my-events"] [data-plan-status-page="my-events"] .ww-trial-upgrade-button,
+    body[data-ww-dashboard-ui][data-ww-tables-reference="my-events"] .ww-events-badge { border-color:#cdb99e !important; }
+
+    body[data-ww-dashboard-ui][data-ww-tables-reference="my-events"] [data-event-edit-panel] :is([class*="_section_"],[class*="_sectionHeader_"],[class*="_eventType_"]) {
+      border-color:transparent !important;
+      background:transparent !important;
+      box-shadow:none !important;
+      outline:none !important;
+    }
+
+    body[data-ww-dashboard-ui][data-ww-dashboard-stage-two] :is(
+      [data-dashboard-panel-close],
+      [role="dialog"] button[aria-label="Close"]:has(> svg.lucide-x)
+    ) {
+      width:36px !important; height:36px !important;
+      min-width:36px !important; min-height:36px !important;
+      border:1px solid #2f1b14 !important;
+      border-radius:9999px !important;
+      background:#fff !important;
+      color:#2f1b14 !important;
+      -webkit-text-fill-color:#2f1b14 !important;
+      opacity:1 !important;
+    }
+    body[data-ww-dashboard-ui][data-ww-dashboard-stage-two] :is(
+      [data-dashboard-panel-close],
+      [role="dialog"] button[aria-label="Close"]:has(> svg.lucide-x)
+    ) :is(svg,svg *) { color:#2f1b14 !important; stroke:currentColor !important; }
+  }
+}
+
+/* Only the title/footer boundary in the explicitly marked Add/Edit drawers.
+   Transparent borders retain the original spacing and dimensions. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    body:has(#root#root)[data-ww-dashboard-stage-two] [data-dashboard-editor-heading] { border-bottom-color:transparent !important; }
+    body:has(#root#root)[data-ww-dashboard-stage-two] [data-dashboard-editor-actions] { border-top-color:transparent !important; }
+  }
+}
+
+@layer ww-soft-interface-borders {
+  @media screen {
+    body[data-ww-dashboard-ui][data-ww-tables-reference="dashboard"] #anticipated-event-budget {
+      border-color:transparent !important;
+      background:transparent !important;
+      box-shadow:none !important;
+    }
+    body[data-ww-dashboard-ui][data-ww-tables-reference="dashboard"] #anticipated-event-budget:is(:focus,:focus-visible) {
+      outline:2px solid #2f1b14 !important;
+      outline-offset:2px;
+    }
+    body[data-ww-dashboard-ui][data-ww-tables-reference="dashboard"] #anticipated-event-budget[aria-invalid="true"]:is(:focus,:focus-visible) { outline-color:#E33C1B !important; }
+    body[data-ww-dashboard-ui][data-ww-tables-reference="dashboard"] [class*="_expensePanel_"] > [class*="_controls_"] {
+      border-color:transparent !important;
+      background:transparent !important;
+      box-shadow:none !important;
+    }
+  }
+}
+
+@layer ww-soft-interface-borders {
+  @media screen {
+    body[data-ww-tables-reference="table-list"] #root [data-export-controls-panel] [class*="_tablesExportButtons_"] {
+      background:transparent !important;
+      box-shadow:none !important;
+    }
+    body[data-ww-tables-reference="table-list"] #root [data-export-controls-panel] button {
+      background:#60B003 !important;
+      color:#fff !important;
+      -webkit-text-fill-color:#fff !important;
+      /* Keep the existing borderless dimensions. */
+      border:0 !important;
+      box-shadow:none !important;
+      text-shadow:none !important;
+    }
+    body[data-ww-tables-reference="table-list"] #root [data-export-controls-panel] button :is(svg,svg *) {
+      color:#fff !important; stroke:currentColor !important;
+    }
+  }
+}
+
+@layer ww-soft-interface-borders {
+  @media screen {
+    body[data-ww-tables-reference="guest-list"] #root button:has(.ww-command-centre-title) > span:first-child :is(svg,svg *) {
+      color:#2f1b14 !important; stroke:currentColor !important;
+    }
+    body[data-ww-tables-reference="guest-list"] #root [class*="_guestAdditionReviewSection_"] { border-top-color:transparent !important; }
+  }
+}
+
+/* QR dashboard only: preserve the three controls and all QR/customer artwork. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    body[data-ww-tables-reference="qr-code"] #root#root fieldset[aria-label="QR code design"] > [class*="_designerHeading_"] { border-bottom-color:transparent !important; }
+    body[data-ww-tables-reference="qr-code"] #root#root [data-qr-design-section] {
+      border-color:transparent !important;
+      background:transparent !important;
+      box-shadow:none !important;
+    }
+    body[data-ww-tables-reference="qr-code"] #root#root [data-qr-design-trigger],
+    body[data-ww-tables-reference="qr-code"] #root#root [data-qr-design-trigger] :is(div,span,svg,svg *) {
+      color:#fff !important;
+      -webkit-text-fill-color:#fff !important;
+    }
+    body[data-ww-tables-reference="qr-code"] #root#root :is([data-qr-design-trigger] svg,[data-qr-design-trigger] svg *,svg[data-qr-upload-icon],svg[data-qr-upload-icon] *) {
+      color:#fff !important; stroke:currentColor !important;
+    }
+  }
+}
+
+/* Seating Chart Signs: only the designer surround, reset divider and active tab icons. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    body[data-ww-tables-reference="signage"] #root#root .ww-signage-brown[class*="_designerShell_"] {
+      background:transparent !important;
+      box-shadow:none !important;
+    }
+    body[data-ww-tables-reference="signage"] #root#root .ww-signage-premium-designer div:has(> button.ww-signage-reset-action) {
+      border-top-color:transparent !important;
+    }
+    body[data-ww-tables-reference="signage"] #root#root .ww-signage-premium-designer [role="tab"][data-state="active"] :is(svg,svg *) {
+      color:#fff !important; stroke:currentColor !important;
+    }
+  }
+}
+
+/* Preserve customer colour samples against the organiser action-button theme.
+   Only paint changes: the existing geometry, borders and interactions remain. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    body:is([data-ww-tables-reference="signage"],[data-ww-tables-reference="qr-code"],[data-ww-tables-reference="invitations"],[data-ww-tables-reference="place-cards"]) [data-ww-colour-swatch] {
+      background-color:var(--ww-swatch-colour) !important;
+      background-image:none !important;
+    }
+  }
+}
+
+/* Floor Plan Layout Settings only: white icons on the selected espresso card. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    body[data-ww-tables-reference="floor-plan"] #root#root [role="tab"][id^="ceremony-settings-tab-"][aria-selected="true"] :is(svg,svg *) {
+      color:#fff !important; stroke:currentColor !important;
+    }
+  }
+}
+
+/* Name Place Cards: only the designer surround, reset boundary and text-colour labels. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    body[data-ww-tables-reference="place-cards"] #root#root [class*="_designerShell_"]:has(> .ww-placecards-premium-designer) {
+      background:transparent !important;
+      box-shadow:none !important;
+    }
+    body[data-ww-tables-reference="place-cards"] #root#root .ww-placecards-premium-designer div:has(> button.ww-placecards-reset) { border-top-color:transparent !important; }
+    body[data-ww-tables-reference="place-cards"] #root#root .ww-placecards-premium-designer button:is([aria-label^="Guest name text color:"],[aria-label^="Table and seat text color:"]) :is(span,svg,svg *) {
+      color:#fff !important;
+      -webkit-text-fill-color:#fff !important;
+      stroke:currentColor !important;
+    }
+  }
+}
+
+/* Standard green/red organiser actions only. Preserve inline sizing and paint. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    @scope (body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"])) to (
+      [data-print-mirror-document],[data-print-mirror-presentation],[data-individual-table-chart-page],#printA4-individual-table,
+      [data-dashboard-artwork],[data-reception-room-canvas],[data-slideshow-preview-stage],[data-signage-fit-preview],
+      [data-a4-preview-page],[data-dietary-a4-preview],.ww-itc-preview,.ww-placecards-preview,.ww-invitations-preview,.dietary-a4-preview,#qr-preview,
+      [class*="previewStage"],[class*="previewCanvas"],[class*="previewSheet"],[class*="previewViewport"],[class*="boothCapturePreview"],
+      [data-dashboard-sidebar],[data-sidebar="sidebar"],img,canvas,video,iframe
+    ) {
+      :is(button,input[type="submit"],input[type="button"]):is(
+        [class*="bg-green"],[class*="bg-emerald"],[class*="bg-success"],[class*="bg-red"],[class*="bg-rose"],[class*="bg-destructive"],
+        [class*="ww-emboss-green"],[class*="ww-emboss-red"],[class*="btn-embossed-green"],[class*="btn-embossed-red"],
+        [class*="actionGreen"],[class*="greenAction"],[class*="greenButton"],[class*="successButton"],[class*="primaryAction"],[class*="primaryButton"],
+        [class*="actionRed"],[class*="redAction"],[class*="redButton"],[class*="danger" i],[class*="deleteButton" i],
+        [class*="exportButton" i],[class*="tablesExportButton"],[class*="_green_"],[class*="_red_"],
+        .reception-primary-action,[data-variant="destructive"]
+      ):not(
+        [role="switch"],[role="checkbox"],[role="radio"],[role="tab"],[role="combobox"],[aria-pressed],
+        [data-ww-colour-swatch],[data-customer-colour],[class*="swatch" i],[class*="colorOption"],[class*="shapeOption"],
+        [data-dashboard-panel-close],[aria-label^="Close"],[title="Close"],[class*="closeButton" i],[class*="drawerClose"],
+        [data-dashboard-circle-option],[data-fixture-option],.ww-event-type-option,.ww-relationship-option,
+        [class*="sizeOption"],[class*="uploadTile" i],[class*="uploadArea" i],[class*="dropzone" i],[class*="aspect-square"],
+        :has(img),:has(video),:has(input[type="file"]),[data-sidebar="trigger"]
+      ) {
+        height:30px !important;
+        min-height:30px !important;
+        max-height:30px !important;
+        padding-top:0 !important;
+        padding-bottom:0 !important;
+        border-radius:9999px !important;
+      }
+    }
+  }
+}

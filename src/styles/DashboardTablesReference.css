@@ -1,0 +1,123 @@
+/* Screen-only Tables reference for the explicitly listed organiser routes.
+   Paint matches Tables while existing outline widths are preserved. Documents, artwork, guest routes and
+   sidebar branding retain their own styling; Tables itself is the baseline. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    @scope (body[data-ww-tables-reference]) to ([data-print-mirror-document], [data-print-mirror-presentation], [data-individual-table-chart-page], #printA4-individual-table,
+      [data-dashboard-artwork], [data-reception-room-canvas], [data-slideshow-preview-stage], [data-signage-fit-preview],
+      [data-a4-preview-page], [data-dietary-a4-preview], .ww-itc-preview, .ww-placecards-preview, .ww-invitations-preview, .dietary-a4-preview, #qr-preview,
+      [class*="previewStage"], [class*="previewCanvas"], [class*="previewSheet"], [class*="previewViewport"], [class*="boothCapturePreview"],
+      [class*="colorSwatch"], [class*="colorOption"], [class*="swatchButton"], input[type="color"], [data-customer-colour],
+      [class*="_countdownCircle_"], [data-dashboard-sidebar], [data-sidebar="sidebar"], [data-dashboard-profile-menu], img, canvas, video, iframe,
+      body[data-ww-tables-reference="table-list"] [data-dashboard-content]) {
+      :scope:not([data-ww-tables-reference="table-list"]) :is([data-dashboard-shell], [data-dashboard-content]),
+      :is([class*="_page_"], [class*="LandingContent"], [class*="WorkspaceContent"]):not(.bg-card) {
+        background-color: #DBC3B4 !important;
+        background-image: none !important;
+      }
+      :where(.ww-box, .bg-card, [class*="Panel"], [class*="_panel_"], [class*="Card"], [class*="_card_"],
+        [data-export-controls-panel], [role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"]):not(
+          button, a, input, textarea, select, [role="button"], [role="combobox"], [role="switch"], [role="checkbox"],
+          [data-status], [data-tone], [data-stage-two-rsvp], [class*="bg-green"], [class*="bg-red"], [class*="bg-orange"], [class*="bg-yellow"], [class*="bg-blue"]
+        ) { background-color: #fff !important; background-image: none !important; }
+      :is(div, section, article, header, footer, fieldset, table, thead, tbody, tr, td, th, hr,
+        input:not([type="color"], [type="checkbox"], [type="radio"], [type="range"]), textarea, select, button,
+        [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]):not([aria-invalid="true"], [data-status], [data-tone], [data-stage-two-rsvp],
+        [class*="border-green"], [class*="border-emerald"], [class*="border-red"], [class*="border-rose"],
+        [class~="border-transparent"], [class*="border-blue"], [class*="border-sky"], [class*="border-yellow"], [class*="border-amber"], [class*="border-orange"]) {
+        border-color: #2f1b14 !important;
+      }
+      [data-ww-soft-border-top]:not([aria-invalid="true"]) { border-top-color: #2f1b14 !important; }
+      [data-ww-soft-border-right]:not([aria-invalid="true"]) { border-right-color: #2f1b14 !important; }
+      [data-ww-soft-border-bottom]:not([aria-invalid="true"]) { border-bottom-color: #2f1b14 !important; }
+      [data-ww-soft-border-left]:not([aria-invalid="true"]) { border-left-color: #2f1b14 !important; }
+      :is(input, textarea, select, [role="combobox"]):focus-visible:not([aria-invalid="true"]) { outline-color: #2f1b14 !important; }
+      :is([role="separator"], .ww-stats-divider) { background-color: #2f1b14 !important; }
+      :is(svg, svg *):not(:is(
+        button:not([role="combobox"], [role="tab"]), [data-status], [data-tone], [data-stage-two-rsvp],
+        [class*="text-green"], [class*="text-emerald"], [class*="text-red"], [class*="text-rose"], [class*="text-orange"], [class*="text-yellow"], [class*="text-blue"],
+        [class*="bg-green"], [class*="bg-red"], [class*="bg-orange"], [class*="bg-yellow"]
+      ), :is(button:not([role="combobox"], [role="tab"]), [data-status], [data-tone], [data-stage-two-rsvp],
+        [class*="text-green"], [class*="text-emerald"], [class*="text-red"], [class*="text-rose"], [class*="text-orange"], [class*="text-yellow"], [class*="text-blue"],
+        [class*="bg-green"], [class*="bg-red"], [class*="bg-orange"], [class*="bg-yellow"]) *) {
+        color: #2f1b14 !important; stroke: currentColor !important;
+      }
+      :is([class*="ww-emboss-green"], [class*="actionGreen"], [class*="exportButton" i], [class*="greenAction"], [class*="greenButton"],
+        [class*="successButton"], [class*="primaryAction"], [class*="primaryButton"], [class*="btn-embossed-green"], [class*="_green_"],
+        [class*="bg-green"], [class*="bg-emerald"], [class~="bg-success"], [class*="from-green"], [class*="from-emerald"],
+        [data-stage-two-rsvp="Attending"], [data-status="Paid"], [data-tone="good"], [aria-label^="Table Full"],
+        [class*="sizeOption"][aria-pressed="true"],
+        :is([role="switch"], [role="checkbox"])[data-state="checked"],
+        :is([data-dashboard-circle-option], .ww-event-type-option, .ww-relationship-option)[class*="bg-amber"]):not([aria-invalid="true"], [data-fixture-option], [role="progressbar"], [class*="startHereBadge"],
+        input:not([type="checkbox"], [type="radio"]), textarea, select, [role="combobox"],
+        [class*="bg-red"], [class*="bg-orange"], [class*="bg-yellow"], [class*="bg-blue"]) {
+        background-color: #60B003 !important;
+        --stage2-action-top: #60B003 !important;
+        --stage2-action-bottom: #60B003 !important;
+        --stage2-action-text: #fff !important;
+        --ww-refinement-ink: #fff !important;
+        color: #fff !important; -webkit-text-fill-color: #fff !important;
+      }
+      :is([class*="ww-emboss-green"], [class*="actionGreen"], [class*="exportButton" i], [class*="greenAction"], [class*="greenButton"],
+        [class*="successButton"], [class*="primaryAction"], [class*="primaryButton"], [class*="btn-embossed-green"], [class*="_green_"],
+        [class*="bg-green"], [class*="bg-emerald"], [class~="bg-success"], [class*="from-green"], [class*="from-emerald"],
+        [data-stage-two-rsvp="Attending"], [data-status="Paid"], [data-tone="good"], [aria-label^="Table Full"],
+        [class*="sizeOption"][aria-pressed="true"],
+        :is([role="switch"], [role="checkbox"])[data-state="checked"],
+        :is([data-dashboard-circle-option], .ww-event-type-option, .ww-relationship-option)[class*="bg-amber"]):not([aria-invalid="true"], [data-fixture-option], [role="progressbar"], [class*="startHereBadge"],
+        input:not([type="checkbox"], [type="radio"]), textarea, select, [role="combobox"],
+        [class*="bg-red"], [class*="bg-orange"], [class*="bg-yellow"], [class*="bg-blue"]) :is(span, p, strong, svg, svg *) {
+        color: #fff !important; -webkit-text-fill-color: #fff !important;
+        stroke: currentColor !important;
+      }
+      :is([class*="border-green"], [class*="border-emerald"], [class~="border-success"]) { border-color: #60B003 !important; }
+      :is([class*="fill-green"], [class*="fill-emerald"]) { fill: #60B003 !important; }
+      :is([class*="stroke-green"], [class*="stroke-emerald"]) { stroke: #60B003 !important; }
+      :is([class*="text-green"], [class*="text-emerald"], [class~="text-success"]):not(button, button *, [class*="bg-green"], [class*="bg-emerald"], [class*="bg-success"]) {
+        color: #60B003 !important; -webkit-text-fill-color: #60B003 !important;
+      }
+      :is([class*="ring-green"], [class*="ring-emerald"]) { --tw-ring-color: #60B003 !important; }
+      :is([role="progressbar"][class*="bg-green"], [role="progressbar"][class*="bg-emerald"]) > div { background-color:#60B003 !important; }
+      /* Retain these existing 2px outlines when the shared normalizer annotates
+         the newly dark borders; retain their original width rather than the normalized 1px. */
+      :scope[data-ww-tables-reference="guest-list"] [class~="border-2"][class~="border-primary"][class~="bg-white"][class~="h-7"] {
+        border-top-width:2px !important; border-right-width:2px !important;
+        border-bottom-width:2px !important; border-left-width:2px !important;
+      }
+      :scope[data-ww-tables-reference="guest-list"] :is([class*="mobileCards"], [class*="tableWrap"])[class~="border-t-2"] { border-top-width:2px !important; }
+      @media (min-width:1024px) {
+        :scope[data-ww-tables-reference="guest-list"] [class*="_tableWrap_"] .ww-guest-select-checkbox { border-width:3px !important; }
+      }
+      input:is([type="checkbox"], [type="radio"]) { accent-color: #60B003 !important; }
+    }
+    /* The explicitly requested account pop-up; account/admin content is untouched. */
+    body[data-ww-dashboard-stage-two] [data-dashboard-profile-menu] { background-color:#fff !important; border-color:#2f1b14 !important; }
+    body[data-ww-dashboard-stage-two] [data-dashboard-profile-menu] :is([role="menuitem"], [role="menuitem"] span) { color:#2f1b14 !important; -webkit-text-fill-color:#2f1b14 !important; }
+    body[data-ww-dashboard-stage-two] [data-dashboard-profile-menu] [role="menuitem"]:not(:last-child) :is(svg, svg *) { color:#2f1b14 !important; stroke:currentColor !important; }
+    body[data-ww-dashboard-stage-two] [data-dashboard-profile-menu] [role="separator"] { background-color:#2f1b14 !important; }
+  }
+}
+
+/* History controls sit beside protected artwork, not inside the printed design. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    body[data-ww-tables-reference] :is([data-signage-history-toolbar], [data-invitation-history-toolbar]) button {
+      background-color:#60B003 !important;
+      background-image:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,0) 48%,rgba(0,0,0,.025)) !important;
+      color:#fff !important; -webkit-text-fill-color:#fff !important;
+    }
+    body[data-ww-tables-reference] :is([data-signage-history-toolbar], [data-invitation-history-toolbar]) button :is(span,svg,svg *) {
+      color:#fff !important; -webkit-text-fill-color:#fff !important; stroke:currentColor !important;
+    }
+  }
+}
+
+@layer ww-soft-interface-borders {
+  @media screen {
+    body[data-ww-tables-reference="guided-setup"] [class*="_page_"] { --green:#60B003; --espresso:#2f1b14; }
+    body[data-ww-tables-reference="guided-setup"] [class*="_progress_"] li::before { background-color:#2f1b14 !important; }
+    body[data-ww-tables-reference="guided-setup"] [class*="_progress_"] li:is([data-current="true"],[data-complete="true"])::before { background-color:#60B003 !important; }
+    body[data-ww-tables-reference="guided-setup"] [role="radio"][data-selected="true"] { background-color:#60B003 !important; color:#fff !important; }
+    body[data-ww-tables-reference="guided-setup"] :is([data-selected="true"],[data-current="true"],[data-complete="true"]) :is(svg,svg *) { color:#fff !important; stroke:currentColor !important; }
+  }
+}

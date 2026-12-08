@@ -1248,7 +1248,7 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({
         side="right"
         className={cn("w-full sm:max-w-3xl p-0 flex flex-col overflow-hidden", "ww-edit-guest-panel ww-guest-list-drawer")}
       >
-        <SheetHeader className={cn("px-4 sm:px-8 pt-6 pb-4 border-b max-lg:items-center max-lg:text-center lg:pr-12", isEdit && "ww-edit-guest-header", categoryStyles.drawerHeader)}>
+        <SheetHeader data-dashboard-editor-heading className={cn("px-4 sm:px-8 pt-6 pb-4 border-b max-lg:items-center max-lg:text-center lg:pr-12", isEdit && "ww-edit-guest-header", categoryStyles.drawerHeader)}>
           <SheetTitle className="text-xl sm:text-2xl font-medium text-primary max-lg:w-full max-lg:text-center inline-flex items-center gap-2 max-lg:justify-center">
             {isEdit
               ? <Pencil size={18} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />
@@ -1922,7 +1922,7 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({
         </Form>
         </div>
 
-        <div className={`border-t px-4 sm:px-8 py-4 flex flex-col-reverse gap-3 max-lg:grid max-lg:grid-cols-2 max-lg:gap-3 sm:flex-row sm:justify-end sm:space-x-2 sm:gap-0 ${categoryStyles.actionFooter}`}>
+        <div data-dashboard-editor-actions className={`border-t px-4 sm:px-8 py-4 flex flex-col-reverse gap-3 max-lg:grid max-lg:grid-cols-2 max-lg:gap-3 sm:flex-row sm:justify-end sm:space-x-2 sm:gap-0 ${categoryStyles.actionFooter}`}>
           <Button
             type="submit"
             variant="default"

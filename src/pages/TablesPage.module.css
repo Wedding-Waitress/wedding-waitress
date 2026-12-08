@@ -739,3 +739,97 @@
   border-radius:8px !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.3),0 3px 8px rgba(35,18,13,.18) !important;
 }
+
+/* Tables exposed page background only. */
+@layer dashboard-stage-two {
+  :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface,
+  :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface .page {
+    background-color: #DBC3B4 !important;
+  }
+}
+
+/* Tables-only espresso and green accents. */
+@layer dashboard-refinements {
+  :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface :is(
+    :global(.ww-stats-bar), .setupPanel, .tablesPanel, .unavailablePanel,
+    .eventField, .setupCopy, .tablesExportControls, :global([data-export-controls-panel]),
+    :global(.ww-table-card), :global([class*="border-border"]), :global([class*="border-input"]),
+    :global([class*="border-card-border"])
+  ):not(:global([class*="border-blue"])) {
+    border-color: #2f1b14 !important;
+  }
+  :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface :is(
+    .eventField:focus-visible, :global(input:focus-visible), :global(select:focus-visible), :global(textarea:focus-visible)
+  ) { outline-color: #2f1b14 !important; }
+  :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface :is(
+    .stats svg, .stats :global(.ww-stat-icon), .setupIcon, .tablesHeading svg,
+    .setupEventLabel svg, .eventField svg, .setupCopy svg,
+    :global([data-export-controls-heading]) svg, :global(.ww-table-card) :global(.text-muted-foreground) svg
+  ) {
+    color: #2f1b14 !important;
+    stroke: currentColor !important;
+  }
+  :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface .stats :global(.ww-stats-divider) {
+    background-color: #2f1b14 !important;
+  }
+  :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface :is(
+    .tablesExportButton, .emptyStateAction, :global(.ww-emboss-green),
+    :global([class*="bg-green"]), :global([class*="bg-emerald"]),
+    :global([class*="from-green"]), :global([class*="from-emerald"])
+  ) { background-color: #60B003 !important; }
+  :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface :is(
+    :global([class*="text-green"]), :global([class*="text-emerald"])
+  ) { color: #60B003 !important; -webkit-text-fill-color: #60B003 !important; }
+  :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :is(
+    :global(.ww-tables-menu), .eventMenu, :global([role="listbox"]), :global(.ww-tables-dialog), :global(.ww-tables-popover), :global(.ww-table-panel)
+  ) { border-color: #2f1b14 !important; }
+  :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :is(:global(.ww-table-panel), :global(.ww-tables-dialog), :global(.ww-tables-popover)) :is(
+    :global(.ww-emboss-green), :global([class*="bg-green"]), :global([class*="bg-emerald"])
+  ) { background-color: #60B003 !important; }
+  :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :is(:global(.ww-table-panel), :global(.ww-tables-dialog), :global(.ww-tables-popover)) :is(
+    :global(input:not([type="color"])), :global(select), :global(textarea), :global([role="combobox"]), :global([class*="border-border"]), :global([class*="border-[#C4A882]"])
+  ) { border-color: #2f1b14 !important; }
+  :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :global(.ww-table-panel) :is(h1,h2,h3,label) svg,
+  :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :global(.ww-table-panel) svg:is(:global(.text-muted-foreground), :global(.text-primary)) {
+    color: #2f1b14 !important; stroke: #2f1b14 !important;
+  }
+}
+
+/* Preserve the existing soft-border widths; override their colour on Tables only. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface :global([data-ww-soft-border-top]),
+    :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :is(.eventMenu, :global([role="listbox"]), :global(.ww-table-panel), :global(.ww-tables-dialog), :global(.ww-tables-popover)):global([data-ww-soft-border-top]),
+    :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :is(.eventMenu, :global([role="listbox"]), :global(.ww-table-panel), :global(.ww-tables-dialog), :global(.ww-tables-popover)) :global([data-ww-soft-border-top]) { border-top-color: #2f1b14 !important; }
+    :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface :global([data-ww-soft-border-right]),
+    :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :is(.eventMenu, :global([role="listbox"]), :global(.ww-table-panel), :global(.ww-tables-dialog), :global(.ww-tables-popover)):global([data-ww-soft-border-right]),
+    :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :is(.eventMenu, :global([role="listbox"]), :global(.ww-table-panel), :global(.ww-tables-dialog), :global(.ww-tables-popover)) :global([data-ww-soft-border-right]) { border-right-color: #2f1b14 !important; }
+    :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface :global([data-ww-soft-border-bottom]),
+    :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :is(.eventMenu, :global([role="listbox"]), :global(.ww-table-panel), :global(.ww-tables-dialog), :global(.ww-tables-popover)):global([data-ww-soft-border-bottom]),
+    :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :is(.eventMenu, :global([role="listbox"]), :global(.ww-table-panel), :global(.ww-tables-dialog), :global(.ww-tables-popover)) :global([data-ww-soft-border-bottom]) { border-bottom-color: #2f1b14 !important; }
+    :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface :global([data-ww-soft-border-left]),
+    :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :is(.eventMenu, :global([role="listbox"]), :global(.ww-table-panel), :global(.ww-tables-dialog), :global(.ww-tables-popover)):global([data-ww-soft-border-left]),
+    :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :is(.eventMenu, :global([role="listbox"]), :global(.ww-table-panel), :global(.ww-tables-dialog), :global(.ww-tables-popover)) :global([data-ww-soft-border-left]) { border-left-color: #2f1b14 !important; }
+  }
+}
+
+@layer ww-soft-interface-borders {
+  @media screen {
+    :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface :is(
+      :global(.ww-stats-bar), .setupPanel, .tablesPanel, .unavailablePanel, .eventField,
+      .setupCopy, .tablesExportControls, :global([data-export-controls-panel]), :global(.ww-table-card),
+      :global([class*="border-border"]), :global([class*="border-input"]), :global([class*="border-card-border"])
+    ):not(:global([class*="border-blue"])) { border-color: #2f1b14 !important; }
+    :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :is(.eventMenu, :global([role="listbox"]), :global(.ww-tables-dialog), :global(.ww-tables-popover), :global(.ww-table-panel)),
+    :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :is(:global(.ww-table-panel), :global(.ww-tables-dialog), :global(.ww-tables-popover)) :is(
+      :global(input:not([type="color"])), :global(select), :global(textarea), :global([role="combobox"]),
+      :global([class*="border-border"]), :global([class*="border-muted"]), :global([class*="border-primary"]),
+      :global([class*="border-[#C4A882]"]), :global([class*="headTableChoiceUnselected"]), :global([class~="border-t"])
+    ) { border-color: #2f1b14 !important; }
+  }
+}
+
+@layer dashboard-refinements {
+  :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface :global([data-export-controls-heading]) svg *,
+  :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :global(.ww-table-panel) svg:global([class*="headTableChoiceCheck"]) { color:#2f1b14 !important; stroke:#2f1b14 !important; }
+}
