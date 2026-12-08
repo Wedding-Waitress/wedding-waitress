@@ -1,5 +1,5 @@
 import {afterEach,describe,it,expect} from 'vitest';
-import {isDarkNeutralBorder,updateSoftInterfaceBorders} from './softInterfaceBorders';
+import {isDarkNeutralBorder,updateSoftInterfaceBorders,startSoftInterfaceBorders} from './softInterfaceBorders';
 afterEach(()=>{document.body.innerHTML='';});
 describe('existing dark interface border normalization',()=>{
  it.each(['rgb(0, 0, 0)','rgb(71, 44, 29)','rgb(112, 69, 47)','rgba(150, 122, 89, 0.8)'])('recognizes %s',color=>expect(isDarkNeutralBorder(color)).toBe(true));
@@ -64,4 +64,18 @@ it('keeps a subtree border refresh from invalidating the full dashboard',()=>{
   expect(document.getElementById('other')).not.toHaveAttribute('data-ww-dashboard-border-top');
   observer.disconnect();
  }finally{document.body.removeAttribute('data-ww-dashboard-stage-two');}
+});
+
+it('batches sibling row border mutations into one shared subtree measurement',async()=>{
+ document.body.setAttribute('data-ww-dashboard-stage-two','');
+ document.body.innerHTML='<div id="root"><section id="rows"><div id="left" style="border:1px solid black"></div><div id="right" style="border:1px solid black"></div></section></div>';
+ const stop=startSoftInterfaceBorders(),records:MutationRecord[]=[];
+ const observer=new MutationObserver(changes=>records.push(...changes));
+ observer.observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['data-ww-border-measuring-quiet']});
+ document.getElementById('left')!.style.borderWidth='2px';
+ document.getElementById('right')!.style.borderWidth='2px';
+ const frame=()=>new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+ await frame();await frame();
+ expect(records.filter(record=>record.oldValue===null).map(record=>(record.target as Element).id)).toEqual(['rows']);
+ observer.disconnect();stop();document.body.removeAttribute('data-ww-dashboard-stage-two');
 });

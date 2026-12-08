@@ -128,7 +128,11 @@ export const startAppOwnedTypographyNormalization = () => {
   const flush = () => {
     animationFrame = 0;
     observer.disconnect();
-    pendingScopes.forEach((scope) => normalizeAppOwnedTypography(scope));
+    const scopes = [...pendingScopes];
+    let common = scopes[0] instanceof Element ? scopes[0] : null;
+    while (common && !scopes.every((scope) => common!.contains(scope as Node))) common = common.parentElement;
+    if (common) normalizeAppOwnedTypography(common);
+    else scopes.forEach((scope) => normalizeAppOwnedTypography(scope));
     pendingScopes.clear();
     observer.takeRecords();
     observe();

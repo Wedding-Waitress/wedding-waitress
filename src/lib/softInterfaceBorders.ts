@@ -83,7 +83,12 @@ export function startSoftInterfaceBorders(){
  let frame=0,stopped=false;
  const pending=new Set<ParentNode>();
  const flush=()=>{frame=0;const scopes=[...pending];pending.clear();
-  for(const scope of scopes)if(!scopes.some(other=>other!==scope&&other instanceof Element&&other.contains(scope as Node)))updateSoftInterfaceBorders(scope);
+  // One read/write batch for sibling updates (for example, 50 guest rows).
+  // Separate subtree passes would each force style resolution after the last writes.
+  let common=scopes[0] instanceof Element?scopes[0]:null;
+  while(common&&!scopes.every(scope=>common!.contains(scope as Node)))common=common.parentElement;
+  if(common)updateSoftInterfaceBorders(common);
+  else for(const scope of scopes)updateSoftInterfaceBorders(scope);
  };
  const schedule=(scope:ParentNode=document.body)=>{if(stopped)return;pending.add(scope);if(!frame)frame=requestAnimationFrame(flush);};
  const observer=new MutationObserver(records=>{

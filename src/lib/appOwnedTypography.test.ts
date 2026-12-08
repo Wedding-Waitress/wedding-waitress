@@ -194,4 +194,24 @@ describe("app-owned typography normalization", () => {
     computed.mockRestore(); stop(); portal.remove();
   });
 
+  it("reads sibling text styles before painting either new font marker", async () => {
+    const stop = startAppOwnedTypographyNormalization();
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    await frame(); await frame();
+    const log: string[] = [], originalStyle = window.getComputedStyle.bind(window), originalSet = Element.prototype.setAttribute;
+    const styles = vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
+      log.push("read:" + element.id); return originalStyle(element, pseudo);
+    });
+    const attributes = vi.spyOn(Element.prototype, "setAttribute").mockImplementation(function(this: Element, name, value) {
+      if (name === MANROPE_14_MEDIUM_MARKER) log.push("paint:" + this.id);
+      return originalSet.call(this, name, value);
+    });
+    const left = renderText("font-family: Manrope; font-style: normal; font-size: 14px; font-weight: 400;"); left.id = "left";
+    const right = renderText("font-family: Manrope; font-style: normal; font-size: 14px; font-weight: 400;"); right.id = "right";
+    await frame(); await frame();
+    expect(log.indexOf("read:right")).toBeLessThan(log.indexOf("paint:left"));
+    expect(left).toHaveAttribute(MANROPE_14_MEDIUM_MARKER); expect(right).toHaveAttribute(MANROPE_14_MEDIUM_MARKER);
+    styles.mockRestore(); attributes.mockRestore(); stop();
+  });
+
 });
