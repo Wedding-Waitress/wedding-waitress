@@ -135,12 +135,21 @@ export const startAppOwnedTypographyNormalization = () => {
   };
 
   const schedule = (scope: ParentNode = document.body) => {
+    if ([...pendingScopes].some((parent) => parent instanceof Element && parent.contains(scope as Node))) return;
+    for (const pending of pendingScopes) if (scope instanceof Element && scope.contains(pending as Node)) pendingScopes.delete(pending);
     pendingScopes.add(scope);
     if (!animationFrame) animationFrame = window.requestAnimationFrame(flush);
   };
 
   observer = new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
+      if (mutation.type === "childList") {
+        mutation.addedNodes.forEach((node) => {
+          if (node instanceof Element) schedule(node);
+          else if (node.nodeType === Node.TEXT_NODE && node.parentElement) schedule(node.parentElement);
+        });
+        return;
+      }
       const target =
         mutation.target.nodeType === Node.TEXT_NODE
           ? mutation.target.parentElement

@@ -178,4 +178,20 @@ describe("app-owned typography normalization", () => {
     document.body.removeAttribute("style");
   });
 
+  it("normalizes an added portal without rescanning existing page text", async () => {
+    const existing = renderText("font-family: Manrope; font-style: normal; font-size: 14px; font-weight: 400;");
+    const stop = startAppOwnedTypographyNormalization();
+    const frame = () => new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+    await frame(); await frame();
+    const computed = vi.spyOn(window, "getComputedStyle");
+    const portal = document.createElement("div");
+    portal.setAttribute("role", "menu"); portal.setAttribute("data-state", "open");
+    portal.innerHTML = '<button style="font-family: Manrope; font-style: normal; font-size: 14px; font-weight: 400">Sort name</button>';
+    document.body.append(portal);
+    await frame(); await frame();
+    expect(computed.mock.calls.some(([element]) => element === existing)).toBe(false);
+    expect(portal.querySelector("button")).toHaveAttribute(MANROPE_14_MEDIUM_MARKER);
+    computed.mockRestore(); stop(); portal.remove();
+  });
+
 });
