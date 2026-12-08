@@ -1,45 +1,26 @@
-/* Approved organiser border reference: original espresso mixed with 60% white.
-   Screen paint only. Never add/remove borders or change widths, ink or surfaces. */
+/* Visible organiser borders only. Eligibility is marked once by the scoped
+   border observer; ordinary attribute selectors avoid full-page @scope work. */
 @layer ww-soft-interface-borders {
   @media screen {
-    [data-ww-border-measuring-quiet], [data-ww-border-measuring-quiet] * { transition: none !important; }
-    @scope (
-      body[data-ww-dashboard-stage-two],
-      body[data-ww-tables-reference="guided-setup"],
-      [data-ww-auth-dialog]
-    ) to (
-      [data-print-mirror-document], [data-print-mirror-presentation],
-      [data-individual-table-chart-page], #printA4-individual-table,
-      [data-dashboard-artwork], [data-reception-room-canvas],
-      [data-slideshow-preview-stage], [data-signage-fit-preview],
-      [data-a4-preview-page], [data-dietary-a4-preview],
-      .ww-itc-preview, .ww-placecards-preview, .ww-invitations-preview,
-      .dietary-a4-preview, #qr-preview,
-      [class*="previewStage"], [class*="previewCanvas"], [class*="previewSheet"],
-      [class*="previewViewport"], [class*="boothCapturePreview"],
-      [data-ww-colour-swatch], [data-customer-colour],
-      [class*="colorSwatch"], [class*="colorOption"], [class*="swatchButton"],
-      [data-dashboard-sidebar], [data-sidebar="sidebar"],
-      [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], [role="progressbar"],
-      [type="color"], [type="checkbox"], [type="radio"], [type="range"],
-      [aria-invalid="true"], [class*="avatar" i], [class*="spinner" i], .animate-spin,
-      svg, img, canvas, video, iframe
-    ) {
-      :is(#root#root#root *, :scope, :scope *):not([data-ww-border-measuring], [data-ww-border-measuring] *)[data-ww-dashboard-border-top] {
-        border-top-color: #aca4a1 !important;
-      }
-      :is(#root#root#root *, :scope, :scope *):not([data-ww-border-measuring], [data-ww-border-measuring] *)[data-ww-dashboard-border-right] {
-        border-right-color: #aca4a1 !important;
-      }
-      :is(#root#root#root *, :scope, :scope *):not([data-ww-border-measuring], [data-ww-border-measuring] *)[data-ww-dashboard-border-bottom] {
-        border-bottom-color: #aca4a1 !important;
-      }
-      :is(#root#root#root *, :scope, :scope *):not([data-ww-border-measuring], [data-ww-border-measuring] *)[data-ww-dashboard-border-left] {
-        border-left-color: #aca4a1 !important;
-      }
-      :is(#root#root#root *, :scope, :scope *):not([data-ww-border-measuring], [data-ww-border-measuring] *):is([role="separator"], .ww-stats-divider) {
-        background-color: #aca4a1 !important;
-      }
+    [data-ww-border-measuring-quiet], [data-ww-border-measuring-quiet] * { transition:none !important; }
+    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-border-top])[data-ww-dashboard-border-top]:not([data-ww-border-measuring], [data-ww-border-measuring] *),
+    :is([data-ww-auth-dialog],[data-ww-auth-dialog] *)[data-ww-dashboard-border-top]:not([data-ww-border-measuring], [data-ww-border-measuring] *) {
+      border-top-color:#aca4a1 !important;
+    }
+    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-border-right])[data-ww-dashboard-border-right]:not([data-ww-border-measuring], [data-ww-border-measuring] *),
+    :is([data-ww-auth-dialog],[data-ww-auth-dialog] *)[data-ww-dashboard-border-right]:not([data-ww-border-measuring], [data-ww-border-measuring] *) {
+      border-right-color:#aca4a1 !important;
+    }
+    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-border-bottom])[data-ww-dashboard-border-bottom]:not([data-ww-border-measuring], [data-ww-border-measuring] *),
+    :is([data-ww-auth-dialog],[data-ww-auth-dialog] *)[data-ww-dashboard-border-bottom]:not([data-ww-border-measuring], [data-ww-border-measuring] *) {
+      border-bottom-color:#aca4a1 !important;
+    }
+    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-border-left])[data-ww-dashboard-border-left]:not([data-ww-border-measuring], [data-ww-border-measuring] *),
+    :is([data-ww-auth-dialog],[data-ww-auth-dialog] *)[data-ww-dashboard-border-left]:not([data-ww-border-measuring], [data-ww-border-measuring] *) {
+      border-left-color:#aca4a1 !important;
+    }
+    body:is([data-ww-dashboard-stage-two],[data-ww-tables-reference="guided-setup"]) :is(#root#root#root *, [data-ww-dashboard-divider])[data-ww-dashboard-divider]:not([data-ww-border-measuring], [data-ww-border-measuring] *) {
+      background-color:#aca4a1 !important;
     }
   }
 }

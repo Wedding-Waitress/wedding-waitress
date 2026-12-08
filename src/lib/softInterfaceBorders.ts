@@ -25,6 +25,8 @@ export function isDarkNeutralBorder(color:string) {
  return neutral||espresso;
 }
 
+const REFINED_BORDER_EXCLUSIONS = "[data-print-mirror-document], [data-print-mirror-presentation],\n      [data-individual-table-chart-page], #printA4-individual-table,\n      [data-dashboard-artwork], [data-reception-room-canvas],\n      [data-slideshow-preview-stage], [data-signage-fit-preview],\n      [data-a4-preview-page], [data-dietary-a4-preview],\n      .ww-itc-preview, .ww-placecards-preview, .ww-invitations-preview,\n      .dietary-a4-preview, #qr-preview,\n      [class*=\"previewStage\"], [class*=\"previewCanvas\"], [class*=\"previewSheet\"],\n      [class*=\"previewViewport\"], [class*=\"boothCapturePreview\"],\n      [data-ww-colour-swatch], [data-customer-colour],\n      [class*=\"colorSwatch\"], [class*=\"colorOption\"], [class*=\"swatchButton\"],\n      [data-dashboard-sidebar], [data-sidebar=\"sidebar\"],\n      [role=\"switch\"], [role=\"checkbox\"], [role=\"radio\"], [role=\"slider\"], [role=\"progressbar\"],\n      [type=\"color\"], [type=\"checkbox\"], [type=\"radio\"], [type=\"range\"],\n      [aria-invalid=\"true\"], [class*=\"avatar\" i], [class*=\"spinner\" i], .animate-spin,\n      svg, img, canvas, video, iframe";
+
 function isNeutralInterfaceBorder(color:string){
  const match=color.match(/^rgba?\(\s*([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/i);
  if(!match)return false;
@@ -47,12 +49,14 @@ export function updateSoftInterfaceBorders(scope:ParentNode=document.body) {
   // with getComputedStyle forced a new style calculation for every guest cell.
   for(const element of candidates)for(const side of SIDES)element.removeAttribute(`data-ww-soft-border-${side}`);
   const measurements=candidates.map(element=>{
-   if(element.closest(SOFT_BORDER_EXCLUSIONS)||element.closest("[aria-invalid=true]"))return {element,borders:[]};
+   if(element.closest(SOFT_BORDER_EXCLUSIONS)||element.closest("[aria-invalid=true]"))return {element,borders:[],divider:false};
    const style=getComputedStyle(element);
-   return {element,borders:SIDES.map(side=>({side,width:parseFloat(style.getPropertyValue(`border-${side}-width`)),kind:style.getPropertyValue(`border-${side}-style`),color:style.getPropertyValue(`border-${side}-color`)}))};
+   return {element,divider:element.matches('[role=separator],.ww-stats-divider')&&isNeutralInterfaceBorder(style.backgroundColor),borders:SIDES.map(side=>({side,width:parseFloat(style.getPropertyValue(`border-${side}-width`)),kind:style.getPropertyValue(`border-${side}-style`),color:style.getPropertyValue(`border-${side}-color`)}))};
   });
-  for(const {element,borders}of measurements){
-   const paintHere=refinedPage||Boolean(element.closest("[data-ww-auth-dialog]"));
+  for(const {element,borders,divider}of measurements){
+   const paintHere=(refinedPage||Boolean(element.closest("[data-ww-auth-dialog]")))&&!element.closest(REFINED_BORDER_EXCLUSIONS);
+   if(paintHere&&divider&&!element.hasAttribute('data-ww-dashboard-divider'))element.setAttribute('data-ww-dashboard-divider','');
+   else if((!paintHere||!divider)&&element.hasAttribute('data-ww-dashboard-divider'))element.removeAttribute('data-ww-dashboard-divider');
    const semantic=/(?:^|\s)(?:\S*:)?border-(?:red|rose|green|emerald|blue|sky|amber|yellow|orange|destructive|success|warning)(?:-|\s|$)/.test(element.className);
    for(const side of SIDES){
     const border=borders.find(border=>border.side===side);
@@ -118,6 +122,6 @@ export function startSoftInterfaceBorders(){
  return()=>{stopped=true;observer.disconnect();stylesObserver.disconnect();window.removeEventListener('resize',resize);
   for(const event of ['change'])document.removeEventListener(event,interaction,true);
   if(frame)cancelAnimationFrame(frame);
-  document.querySelectorAll<HTMLElement>('[data-ww-soft-border-top],[data-ww-soft-border-right],[data-ww-soft-border-bottom],[data-ww-soft-border-left],[data-ww-dashboard-border-top],[data-ww-dashboard-border-right],[data-ww-dashboard-border-bottom],[data-ww-dashboard-border-left]').forEach(element=>SIDES.forEach(side=>{element.removeAttribute(`data-ww-soft-border-${side}`);element.removeAttribute(`data-ww-dashboard-border-${side}`);}));
+  document.querySelectorAll<HTMLElement>('[data-ww-soft-border-top],[data-ww-soft-border-right],[data-ww-soft-border-bottom],[data-ww-soft-border-left],[data-ww-dashboard-border-top],[data-ww-dashboard-border-right],[data-ww-dashboard-border-bottom],[data-ww-dashboard-border-left],[data-ww-dashboard-divider]').forEach(element=>{element.removeAttribute('data-ww-dashboard-divider');SIDES.forEach(side=>{element.removeAttribute(`data-ww-soft-border-${side}`);element.removeAttribute(`data-ww-dashboard-border-${side}`);});});
  };
 }
