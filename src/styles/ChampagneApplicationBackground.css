@@ -6,7 +6,9 @@
       [data-dashboard-shell][data-dashboard-shell],
       [data-dashboard-content][data-dashboard-content],
       [data-account-shell][data-account-shell],
-      [data-admin-shell][data-admin-shell]
+      [data-admin-shell][data-admin-shell],
+      [data-account-shell][data-account-shell] > main,
+      [data-admin-shell][data-admin-shell] > main
     ) {
       background-color: #dbc3b4 !important;
       background-image: url('/images/interface/champagne-glass-background.svg') !important;
