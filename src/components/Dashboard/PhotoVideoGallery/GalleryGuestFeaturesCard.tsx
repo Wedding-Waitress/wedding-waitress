@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { SlidersHorizontal, CloudUpload, Images, BookHeart, Camera, Presentation, Settings2, ChevronRight } from 'lucide-react';
+import { SlidersHorizontal, CloudUpload, BookHeart, Camera, Presentation, Settings2, ChevronRight } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { GalleryMeta } from '@/hooks/useEventMediaGallery';
 import styles from './PhotoVideoGalleryLanding.module.css';
@@ -19,7 +19,7 @@ interface Props {
 }
 
 export const GalleryGuestFeaturesCard: React.FC<Props> = ({
-  meta, onToggleUpload, onToggleGalleryView, onToggleGuestbook,
+  meta, onToggleUpload, onToggleGuestbook,
   onTogglePhotoBooth, onToggleSlideshow,
 }) => {
   const navigate = useNavigate();
@@ -50,7 +50,6 @@ export const GalleryGuestFeaturesCard: React.FC<Props> = ({
     fn: (value: boolean) => Promise<void>; href: string;
   }[] = [
     { key: 'upload', Icon: CloudUpload, title: 'Photo & Video Sharing', desc: 'Let guests share photos and videos from your event', checked: !!meta.guest_upload_enabled, fn: onToggleUpload, href: '/dashboard/photo-video-gallery/photo-video-sharing' },
-    { key: 'view', Icon: Images, title: 'Photo & Video Gallery View', desc: 'Let guests browse the shared gallery', checked: !!meta.gallery_view_enabled, fn: onToggleGalleryView, href: '/dashboard/photo-video-gallery/gallery-view' },
     { key: 'guestbook', Icon: BookHeart, title: 'Digital Guestbook', desc: 'Let guests leave written, audio or video messages, in any combination.', checked: !!meta.guestbook_text_enabled || !!meta.voice_guestbook_enabled, fn: onToggleGuestbook, href: '/dashboard/photo-video-gallery/digital-guestbook' },
     { key: 'booth', Icon: Camera, title: 'Digital Photo Booth', desc: 'Let guests use the on-screen digital photo booth', checked: !!meta.photo_booth_enabled, fn: onTogglePhotoBooth, href: '/dashboard/photo-video-gallery/digital-photo-booth' },
     { key: 'slideshow', Icon: Presentation, title: 'Live Slideshow', desc: 'Display uploaded photos in a live slideshow', checked: !!meta.slideshow_enabled, fn: onToggleSlideshow, href: '/dashboard/photo-video-gallery/live-slideshow' },
@@ -58,7 +57,6 @@ export const GalleryGuestFeaturesCard: React.FC<Props> = ({
 
   const preloadWorkspace = (key: string) => {
     if (key === 'upload') void import('@/pages/GalleryUploadFeaturePage');
-    if (key === 'view') void import('@/pages/GalleryViewFeaturePage');
     if (key === 'guestbook') void import('@/pages/GalleryTextGuestbookFeaturePage');
     if (key === 'booth') void import('@/pages/GalleryPhotoBoothFeaturePage');
     if (key === 'slideshow') void import('@/pages/GallerySlideshowFeaturePage');
@@ -95,7 +93,7 @@ export const GalleryGuestFeaturesCard: React.FC<Props> = ({
                 onPointerEnter={() => preloadWorkspace(feature.key)}
                 onPointerDown={() => preloadWorkspace(feature.key)}
                 onFocus={() => preloadWorkspace(feature.key)}
-                className={`${styles.manageButton} bg-primary text-primary-foreground btn-embossed lv-premium-shade`}
+                data-dashboard-feature-manage className={`${styles.manageButton} bg-primary text-primary-foreground btn-embossed lv-premium-shade`}
               >
                 <span className={styles.manageIcon} aria-hidden="true"><Settings2 size={13} strokeWidth={1.8} /></span>
                 <span>Manage</span>

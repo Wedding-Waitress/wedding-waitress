@@ -12,6 +12,7 @@ export interface FeatureWorkspaceLayoutProps {
   title: string;
   description: string;
   eventName?: string | null;
+  eventDate?: string | null;
   enabled: boolean;
   onToggle: (v: boolean) => void;
   toggleDisabled?: boolean;
@@ -22,6 +23,8 @@ export interface FeatureWorkspaceLayoutProps {
   backLabel?: string;
   /** Optional extra action rendered in the header (e.g. Preview as Guest). */
   headerAction?: React.ReactNode;
+  /** Centre the primary header action across the workspace. */
+  centerHeaderAction?: boolean;
   /** Event guest-app token; null renders the standard disabled preview action. */
   guestPreviewToken?: string | null;
   /** Optional override for the "feature is off" notice. */
@@ -47,6 +50,7 @@ export const FeatureWorkspaceLayout: React.FC<FeatureWorkspaceLayoutProps> = ({
   title,
   description,
   eventName,
+  eventDate,
   enabled,
   onToggle,
   toggleDisabled,
@@ -55,6 +59,7 @@ export const FeatureWorkspaceLayout: React.FC<FeatureWorkspaceLayoutProps> = ({
   onBack,
   backLabel = 'Back to Photo & Video Sharing',
   headerAction,
+  centerHeaderAction = false,
   guestPreviewToken,
   disabledNotice,
   brownOutline,
@@ -67,21 +72,26 @@ export const FeatureWorkspaceLayout: React.FC<FeatureWorkspaceLayoutProps> = ({
   selectionStatus = 'selected',
   children,
 }) => {
+  const parsedEventDate = eventDate ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(eventDate) ? eventDate + 'T12:00:00' : eventDate) : null;
+  const eventDateLabel = parsedEventDate && !Number.isNaN(parsedEventDate.getTime())
+    ? parsedEventDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }) : null;
   const isPhotoVideoSharing = appearance === 'photo-video-sharing';
   const usesPhotoVideoSharingBackground = isPhotoVideoSharing || backgroundAppearance === 'photo-video-sharing';
   const usesPhotoVideoSharingControls = isPhotoVideoSharing || controlsAppearance === 'photo-video-sharing';
 
-  const headerContent = guestPreviewToken !== undefined ? <GuestAppPreviewButton token={guestPreviewToken} /> : headerAction;
+  const headerContent = guestPreviewToken !== undefined ? <GuestAppPreviewButton token={guestPreviewToken} creamFinish={['Photo & Video Sharing','Digital Guestbook','Digital Photo Booth'].includes(title)} /> : headerAction;
 
   return (
     <div
       className={cn('min-h-screen w-full overflow-x-hidden', usesPhotoVideoSharingBackground && managementStyles.photoVideoSharingSurface, (isPhotoVideoSharing || managerChrome) && managementStyles.uploadManager)}
       style={usesPhotoVideoSharingBackground ? undefined : { backgroundColor: '#472c1d' }}
+      data-sharing-manager={isPhotoVideoSharing || undefined}
+      data-guestbook-manager={title === 'Digital Guestbook' || undefined}
       data-appearance={isPhotoVideoSharing ? appearance : undefined}
     >
       {/* Slim header */}
       <header className={cn('w-full', isPhotoVideoSharing && managementStyles.manropeTypography)}>
-        <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-6">
+        <div className={cn("mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-6",managementStyles.featureWorkspaceWidth)}>
           {/* Level 1 — Logo */}
           {!usesPhotoVideoSharingBackground && <div className="flex justify-center lg:justify-start">
             <img
@@ -94,20 +104,23 @@ export const FeatureWorkspaceLayout: React.FC<FeatureWorkspaceLayoutProps> = ({
 
           {/* Level 2 — Centred page identity */}
           <div className={cn('text-center', !usesPhotoVideoSharingBackground && 'mt-6 sm:mt-8')}>
-            <h1 data-ww-heading={usesPhotoVideoSharingBackground ? 'workspace' : undefined} className={cn(
+            <h1 data-feature-page-title data-ww-heading={usesPhotoVideoSharingBackground ? 'workspace' : undefined} className={cn(
               'text-xl sm:text-2xl text-white break-words',
               isPhotoVideoSharing
                 ? 'font-semibold tracking-[-0.012em] leading-tight'
                 : 'lg:text-3xl font-bold',
             )}>{title}</h1>
             <p className={cn('text-sm text-white/80 mt-1 break-words', isPhotoVideoSharing && 'font-normal')}>{description}</p>
+            {selectionStatus === 'selected' && eventName?.trim() && <h2 data-feature-event-name data-ww-heading={usesPhotoVideoSharingBackground ? 'workspace' : undefined} className={cn('text-xl sm:text-2xl text-white break-words mt-3', isPhotoVideoSharing ? 'font-semibold tracking-[-0.012em] leading-tight' : 'lg:text-3xl font-bold')}>{eventName}</h2>}
+            {selectionStatus === 'selected' && eventName?.trim() && eventDateLabel && <p data-feature-event-date className="mt-1 text-sm" style={{ color: '#2f1b14' }}>{eventDateLabel}</p>}
           </div>
 
           {/* Level 3 — Navigation and controls */}
-          <div className="mt-6 sm:mt-8 flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6">
+          <div data-centered-feature-action={centerHeaderAction || undefined} className="mt-6 sm:mt-8 flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6">
             <button
               type="button"
               onClick={onBack}
+              data-feature-workspace-back={['Photo & Video Sharing','Digital Guestbook','Digital Photo Booth','Live Slideshow'].includes(title) || undefined}
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 min-h-[40px] text-xs sm:text-sm text-white transition-all duration-200 active:translate-y-[1px]',
                 usesPhotoVideoSharingControls
@@ -174,6 +187,7 @@ export const FeatureWorkspaceLayout: React.FC<FeatureWorkspaceLayoutProps> = ({
 
       <main className={cn(
         'mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-8 sm:pb-12',
+        managementStyles.featureWorkspaceWidth,
         contentWidth === 'wide' ? 'max-w-[1500px]' : 'max-w-[1400px]',
         brownOutline && 'ww-brown-outline',
         usesPhotoVideoSharingBackground && managementStyles.workspaceContent,

@@ -396,6 +396,7 @@ export const EventsTable: React.FC<EventsTableProps> = ({
                         <Button 
                           disabled={readOnly}
                           size="sm" 
+                          data-event-delete-action
                           onClick={(e) => { e.stopPropagation(); handleDeleteClick(event); }} 
                           className="ww-events-button lv-premium-shade rounded-full bg-red-500 hover:bg-red-600 text-white h-9 px-4 flex items-center gap-2"
                         >
@@ -541,6 +542,7 @@ export const EventsTable: React.FC<EventsTableProps> = ({
                                   variant="ghost" 
                                   size="sm" 
                                   onClick={() => handleDeleteClick(event)} 
+                                  data-event-delete-action
                                   aria-label="Delete event"
                                   className="ww-emboss-red !border-0 text-white hover:text-white"
                                 >

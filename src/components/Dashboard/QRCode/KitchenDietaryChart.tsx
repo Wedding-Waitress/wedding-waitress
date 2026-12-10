@@ -678,7 +678,7 @@ export const KitchenDietaryChartView: React.FC<KitchenDietaryChartViewProps> = (
         {/* Main Content Grid: Settings + A4 Display */}
         {currentEvent && (
         <>
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,3fr)] gap-6 bg-transparent">
+        <div data-dietary-settings-workspace className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,3fr)] gap-6 bg-transparent">
           {/* Settings Panel (Left - 1 column) */}
           <div className="min-w-0 print:hidden">
             <fieldset disabled={readOnly || settingsLoading || isExporting} style={{display:'contents'}}><DietaryChartCustomizer

@@ -262,24 +262,31 @@ export const GuestMediaUpload: React.FC = () => {
       return next;
     });
 
-    for (let i = 0; i < arr.length; i++) {
-      const idx = startIndex + i;
-      let result: ValidationResult;
-      try {
-        result = await validateFile(arr[i], gallery, (s) => {
-          setStages(prev => ({ ...prev, [idx]: s }));
-        });
-      } catch {
-        result = {
-          file: arr[i], fileName: arr[i].name, kind: null, mime: arr[i].type || '',
-          mimeInferred: !arr[i].type, size: arr[i].size, duration: null,
-          durationUnknown: false, ok: false,
-          reason: 'file_unreadable', reasonText: 'Photo or video could not be loaded from device/iCloud',
-        };
+    // Prepare two files at a time so a slow metadata read does not hold up
+    // every following file. Keep original queue positions and all validation.
+    let nextValidation = 0;
+    const prepareFiles = async () => {
+      while (nextValidation < arr.length) {
+        const i = nextValidation++;
+        const idx = startIndex + i;
+        let result: ValidationResult;
+        try {
+          result = await validateFile(arr[i], gallery, (s) => {
+            setStages(prev => ({ ...prev, [idx]: s }));
+          });
+        } catch {
+          result = {
+            file: arr[i], fileName: arr[i].name, kind: null, mime: arr[i].type || '',
+            mimeInferred: !arr[i].type, size: arr[i].size, duration: null,
+            durationUnknown: false, ok: false,
+            reason: 'file_unreadable', reasonText: 'Photo or video could not be loaded from device/iCloud',
+          };
+        }
+        setItems(prev => prev.map((it, j) => j === idx ? result : it));
+        setStages(prev => ({ ...prev, [idx]: 'ready' }));
       }
-      setItems(prev => prev.map((it, j) => j === idx ? result : it));
-      setStages(prev => ({ ...prev, [idx]: 'ready' }));
-    }
+    };
+    await Promise.all([prepareFiles(), prepareFiles()]);
     setValidating(false);
     if (fileInput.current) fileInput.current.value = '';
   }, [gallery, items.length, finishPicker]);

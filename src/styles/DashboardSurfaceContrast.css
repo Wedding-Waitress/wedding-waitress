@@ -1,0 +1,12 @@
+/* Shared screen contrast: saturated surfaces use white text. Nested controls,
+   pale cards, customer artwork and guest/public routes retain their own ink. */
+@layer ww-soft-interface-borders { @media screen {
+ @scope (body[data-ww-dashboard-stage-two]) to ([data-print-mirror-document],[data-individual-table-chart-page],#printA4-individual-table,[data-print-mirror-presentation],[data-dashboard-artwork],[data-reception-room-canvas],[data-slideshow-preview-stage],[data-signage-fit-preview],[data-a4-preview-page],[data-dietary-a4-preview],.ww-itc-preview,.ww-placecards-preview,.ww-invitations-preview,.dietary-a4-preview,#qr-preview,[class*="previewStage"],[class*="previewCanvas"],[class*="previewSheet"],[class*="previewViewport"],[data-dashboard-sidebar],[data-sidebar="sidebar"],.ww-sidebar-background,[data-dashboard-profile-menu],img,canvas,video,iframe) {
+  @scope ([data-dashboard-surface-contrast="inverse"],.bg-green-200,.bg-green-300,.bg-green-400,.bg-green-500,.bg-green-600,.bg-green-700,.bg-green-800,.bg-green-900,.bg-emerald-200,.bg-emerald-300,.bg-emerald-400,.bg-emerald-500,.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-emerald-900,.bg-red-200,.bg-red-300,.bg-red-400,.bg-red-500,.bg-red-600,.bg-red-700,.bg-red-800,.bg-red-900,.bg-rose-200,.bg-rose-300,.bg-rose-400,.bg-rose-500,.bg-rose-600,.bg-rose-700,.bg-rose-800,.bg-rose-900,.bg-blue-200,.bg-blue-300,.bg-blue-400,.bg-blue-500,.bg-blue-600,.bg-blue-700,.bg-blue-800,.bg-blue-900,.bg-pink-200,.bg-pink-300,.bg-pink-400,.bg-pink-500,.bg-pink-600,.bg-pink-700,.bg-pink-800,.bg-pink-900,.bg-orange-200,.bg-orange-300,.bg-orange-400,.bg-orange-500,.bg-orange-600,.bg-orange-700,.bg-orange-800,.bg-orange-900,.bg-success,.bg-destructive) to (button,a,input,textarea,select,[role="button"],[role="combobox"],.bg-card,.bg-white,.bg-muted,[data-dashboard-surface-contrast="normal"]) {
+   :scope:not(#root#root#root#root#root#root),
+   :scope:not(#root#root#root#root#root#root) :is(div,span,p,strong,em,small,label,legend,li,dt,dd,h1,h2,h3,h4,h5,h6,summary,figcaption,caption) {
+    color:#fff !important;-webkit-text-fill-color:#fff !important;
+   }
+  }
+ }
+} }

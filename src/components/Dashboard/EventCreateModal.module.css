@@ -446,3 +446,45 @@
   text-shadow:none !important;
 }
 .footer button.editAction:hover:not(:disabled) { filter:brightness(1.04); }
+
+/* Local My Events Create Event trial. Paint only; other routes and editors opt out. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    :global(body:is(#root#root#root, [data-ww-tables-reference='my-events'])) .drawer.drawer {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+      border-color: #dcb98e !important;
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+    :global(body:is(#root#root#root, [data-ww-tables-reference='my-events'])) .drawer.drawer :is(.header, .footer, .section, .sectionHeader) {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+      border-color: #dcb98e !important;
+    }
+    :global(body:is(#root#root#root, [data-ww-tables-reference='my-events'])) .drawer.drawer .section.section {
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+    :global(body:is(#root#root#root, [data-ww-tables-reference='my-events'])) .drawer.drawer :is(input, textarea, select, [role='combobox']):not([aria-invalid='true'], [class*='border-red'], :focus, :focus-visible) {
+      border-color: #dcb98e !important;
+    }
+    :global(body:is(#root#root#root, [data-ww-tables-reference='my-events'])) .drawer.drawer button:not([role='switch'], [role='checkbox'], [role='radio'], [class*='bg-green'], [class*='bg-red']) {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+      color: #2f1b14 !important;
+      -webkit-text-fill-color: #2f1b14 !important;
+      text-shadow: none !important;
+    }
+    :global(body:is(#root#root#root, [data-ww-tables-reference='my-events'])) .drawer.drawer button:not([role='switch'], [role='checkbox'], [role='radio'], [class*='bg-green'], [class*='bg-red']) :is(span, svg, svg *) {
+      color: #2f1b14 !important;
+      -webkit-text-fill-color: #2f1b14 !important;
+      stroke: currentColor !important;
+      text-shadow: none !important;
+    }
+    :global(body:is(#root#root#root, [data-ww-tables-reference='my-events'])) .drawer.drawer button:not([role='switch'], [role='checkbox'], [role='radio']) {
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+    :global(body:is(#root#root#root, [data-ww-tables-reference='my-events'])) .drawer.drawer button:not([role='switch'], [role='checkbox'], [role='radio'], [class*='bg-green'], [class*='bg-red'], [aria-invalid='true'], :focus, :focus-visible) {
+      border-color: #dcb98e !important;
+    }
+  }
+}

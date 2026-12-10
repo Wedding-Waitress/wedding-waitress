@@ -117,7 +117,7 @@ describe('Digital Guestbook and central message management', () => {
     vi.restoreAllMocks();
   });
 
-  it('keeps the guestbook settings and access cards without a bottom message list',async()=>{render(<MemoryRouter><GalleryTextGuestbookFeaturePage /></MemoryRouter>);expect(await screen.findByRole('heading',{name:'Digital Guestbook',level:1})).toBeInTheDocument();expect(screen.getByRole('heading',{name:'Digital Guestbook Access'})).toBeInTheDocument();expect(screen.getByRole('heading',{name:'How the Digital Guestbook Works'})).toBeInTheDocument();expect(screen.getByRole('button',{name:'Preview as Guest'})).toBeEnabled();expect(screen.queryByText(/Guestbook Messages/)).not.toBeInTheDocument();});
+  it('places the message library beneath the guestbook settings and access cards',async()=>{render(<MemoryRouter><GalleryTextGuestbookFeaturePage /></MemoryRouter>);expect(await screen.findByRole('heading',{name:'Digital Guestbook',level:1})).toBeInTheDocument();expect(screen.getByRole('heading',{name:'Digital Guestbook Access'})).toBeInTheDocument();expect(screen.getByRole('heading',{name:'How the Digital Guestbook Works'})).toBeInTheDocument();expect(screen.getByRole('button',{name:'Preview as Guest'})).toBeEnabled();expect(await screen.findByRole('heading',{name:/Guestbook Messages/})).toBeInTheDocument();expect(screen.getByRole('button',{name:'Written Messages (2)'})).toBeInTheDocument();expect(screen.getByRole('button',{name:'Audio Messages (1)'})).toBeInTheDocument();expect(screen.getByRole('button',{name:'Download All Guestbook Messages'})).toBeInTheDocument();});
 
   it('uses the responsive 45/55 upper-card grid and stacks the Access card before its controls become cramped', async () => {
     const { container } = render(<MemoryRouter><GalleryTextGuestbookFeaturePage /></MemoryRouter>);
@@ -127,7 +127,7 @@ describe('Digital Guestbook and central message management', () => {
     expect(upperGrid).toHaveClass(
       'grid-cols-1',
       'items-stretch',
-      'md:grid-cols-[minmax(0,9fr)_minmax(0,11fr)]',
+      'md:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]',
     );
 
     const accessLayout = container.querySelector('[data-guestbook-access-layout]');

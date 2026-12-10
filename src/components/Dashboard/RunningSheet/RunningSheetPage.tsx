@@ -1,3 +1,4 @@
+import { scheduleIdleWork } from '@/lib/authenticatedRoutePreload';
 import { Printer as ExportControlsPrinter } from 'lucide-react';
 import { openPdfPrintFrame, type PdfPrintJob } from '@/lib/pdfPrint';
 /**
@@ -11,7 +12,7 @@ import { openPdfPrintFrame, type PdfPrintJob } from '@/lib/pdfPrint';
  *
  * Last locked: 2026-04-02
  */
-import React, { lazy, Suspense, useState, useCallback } from 'react';
+import React, { lazy, Suspense, useEffect, useState, useCallback } from 'react';
 import {
   ClipboardList,
   LoaderCircle,
@@ -34,7 +35,9 @@ import type { Event } from '@/hooks/useEvents';
 import { useDJMCQuestionnaire } from '@/hooks/useDJMCQuestionnaire';
 import { formatDJMCInsert } from '@/lib/djMCInsertFormatter';
 import styles from './RunningSheetTheme.module.css';
-const RunningSheetShareModal = lazy(() => import('./RunningSheetShareModal').then(module => ({ default: module.RunningSheetShareModal })));
+const loadSharePanel = () => import('./RunningSheetShareModal').then(module => ({ default: module.RunningSheetShareModal }));
+const warmSharePanel = () => { void loadSharePanel().catch(() => {}); };
+const RunningSheetShareModal = lazy(loadSharePanel);
 
 interface RunningSheetPageProps {
   selectedEventId: string | null;
@@ -67,6 +70,8 @@ const formatTimeDisplay = (time: string | null | undefined): string => {
 };
 
 export function RunningSheetPage({ selectedEventId, onEventSelect, events }: RunningSheetPageProps) {
+  // Fetch code during idle/intent only; no sharing token or request is created.
+  useEffect(() => selectedEventId ? scheduleIdleWork(warmSharePanel) : undefined, [selectedEventId]);
   const { toast } = useToast();
   const [rowTextSize, setRowTextSize] = useState<"standard" | "larger">("standard");
   const [showShareModal, setShowShareModal] = useState(false);
@@ -192,15 +197,17 @@ export function RunningSheetPage({ selectedEventId, onEventSelect, events }: Run
                   <span data-export-controls-heading><ExportControlsPrinter size={16} strokeWidth={2} aria-hidden="true" />Export Controls</span>
 
                 </div>
-                <div className="flex items-center gap-3 flex-wrap max-sm:flex-col max-sm:items-stretch">
+                <div data-run-export-actions className="flex items-center gap-3 flex-wrap max-sm:flex-col max-sm:items-stretch">
                   <button
+                    onPointerEnter={warmSharePanel}
+                    onFocus={warmSharePanel}
                     onClick={() => setShowShareModal(true)}
                     disabled={exportBlocked}
                     aria-label="Share run sheet"
                     className={`inline-flex items-center justify-center gap-1.5 h-10 px-4 text-sm font-semibold rounded-full transition-all disabled:opacity-50 max-sm:w-full ${styles.greenAction}`}
                   >
                     <Share2 size={16} strokeWidth={1.8} aria-hidden="true" />
-                    Share
+                    Share Run Sheet
                   </button>
                   <button
                     onClick={() => void handleDownloadEntirePDF(true)}
@@ -210,7 +217,7 @@ export function RunningSheetPage({ selectedEventId, onEventSelect, events }: Run
                   >
                     {exportAction === 'print'
                       ? <LoaderCircle size={16} strokeWidth={1.8} className="animate-spin" aria-hidden="true" />
-                      : <Printer size={16} strokeWidth={1.8} aria-hidden="true" />}Print
+                      : <Printer size={16} strokeWidth={1.8} aria-hidden="true" />}Print Run Sheet
                   </button>
                   <button
                     onClick={() => void handleDownloadEntirePDF()}

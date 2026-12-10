@@ -118,6 +118,7 @@ export interface GalleryItem {
   share_video_seq?: number | null;
   /** Permanent per-event Audio Guestbook recording number (private recordings only). */
   guestbook_recording_seq?: number | null;
+  guestbook_seq?: number | null;
   /** Permanent per-event Digital Photo Booth number (booth captures + strips). */
   photo_booth_seq?: number | null;
   like_count?: number;
@@ -132,15 +133,20 @@ export interface GalleryItem {
 const ensuredGalleries = new Set<string>();
 const galleryMetaCache = new Map<string, GalleryMeta>();
 const galleryItemsCache = new Map<string, GalleryItem[]>();
+// Keep URL identity stable so repeat visits reuse the browser's downloaded originals.
+// Session/event invalidation clears these private links alongside the existing caches.
+const gallerySignedUrls = new Map<string, Map<string, { url: string; expiresAt: number }>>();
 registerCache(() => {
   ensuredGalleries.clear();
   galleryMetaCache.clear();
   galleryItemsCache.clear();
+  gallerySignedUrls.clear();
 });
 registerEventCache((eventId) => {
   ensuredGalleries.delete(eventId);
   galleryMetaCache.delete(eventId);
   galleryItemsCache.delete(eventId);
+  gallerySignedUrls.delete(eventId);
 });
 
 export function useEventMediaGallery(eventId: string | null, options: { loadItems?: boolean } = {}) {
@@ -220,22 +226,34 @@ export function useEventMediaGallery(eventId: string | null, options: { loadItem
     for(const row of rows)if(row.source_category==='video_wishes')row.shared_to_slideshow=wishMap.get(row.id)===true;
     if (rows.length === 0) { if (current()) setItems([]); return; }
 
-    // Option A: sign URLs client-side using the authenticated Storage API.
-    // Try batch first, fall back to per-item createSignedUrl.
-    const paths = rows.map(r => r.storage_path);
+    const cached = gallerySignedUrls.get(eid) ?? new Map<string, { url: string; expiresAt: number }>();
+    const now = Date.now();
     const map = new Map<string, string>();
-      const { data: signed, error: signError } = await supabase.storage.from('event-media').createSignedUrls(paths, 3600);
-      // A batch timeout/permission failure must not fan out into N more requests
-      // against the same struggling Storage API. Refresh can retry the batch.
+    const missing = rows.filter(row => {
+      const signed = cached.get(row.storage_path);
+      if (signed && signed.expiresAt > now) { map.set(row.id, signed.url); return false; }
+      return true;
+    });
+    if (missing.length) {
+      const { data: signed, error: signError } = await supabase.storage.from('event-media').createSignedUrls(missing.map(row => row.storage_path), 3600);
+      // Never turn a failed batch into a burst of per-file requests.
       if (signError) throw new Error(signError.message || 'Failed to sign gallery media');
-      (signed || []).forEach((s: any, i: number) => {
-        if (s?.signedUrl) map.set(rows[i].id, s.signedUrl);
+      const remember = (row: GalleryItem, url: string) => {
+        map.set(row.id, url);
+        if (current()) cached.set(row.storage_path, { url, expiresAt: now + 55 * 60 * 1000 });
+      };
+      (signed || []).forEach((result: any, index: number) => {
+        if (result?.signedUrl) remember(missing[index], result.signedUrl);
       });
-    for (const r of rows) {
-      if (!map.get(r.id)) {
-        const { data: s } = await supabase.storage.from('event-media').createSignedUrl(r.storage_path, 3600);
-        if (s?.signedUrl) map.set(r.id, s.signedUrl);
+      const unsigned = missing.filter(row => !map.has(row.id));
+      // Only incomplete successful batches retry, with bounded concurrency.
+      for (let offset = 0; offset < unsigned.length; offset += 6) {
+        await Promise.all(unsigned.slice(offset, offset + 6).map(async row => {
+          const { data: result } = await supabase.storage.from('event-media').createSignedUrl(row.storage_path, 3600);
+          if (result?.signedUrl) remember(row, result.signedUrl);
+        }));
       }
+      if (current()) gallerySignedUrls.set(eid, cached);
     }
     if (current()) setItems(rows.map(r => ({ ...r, signed_url: map.get(r.id) })));
     }, invalidate);

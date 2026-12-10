@@ -248,13 +248,13 @@ export const FloorPlanPage = ({
                 className={`${styles.exportControls} flex min-w-0 flex-col gap-2 sm:col-span-2 sm:flex-row sm:items-center sm:justify-end xl:col-span-1 xl:justify-self-end`}
                 data-floor-plan-export-controls="true"
               >
-                <div className={`${receptionStyles.setupCardHeading} whitespace-nowrap`}>
+                <div data-floor-export-heading className={`${receptionStyles.setupCardHeading} whitespace-nowrap`}>
 
                   <span data-export-controls-heading><ExportControlsPrinter size={16} strokeWidth={2} aria-hidden="true" />Export Controls</span>
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                <button type="button" className={styles.exportButton+" inline-flex items-center gap-1.5 rounded-full px-3 h-7 text-xs"} onClick={()=>setShareOpen(true)}><Share2 className="w-4 h-4"/>Share</button>
-                <button type="button" className={styles.exportButton+" inline-flex items-center justify-center gap-1.5 rounded-full px-3 h-7 text-xs disabled:opacity-50"} disabled={isExporting} onClick={handlePrint} aria-label="Print ceremony floor plan">{exportAction === 'print' ? <LoaderCircle className="w-4 h-4 animate-spin" strokeWidth={1.8} aria-hidden="true"/> : <Printer className="w-4 h-4" strokeWidth={1.8} aria-hidden="true"/>}Print</button>
+                <div data-floor-export-actions className="flex flex-wrap items-center justify-center gap-2">
+                <button type="button" className={styles.exportButton+" inline-flex items-center gap-1.5 rounded-full px-3 h-7 text-xs"} onClick={()=>setShareOpen(true)}><Share2 className="w-4 h-4"/>Share Floor Plan</button>
+                <button type="button" className={styles.exportButton+" inline-flex items-center justify-center gap-1.5 rounded-full px-3 h-7 text-xs disabled:opacity-50"} disabled={isExporting} onClick={handlePrint} aria-label="Print ceremony floor plan">{exportAction === 'print' ? <LoaderCircle className="w-4 h-4 animate-spin" strokeWidth={1.8} aria-hidden="true"/> : <Printer className="w-4 h-4" strokeWidth={1.8} aria-hidden="true"/>}Print Floor Plan</button>
                 <span id="floor-plan-export-description" className="sr-only">Download your floor plan for venue staff.</span>
                 <button
                   onClick={handleDownloadPdf}

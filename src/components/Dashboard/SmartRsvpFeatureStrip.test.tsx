@@ -40,3 +40,12 @@ describe('SmartRsvpFeatureStrip', () => {
     buttons.forEach((button) => expect(button).toHaveClass('h-full', 'min-h-16'));
   });
 });
+
+
+it('warms the intended centre on hover, focus and touch without activating it',()=>{
+ const intent=vi.fn(),open=vi.fn();render(<SmartRsvpFeatureStrip onCentreIntent={intent} onCommunications={open}/>);
+ const button=screen.getByRole('button',{name:/Communications Centre/});
+ fireEvent.pointerEnter(button);fireEvent.focus(button);fireEvent.pointerDown(button);
+ expect(intent.mock.calls.map(([centre])=>centre)).toEqual(['communications','communications','communications']);
+ expect(open).not.toHaveBeenCalled();fireEvent.click(button);expect(open).toHaveBeenCalledOnce();
+});

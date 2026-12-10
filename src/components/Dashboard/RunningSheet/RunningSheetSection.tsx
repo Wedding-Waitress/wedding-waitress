@@ -250,7 +250,7 @@ export function RunningSheetSection({
                     className={`h-8 flex-1 ${styles.sectionHeading}`}
                   />
                 ) : (
-                  <h3 className={styles.sectionHeading}><button type="button" disabled={disabled} onClick={()=>setEditingLabel(true)} className="text-primary bg-transparent border-0 text-left hover:bg-muted/50 px-2 py-1 rounded transition-colors">{label}</button></h3>
+                  <h3 data-run-section-heading className={styles.sectionHeading}><button type="button" disabled={disabled} onClick={()=>setEditingLabel(true)} className="text-primary bg-transparent border-0 text-left hover:bg-muted/50 px-2 py-1 rounded transition-colors">{label}</button></h3>
                 )}
               </div>
 

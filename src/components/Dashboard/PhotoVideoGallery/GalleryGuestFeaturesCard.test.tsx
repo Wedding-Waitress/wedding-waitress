@@ -15,7 +15,7 @@ it.each([[true, true], [false, false]])('shows a working guestbook switch for pe
   /></MemoryRouter>);
   expect(screen.queryByText('Partially on')).not.toBeInTheDocument();
   expect(screen.getByRole('switch',{name:'Digital Guestbook'})).toHaveAttribute('aria-checked',String(text || recordings));
-  expect(screen.getAllByRole('switch')).toHaveLength(5);
+  expect(screen.getAllByRole('switch')).toHaveLength(4);
   expect(toggle).not.toHaveBeenCalled();
   for (const [index, control] of screen.getAllByRole('switch').entries()) {
     fireEvent.click(control);

@@ -63,9 +63,6 @@ export const InvitationGalleryModal: React.FC<InvitationGalleryModalProps> = ({ 
   useEffect(() => {
     if (!open) { applyRequest.current?.abort(); setApplying(false); return; }
     setVisibleCount(Math.min(32, results.length));
-    let count = 32;
-    const timer = setInterval(() => { count += 32; setVisibleCount(Math.min(count, results.length)); if (count >= results.length) clearInterval(timer); }, 16);
-    return () => clearInterval(timer);
   }, [open, results]);
   useEffect(() => () => applyRequest.current?.abort(), []);
   const markPending = (image: InvitationGalleryImage) => {
@@ -130,7 +127,7 @@ export const InvitationGalleryModal: React.FC<InvitationGalleryModalProps> = ({ 
               <Select value={colour} onValueChange={setColour}><SelectTrigger className={styles.categorySelect} aria-label="Filter templates by colour"><SelectValue /></SelectTrigger><SelectContent className={styles.portal} style={{ zIndex: 130 }}><SelectItem value="all">All colours ({images.length})</SelectItem>{colours.map(([name, count]) => <SelectItem key={name} value={name}>{name} ({count})</SelectItem>)}</SelectContent></Select>
             </div>
           </div>
-          <div className={styles.viewport} tabIndex={0} aria-label="Invitation templates">
+          <div className={styles.viewport} onScroll={event => { const e=event.currentTarget; if(e.scrollHeight-e.scrollTop-e.clientHeight<600) setVisibleCount(count=>Math.min(count+32,results.length)); }} tabIndex={0} aria-label="Invitation templates">
             {loading ? <div className={styles.emptyState}><div><Loader2 className="mx-auto mb-3 h-7 w-7 animate-spin motion-reduce:animate-none" /><p>Loading templates…</p></div></div>
               : error ? <div className={styles.emptyState} role="alert"><div><p>{error}</p><Button onClick={() => void refetch()}>Try again</Button></div></div>
               : results.length === 0 ? <div className={styles.emptyState}><div><ImageIcon className="mx-auto mb-3 h-10 w-10" /><p>{images.length ? 'No templates match your search or filters.' : 'No invitation templates are available.'}</p></div></div>
@@ -150,6 +147,7 @@ export const InvitationGalleryModal: React.FC<InvitationGalleryModalProps> = ({ 
                   </div>
                 </article>)} />;
               })}</div>}
+            {visibleCount < results.length && <Button type="button" variant="outline" onClick={()=>setVisibleCount(count=>Math.min(count+32,results.length))}>Show more templates</Button>}
           </div>
         </>}
       </div>

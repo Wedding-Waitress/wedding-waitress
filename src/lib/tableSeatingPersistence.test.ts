@@ -20,3 +20,16 @@ describe('serialized table seating writes',()=>{
     expect(await saveTableSeating('event',{guestId:'one',sourceTableId:'a',destTableId:'b'},()=>false)).toBe(false);expect(mock.read).not.toHaveBeenCalled();
   });
 });
+
+it('previews a validated move before saving and never previews a full head-table drop',async()=>{
+ const state=snapshot();state.tables[1].table_purpose='head';state.tables[1].limit_seats=1;
+ mock.read.mockResolvedValue(state);const preview=vi.fn();let finish!:()=>void;
+ mock.persist.mockImplementation(()=>new Promise<void>(resolve=>finish=resolve));
+ const saving=saveTableSeating('event',{guestId:'one',sourceTableId:'a',destTableId:'b'},()=>true,preview);
+ await vi.waitFor(()=>expect(preview).toHaveBeenCalledTimes(1));
+ expect(preview.mock.calls[0][0].guests.find((c:any)=>c.after.id==='one').after.table_id).toBe('b');
+ finish();await saving;
+ state.guests[0].table_id='b';state.guests[0].seat_no=1;preview.mockClear();mock.persist.mockClear();
+ await expect(saveTableSeating('event',{guestId:'two',sourceTableId:'a',destTableId:'b'},()=>true,preview)).rejects.toThrow('full');
+ expect(preview).not.toHaveBeenCalled();expect(mock.persist).not.toHaveBeenCalled();
+});

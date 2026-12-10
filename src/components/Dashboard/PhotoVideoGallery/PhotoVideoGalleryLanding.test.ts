@@ -21,12 +21,11 @@ describe('Photo & Video Sharing overview light theme', () => {
     expect(css).not.toContain('.workspaceContent');
   });
 
-  it('keeps all five management routes and responsive grid stages', () => {
+  it('keeps four management cards after merging Gallery View into Sharing', () => {
     const features = read('GalleryGuestFeaturesCard.tsx');
     const css = read('PhotoVideoGalleryLanding.module.css');
     const routes = [
       'photo-video-sharing',
-      'gallery-view',
       'digital-guestbook',
       'digital-photo-booth',
       'live-slideshow',
@@ -36,7 +35,7 @@ describe('Photo & Video Sharing overview light theme', () => {
     expect(css).toContain('container-name: photo-video-features');
     expect(css).toContain('@container photo-video-features (min-width: 28rem)');
     expect(css).toContain('@container photo-video-features (min-width: 44rem)');
-    expect(css).toContain('@container photo-video-features (min-width: 84rem)');
+    expect(css).toContain('@container photo-video-features (min-width: 64rem)');
     expect(css).toContain('overflow-x: hidden');
   });
 

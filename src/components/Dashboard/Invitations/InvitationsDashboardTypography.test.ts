@@ -43,11 +43,11 @@ describe('Invitations & Cards dashboard typography contract', () => {
     expect(exporter).toContain('export async function captureElement');
   });
 
-  it('uses invitation-local interface classes without importing the dark signage shell', () => {
+  it('uses invitation-local workspace classes while sharing the history-card treatment', () => {
     expect(page).toContain('${styles.selectTrigger} w-full');
     expect(page).toContain('${styles.infoStrip} rounded-xl');
     expect(page).toContain('${styles.designerShell} 2xl:col-span-2');
-    expect(page).not.toContain("SignagePage.module.css");
+    expect(page).toContain("import historyStyles from '../Signage/SignagePage.module.css'");
     expect(page).not.toContain('premiumStyles.');
     expect(pageCss).toContain('.invitationsWorkspaceSurface');
     expect(pageCss).toContain(':global(main[data-dashboard-content]).invitationsWorkspaceSurface');

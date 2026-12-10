@@ -1,3 +1,4 @@
+import { SignageExamples } from './SignageExamples';
 import {SIGNAGE_PREVIEW_WIDTH_MM,signagePreviewWidthMm} from '@/lib/signagePreviewSize';
 import choiceStyles from '../EventSelectorReference.module.css';
 import { Printer as ExportControlsPrinter } from 'lucide-react';
@@ -467,7 +468,7 @@ export const SignagePage: React.FC<SignagePageProps> = ({ selectedEventId, onEve
   return (
     <div className={`${styles.page} ${styles.signageLightSurface} space-y-6`}>
       {/* Combined Header Box — mirrors Invitations exactly */}
-      <Card className={`${styles.mainStudio} ww-signage-brown border border-primary shadow-[0_4px_20px_-4px_rgba(0,0,0,0.15)]`}>
+      <Card data-signage-main-studio className={`${styles.mainStudio} ww-signage-brown border border-primary shadow-[0_4px_20px_-4px_rgba(0,0,0,0.15)]`}>
         <CardContent className="space-y-4 pt-6">
           <div className={styles.pageHeader}>
             <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground"><LayoutTemplate className="h-6 w-6 text-primary shrink-0" strokeWidth={1.8} aria-hidden="true" />Wedding Waitress Signs Studio</h1>
@@ -505,8 +506,10 @@ export const SignagePage: React.FC<SignagePageProps> = ({ selectedEventId, onEve
           )}
 
           {selectedEvent && (
-            <div className={`${styles.printStudio} border border-primary/60 rounded-2xl p-5 lg:p-6 flex flex-col gap-6 w-full shadow-soft`}>
-              <div className="flex flex-col gap-1">
+            <div data-signage-flat-section className={`${styles.printStudio} border border-primary/60 rounded-2xl p-5 lg:p-6 flex flex-col gap-6 w-full shadow-soft`}>
+              <div className={styles.studioTopRow}>
+                <section data-signage-top-box className={styles.studioTopBox}>
+                  <div className="flex flex-col gap-1">
                 <h3 className="flex items-center gap-2 text-lg lg:text-xl font-semibold text-primary leading-tight">
                   <Printer className="h-[22px] w-[22px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
                   Print &amp; Export Studio
@@ -516,80 +519,10 @@ export const SignagePage: React.FC<SignagePageProps> = ({ selectedEventId, onEve
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
                   Download your sign as a print-ready PDF.
-                  <span className="ml-2">All exports are generated as high-resolution print-ready PDFs for professional printing.</span>
+                  <span className="block">All exports are generated as high-resolution print-ready PDFs for professional printing.</span>
                 </p>
               </div>
-
-              <div className={`${styles.guidelinesPanel} w-full border border-primary/70 rounded-xl p-5 text-sm shadow-soft`}>
-                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] gap-6">
-                  <div>
-                    <p className="ww-signage-guidelines-title flex items-center gap-2 font-semibold text-primary text-base">
-                      <BadgeCheck className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
-                      <span>Professional Wedding<br />Print Guidelines</span>
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      ​
-                    </p>
-                    <ul className="text-muted-foreground space-y-2 mt-3 leading-relaxed">
-                      <li>• All exports are generated at professional 300 DPI quality</li>
-                      <li>• PDFs match the live preview exactly</li>
-                      <li>• QR codes remain venue-scannable at all print sizes</li>
-                      <li>• Australian standard print sizes supported</li>
-                      <li>• Best results recommended via professional print shops</li>
-                      <li>• Portrait layouts optimised for modern wedding signage</li>
-                    </ul>
-                  </div>
-                  <div className={`${styles.printSizeGrid} grid grid-cols-2 sm:grid-cols-4 gap-3 content-start`}>
-                    {PRINT_SIZES.map((size) => {
-                      const active = printSize === size.id;
-                      const Icon = size.icon;
-                      return (
-                        <button
-                          key={size.id}
-                          type="button"
-                          onClick={() => void handlePrintSizeChange(size.id)}
-                          disabled={!!exporting}
-                          className={`${styles.printSizeCard} ${active ? styles.printSizeActive : ''} lv-premium-shade text-left rounded-xl border p-3 min-h-[88px] flex flex-col gap-1 transition-all duration-200 ease-out hover:-translate-y-[1px] ${
-                            active
-                              ? 'border-green-500 bg-green-50 ring-2 ring-green-200 shadow-md'
-                              : 'border-primary/20 bg-[hsl(var(--primary)/0.035)] shadow-sm hover:border-primary/60 hover:bg-[hsl(var(--primary)/0.06)] hover:shadow-md'
-                          }`}
-                          aria-pressed={active}
-                        >
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <div className="flex items-center gap-1.5">
-                              <Icon strokeWidth={1.8} className={`h-[17px] w-[17px] transition-all duration-200 ease-out ${active ? 'text-green-600' : 'text-primary/70'}`} />
-                              <span className={`${styles.printSizeTitle} text-sm font-semibold transition-all duration-200 ease-out ${active ? 'text-green-700' : 'text-foreground'}`}>
-                                {size.label}
-                              </span>
-                            </div>
-                            {size.recommended && (
-                              <span data-signage-popular className={`${styles.compactIndicator} mt-0.5 rounded-full uppercase text-[10px] font-semibold tracking-wider px-2 py-0.5 border whitespace-nowrap transition-all duration-200 ease-out ${
-                                active
-                                  ? 'bg-green-100 border-green-300 text-green-700'
-                                  : 'bg-[hsl(var(--primary)/0.14)] text-primary border-primary/25'
-                              } inline-flex items-center gap-1`}>
-                                <Star className="h-[14px] w-[14px]" strokeWidth={1.8} aria-hidden="true" />
-                                Most Popular
-                              </span>
-                            )}
-                          </div>
-                          <span className={`${styles.supportingText} text-[11px] transition-all duration-200 ease-out ${active ? 'text-green-600/80' : 'text-muted-foreground/80'}`}>{size.dims}</span>
-                          <span className={`${styles.supportingText} text-[11px] leading-snug transition-all duration-200 ease-out ${active ? 'text-green-700/80' : 'text-foreground/70'}`}>{size.best}</span>
-                          {active && (
-                            <span className={`${styles.compactIndicator} inline-flex items-center gap-1.5 text-[10px] font-medium text-green-700 mt-2`}>
-                              <CircleCheck className="h-[15px] w-[15px]" strokeWidth={1.8} aria-hidden="true" />
-                              Selected for export
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <div className={`${styles.exportRow} flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-8 lg:flex-nowrap`}>
+                                <div className={`${styles.exportRow} flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-8 lg:flex-nowrap`}>
                 <div className={`${choiceStyles.row} ${styles.eventControl} flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-4 w-full lg:w-auto`}>
                   <label htmlFor="signage-event-selection" className={`text-sm font-medium text-foreground whitespace-nowrap ${choiceStyles.label}`}>
                     <CalendarDays size={18} strokeWidth={1.8} aria-hidden="true" />Choose Event:
@@ -614,6 +547,28 @@ export const SignagePage: React.FC<SignagePageProps> = ({ selectedEventId, onEve
                   </Select>
                 </div>
 
+
+              </div>
+                </section>
+                <section data-signage-top-box className={styles.studioTopBox}>
+                  <div>
+                    <p className="ww-signage-guidelines-title flex items-center gap-2 font-semibold text-primary text-base">
+                      <BadgeCheck className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                      <span>Professional Wedding Print Guidelines</span>
+                    </p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      ​
+                    </p>
+                    <ul className="text-muted-foreground space-y-2 mt-3 leading-relaxed">
+                      <li>• All exports are generated at professional 300 DPI quality</li>
+                      <li>• PDFs match the live preview exactly</li>
+                      <li>• QR codes remain venue-scannable at all print sizes</li>
+                      <li>• Australian standard print sizes supported</li>
+                      <li>• Best results recommended via professional print shops</li>
+                      <li>• Portrait layouts optimised for modern wedding signage</li>
+                    </ul>
+                  </div>
+                </section>
                 {(() => {
                   const hasBackground = !!(settings?.background_image_print_url || settings?.background_image_url || settings?.background_color);
                   const missing: string[] = [];
@@ -642,6 +597,55 @@ export const SignagePage: React.FC<SignagePageProps> = ({ selectedEventId, onEve
                     </div>
                   );
                 })()}
+              </div>
+              <div className={styles.studioOverview}>
+                <div className={`${styles.printSizeGrid} grid grid-cols-2 sm:grid-cols-4 gap-3 content-start`}>
+                    {PRINT_SIZES.map((size) => {
+                      const active = printSize === size.id;
+                      const Icon = size.icon;
+                      return (
+                        <button
+                          key={size.id}
+                          type="button"
+                          onClick={() => void handlePrintSizeChange(size.id)}
+                          disabled={!!exporting}
+                          className={`${styles.printSizeCard} ${active ? styles.printSizeActive : ''} lv-premium-shade text-left rounded-xl border p-3 min-h-[88px] flex flex-col gap-1 transition-all duration-200 ease-out hover:-translate-y-[1px] ${
+                            active
+                              ? 'border-green-500 bg-green-50 ring-2 ring-green-200 shadow-md'
+                              : 'border-primary/20 bg-[hsl(var(--primary)/0.035)] shadow-sm hover:border-primary/60 hover:bg-[hsl(var(--primary)/0.06)] hover:shadow-md'
+                          }`}
+                          aria-pressed={active}
+                        >
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="flex items-center gap-1.5">
+                              <Icon strokeWidth={1.8} className={`h-[17px] w-[17px] transition-all duration-200 ease-out ${active ? 'text-green-600' : 'text-primary/70'}`} />
+                              <span data-signage-size-title className={`${styles.printSizeTitle} text-sm font-semibold transition-all duration-200 ease-out ${active ? 'text-green-700' : 'text-foreground'}`}>
+                                {size.label}
+                              </span>
+                            </div>
+                            {size.recommended && (
+                              <span data-signage-popular className={`${styles.compactIndicator} mt-0.5 rounded-full uppercase text-[10px] font-semibold tracking-wider px-2 py-0.5 border whitespace-nowrap transition-all duration-200 ease-out ${
+                                active
+                                  ? 'bg-green-100 border-green-300 text-green-700'
+                                  : 'bg-[hsl(var(--primary)/0.14)] text-primary border-primary/25'
+                              } inline-flex items-center gap-1`}>
+                                <Star className="h-[14px] w-[14px]" strokeWidth={1.8} aria-hidden="true" />
+                                Most Popular
+                              </span>
+                            )}
+                          </div>
+                          <span data-signage-size-details className={styles.supportingText}>{size.dims} - {size.best}</span>
+                          {active && (
+                            <span data-signage-selected className={`${styles.compactIndicator} sr-only`}>
+                              <CircleCheck className="h-[15px] w-[15px]" strokeWidth={1.8} aria-hidden="true" />
+                              Selected for export
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                <SignageExamples />
               </div>
 
             </div>

@@ -317,7 +317,7 @@ export const SmartRsvpAnalyticsPanel: React.FC<Props> = ({ eventId, open, onOpen
             const total = delivered + failed;
             const successPct = total > 0 ? Math.round((delivered / total) * 100) : null;
             const chip = (label: string, value: React.ReactNode, tone: string) => (
-              <div className={`flex-1 min-w-[110px] rounded-xl border px-3 py-2 ${tone}`}>
+              <div data-dashboard-surface-contrast={/bg-(?:green|emerald)-/.test(tone) ? "inverse" : undefined} className={`flex-1 min-w-[110px] rounded-xl border px-3 py-2 ${tone}`}>
                 <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</div>
                 <div className="text-sm font-semibold text-foreground">{value}</div>
               </div>
@@ -336,7 +336,7 @@ export const SmartRsvpAnalyticsPanel: React.FC<Props> = ({ eventId, open, onOpen
           {/* Smart RSVP Intelligence KPI row */}
           {(() => {
             const intelChip = (label: string, value: React.ReactNode, sub?: string, tooltip?: string, tone = 'border-border bg-card') => (
-              <div className={`flex-1 min-w-[140px] rounded-xl border px-3 py-2 ${tone}`} title={tooltip}>
+              <div data-dashboard-surface-contrast={/bg-(?:green|emerald)-/.test(tone) ? "inverse" : undefined} className={`flex-1 min-w-[140px] rounded-xl border px-3 py-2 ${tone}`} title={tooltip}>
                 <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</div>
                 <div className="text-sm font-semibold text-foreground">{value}</div>
                 {sub && <div className="text-[10px] text-muted-foreground/80 mt-0.5">{sub}</div>}

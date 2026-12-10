@@ -26,12 +26,14 @@ import {
   useSensors,
   DragStartEvent,
   DragOverEvent,
+  DragMoveEvent,
   DragEndEvent,
   UniqueIdentifier,
   CollisionDetection,
   Announcements,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates, arrayMove } from '@dnd-kit/sortable';
+import { getEventCoordinates } from '@dnd-kit/utilities';
 import { SortableGuestItem } from './SortableGuestItem';
 import { Guest } from '@/hooks/useGuests';
 import { TableWithGuestCount } from '@/hooks/useTables';
@@ -167,6 +169,8 @@ export const SortableTablesGrid: React.FC<SortableTablesGridProps> = ({
   // Table-aware collision detection: first find which table the pointer is over,
   // then find the closest guest within ONLY that table for positional insertion.
   const collisionDetection: CollisionDetection = useCallback((args) => {
+    // Use this collision frame's pointer, not the preceding DOM pointer event.
+    if (args.pointerCoordinates) pointerPositionRef.current = args.pointerCoordinates;
     // Step 1: Find which containers the pointer is within
     const pointerCollisions = pointerWithin(args);
 
@@ -205,7 +209,6 @@ export const SortableTablesGrid: React.FC<SortableTablesGridProps> = ({
         };
         const allClosest = closestCenter({ ...args, collisionRect: pointerRect });
         const guestsOnThisTable = allClosest.filter(c => {
-          if (c.id === args.active.id) return false;
           const dc = args.droppableContainers.find(d => d.id === c.id);
           const dcType = dc?.data?.current?.type;
           // Include top-drop-zone for this table as a valid collision target
@@ -329,6 +332,16 @@ export const SortableTablesGrid: React.FC<SortableTablesGridProps> = ({
     }
   }, []);
 
+  // The collision ID can stay the same while the pointer crosses a row's midpoint.
+  const handleDragMove = useCallback((event: DragMoveEvent) => {
+    if (event.over?.data.current?.type !== 'guest' || !event.activatorEvent || !getEventCoordinates(event.activatorEvent)) return;
+    const rect = document.getElementById(String(event.over.id))?.getBoundingClientRect();
+    if (!rect) return;
+    const position = pointerPositionRef.current.y < rect.top + rect.height / 2 ? 'above' : 'below';
+    setOverGuestPosition(position);
+    overGuestPositionRef.current = position;
+  }, []);
+
   const resetDragState = useCallback(() => {
     if (stickyTimeoutRef.current) {
       clearTimeout(stickyTimeoutRef.current);
@@ -347,8 +360,12 @@ export const SortableTablesGrid: React.FC<SortableTablesGridProps> = ({
 
   const handleDragEnd = useCallback(async (event: DragEndEvent) => {
     const { active, over } = event;
-    const savedPosition = overGuestPositionRef.current;
+    let savedPosition = overGuestPositionRef.current;
     const savedPointer = { ...pointerPositionRef.current };
+    if (over?.data.current?.type === 'guest' && event.activatorEvent && getEventCoordinates(event.activatorEvent)) {
+      const rect = document.getElementById(String(over.id))?.getBoundingClientRect();
+      if (rect) savedPosition = savedPointer.y < rect.top + rect.height / 2 ? 'above' : 'below';
+    }
     
     resetDragState();
 
@@ -369,6 +386,7 @@ export const SortableTablesGrid: React.FC<SortableTablesGridProps> = ({
 
     // Early validation - don't lock processing for invalid drags
     if (!activeData || activeData.type !== 'guest'||!['table','guest','unassigned','top-drop-zone'].includes(overData?.type)) return;
+    if (overData?.type === 'guest' && over.id === active.id) return;
 
     processingRef.current = true;
     setIsProcessing(true);
@@ -540,7 +558,7 @@ export const SortableTablesGrid: React.FC<SortableTablesGridProps> = ({
   const dragStateValue: DragStateContextType = {
     isSaving: isProcessing,
     activeGuestId: activeGuest?.id || null,
-    preserveTableLayout: !!activeGuest?.table_id && tables.some(table => table.id === activeGuest.table_id && table.table_purpose === 'head'),
+    preserveTableLayout: !!activeGuest,
     overGuestId,
     overTableId,
     isOverUnassigned,
@@ -569,11 +587,15 @@ export const SortableTablesGrid: React.FC<SortableTablesGridProps> = ({
       collisionDetection={collisionDetection}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
+      onDragMove={handleDragMove}
       onDragEnd={handleDragEnd}
       onDragCancel={resetDragState}
       accessibility={{ announcements }}
     >
       <DragStateContext.Provider value={dragStateValue}>
+        {isProcessing && (
+          <div role="status" className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 rounded-full bg-background border px-4 py-2 text-sm shadow-md pointer-events-none">Saving seating…</div>
+        )}
         {/* Pass overTableId to children via context or props if needed */}
         {React.Children.map(children, child => {
           if (React.isValidElement(child)) {

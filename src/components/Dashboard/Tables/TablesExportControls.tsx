@@ -33,7 +33,7 @@ export function TablesExportControls({event,tables,guests,loading}:{event?:Event
     <span data-export-controls-heading><Printer size={16} aria-hidden="true"/>Export Controls</span>
     <div className={styles.tablesExportButtons}>
       <button type="button" className={styles.tablesExportButton} disabled={!event||loading||!!action} onClick={()=>void run('print')}>
-        {action==='print'?<LoaderCircle size={16} className="animate-spin" aria-hidden="true"/>:<Printer size={16} aria-hidden="true"/>}Print
+        {action==='print'?<LoaderCircle size={16} className="animate-spin" aria-hidden="true"/>:<Printer size={16} aria-hidden="true"/>}Print Tables
       </button>
       <button type="button" className={styles.tablesExportButton} disabled={!event||loading||!!action} onClick={()=>void run('download')}>
         {action==='download'?<LoaderCircle size={16} className="animate-spin" aria-hidden="true"/>:<Download size={16} aria-hidden="true"/>}Download PDF

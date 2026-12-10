@@ -11,7 +11,9 @@ import React from 'react';
 import { Send, MessagesSquare, Truck, ChartNoAxesCombined, MessageSquareText, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+export type GuestCentreIntent = 'communications' | 'delivery' | 'intelligence' | 'sms' | 'guest-live-view';
 export interface SmartRsvpStripActions {
+  onCentreIntent?: (centre: GuestCentreIntent) => void;
   onCommandCentre?: React.MouseEventHandler<HTMLButtonElement>;
   onCommunications?: React.MouseEventHandler<HTMLButtonElement>;
   onDelivery?: React.MouseEventHandler<HTMLButtonElement>;
@@ -25,11 +27,14 @@ interface Props extends SmartRsvpStripActions {
 }
 
 const Pill = ({
-  icon, title, subtitle, onClick,
-}: { icon: React.ReactNode; title: string; subtitle: string; onClick?: React.MouseEventHandler<HTMLButtonElement> }) => (
+  icon, title, subtitle, onClick, onIntent,
+}: { icon: React.ReactNode; title: string; subtitle: string; onClick?: React.MouseEventHandler<HTMLButtonElement>; onIntent?: () => void }) => (
   <button
     type="button"
     onClick={onClick}
+    onPointerEnter={onIntent}
+    onPointerDown={onIntent}
+    onFocus={onIntent}
     className={cn(
       'group flex items-center gap-3 rounded-2xl border border-[#E8E1D6] bg-[#FBF7F2]/60',
       'h-full min-h-16 px-3 py-3 text-left transition-colors',
@@ -49,7 +54,7 @@ const Pill = ({
 
 export const SmartRsvpFeatureStrip: React.FC<Props> = ({
   onCommandCentre, onCommunications, onDelivery, onIntelligence,
-  onSmsCredits, onGuestLiveView, className,
+  onSmsCredits, onGuestLiveView, onCentreIntent, className,
 }) => {
   return (
     <div className={cn('grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3', className)}>
@@ -64,30 +69,35 @@ export const SmartRsvpFeatureStrip: React.FC<Props> = ({
         title="Communications Centre"
         subtitle="Email & SMS history"
         onClick={onCommunications}
+        onIntent={() => onCentreIntent?.('communications')}
       />
       <Pill
         icon={<Truck size={20} strokeWidth={1.8} aria-hidden="true" />}
         title="Delivery Centre"
         subtitle="Tracking & resend"
         onClick={onDelivery}
+        onIntent={() => onCentreIntent?.('delivery')}
       />
       <Pill
         icon={<ChartNoAxesCombined size={20} strokeWidth={1.8} aria-hidden="true" />}
         title="Guest Intelligence Centre"
         subtitle="Smart RSVP analytics"
         onClick={onIntelligence}
+        onIntent={() => onCentreIntent?.('intelligence')}
       />
       <Pill
         icon={<MessageSquareText size={20} strokeWidth={1.8} aria-hidden="true" />}
         title="Email & SMS Credits"
         subtitle="Balance & top-ups"
         onClick={onSmsCredits}
+        onIntent={() => onCentreIntent?.('sms')}
       />
       <Pill
         icon={<ShieldCheck size={20} strokeWidth={1.8} aria-hidden="true" />}
         title="Guest Live View"
         subtitle="Privacy & visibility"
         onClick={onGuestLiveView}
+        onIntent={() => onCentreIntent?.('guest-live-view')}
       />
     </div>
   );

@@ -157,7 +157,22 @@ const GuestListUtilityDrawer = lazy(() => import('./GuestListUtilityDrawer').the
 const GuestAdditionSmsVerificationDialog = lazy(() => import('./GuestAdditionSmsVerificationDialog').then(module => ({ default: module.GuestAdditionSmsVerificationDialog })));
 const UpgradePlanModal = lazy(() => import('@/components/Subscription/UpgradePlanModal').then(module => ({ default: module.UpgradePlanModal })));
 
+// Warm code only: hooks and their data requests still start when a panel opens.
+let guestPanelPreload: Promise<void> | undefined;
+const warmGuestListPanels = () => guestPanelPreload ??= Promise.allSettled([
+  import('./ResendSmartRsvpModal'), import('./SmartRsvpAnalyticsPanel'),
+  import('./GuestIntelligence/GuestIntelligencePanel'), import('./GuestListUtilityDrawer'),
+]).then(results => { if (results.some(result => result.status === 'rejected')) guestPanelPreload = undefined; });
+
 type GuestListCentre = 'communications' | 'delivery' | 'intelligence' | 'sms' | 'guest-live-view' | null;
+
+const preloadGuestCentre = (centre: Exclude<GuestListCentre, null>) => {
+  const request = centre === 'communications' ? import('./SmartRsvpAnalyticsPanel')
+    : centre === 'delivery' ? import('./ResendSmartRsvpModal')
+    : centre === 'intelligence' ? import('./GuestIntelligence/GuestIntelligencePanel')
+    : import('./GuestListUtilityDrawer');
+  void request.catch(() => {});
+};
 
 type SortOption =
   | 'first_name' | 'last_name' | 'table_name'
@@ -329,6 +344,15 @@ export const GuestListTable: React.FC<GuestListTableProps> = ({
   const [showAlreadyPaidModal, setShowAlreadyPaidModal] = useState(false);
   const [showSmsVerification, setShowSmsVerification] = useState(false);
   const [activeCentre, setActiveCentre] = useState<GuestListCentre>(null);
+  useEffect(() => {
+    if (!selectedEventId) return;
+    if ('requestIdleCallback' in window) {
+      const idle = window.requestIdleCallback(() => { void warmGuestListPanels(); }, { timeout: 600 });
+      return () => window.cancelIdleCallback(idle);
+    }
+    const timer = setTimeout(() => { void warmGuestListPanels(); }, 0);
+    return () => clearTimeout(timer);
+  }, [selectedEventId]);
   const utilityTileRef = useRef<HTMLButtonElement | null>(null);
   const [sendChannel, setSendChannel] = useState<RsvpDeliveryMethod>('email');
   const [pendingManualMethod, setPendingManualMethod] = useState<string | null>(null);
@@ -1700,6 +1724,7 @@ export const GuestListTable: React.FC<GuestListTableProps> = ({
               {/* Smart RSVP premium feature strip — sits above Step 1/2/3 */}
               {selectedEventId && (
                 <SmartRsvpFeatureStrip
+                  onCentreIntent={preloadGuestCentre}
                   className={`${styles.featureStrip} mb-4`}
                   onCommandCentre={() => {
                     document
@@ -2859,7 +2884,7 @@ export const GuestListTable: React.FC<GuestListTableProps> = ({
             setShowGuestCapacityTopup(true);
           } : undefined}
         />}
-      <Suspense fallback={null}>
+      <Suspense fallback={<div role="status" aria-live="polite" className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[70] rounded-full border bg-background px-4 py-2 text-sm shadow-md">Opening panel…</div>}>
       {showSmsVerification && selectedEventId && <GuestAdditionSmsVerificationDialog
         open={showSmsVerification}
         onOpenChange={setShowSmsVerification}

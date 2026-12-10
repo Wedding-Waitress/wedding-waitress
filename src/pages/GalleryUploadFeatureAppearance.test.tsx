@@ -10,6 +10,7 @@ import { GalleryDownloadsCard } from '@/components/Dashboard/PhotoVideoGallery/G
 import { GalleryUsageCard } from '@/components/Dashboard/PhotoVideoGallery/GalleryUsageCard';
 import managementStyles from '@/components/Dashboard/PhotoVideoGallery/photoVideoSharingManagement.module.css';
 import { GalleryUploadFeaturePage } from './GalleryUploadFeaturePage';
+vi.mock('@/hooks/useSharedGuestbookText',()=>({useSharedGuestbookText:()=>[]}));
 vi.mock('@/hooks/usePaidAccessState',()=>({usePaidAccessState:()=>({state:null,loading:false})}));
 
 const mocks = vi.hoisted(() => ({
@@ -136,7 +137,7 @@ describe('Photo & Video Sharing management appearance', () => {
     expect(screen.queryByRole('switch', { name: 'Photo & Video Sharing enabled' })).not.toBeInTheDocument();
 
     const upperHeadings = [
-      screen.getByRole('heading', { name: 'Photo & Video Sharing Access', level: 2 }),
+      screen.getByRole('heading', { name: 'Guest Gallery Access', level: 2 }),
       screen.getByRole('heading', { name: 'Gallery Usage', level: 2 }),
       screen.getByRole('heading', { name: 'Download as ZIP', level: 3 }),
     ];
@@ -145,7 +146,11 @@ describe('Photo & Video Sharing management appearance', () => {
     upperCards.forEach(card => expect(card).toHaveClass(managementStyles.glassCard));
 
     const upperGrid = upperCards[0]?.parentElement;
-    expect(upperGrid?.className).toContain('lg:grid-cols-3');
+    expect(upperGrid).toHaveAttribute('data-gallery-management-grid');
+    expect(screen.queryByRole('heading',{name:'Photo & Video Sharing Access',exact:true})).not.toBeInTheDocument();
+    const expanded=document.querySelector('[data-gallery-management-grid]');
+    expect(expanded?.children).toHaveLength(5);
+    expect(expanded?.children[2]).toHaveAttribute('data-sharing-manager-memories');
 
     const usageCard = upperCards[1] as HTMLElement;
     const usageBars = within(usageCard).getAllByRole('progressbar');
@@ -154,7 +159,7 @@ describe('Photo & Video Sharing management appearance', () => {
       expect(bar).toHaveClass('h-4', 'bg-[#E8E1D6]/50', '[&>div]:bg-green-500');
     });
 
-    const sharedHeading = screen.getByRole('heading', { name: 'Shared Photos & Videos (1)', level: 2 });
+    const sharedHeading = screen.getByRole('heading', { name: 'Shared Event Memories (1 - uploads)', level: 2 });
     const sharedCard = sharedHeading.closest('[class*="rounded-2xl"]');
     expect(sharedCard).toHaveClass(managementStyles.galleryPanel);
     expect(sharedCard).not.toHaveClass(managementStyles.glassCard);
@@ -164,13 +169,10 @@ describe('Photo & Video Sharing management appearance', () => {
     const search = screen.getByPlaceholderText(/Search uploader, caption or message/);
     expect(search).toHaveClass(managementStyles.galleryControl);
     screen.getAllByRole('combobox').forEach(control => expect(control).toHaveClass(managementStyles.galleryControl));
-    expect(screen.getByRole('button', { name: /All Statuses/ })).toHaveClass(
-      managementStyles.galleryControl,
-      managementStyles.galleryControlActive,
-    );
-    const albumFilter = screen.getByRole('combobox', { name: 'Filter by album' });
-    expect(albumFilter).toHaveClass(managementStyles.galleryControl);
-    expect(within(albumFilter).getByText('All Albums')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /All Statuses/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Filter by album' })).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Guest likes')).not.toBeInTheDocument();
+    expect(sharedCard).toHaveAttribute('data-streamlined-gallery', 'true');
     expect(screen.queryByRole('button', { name: 'All Albums' })).not.toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Select' }).find(b=>b.closest('[data-testid="gallery-toolbar"]'))).toHaveClass(managementStyles.galleryControl);
 
@@ -228,16 +230,17 @@ describe('Photo & Video Sharing management appearance', () => {
   it('uses the scoped smoked-glass treatment on exactly the nine upper control surfaces', async () => {
     renderPage();
 
-    await screen.findByRole('heading', { name: 'Photo & Video Sharing Access', level: 2 });
+    await screen.findByRole('heading', { name: 'Guest Gallery Access', level: 2 });
 
-    const sharingLink = screen.getByDisplayValue(/weddingwaitress\.com\.au\/gallery\//);
+    const accessScope=within(screen.getByRole('heading',{name:'Guest Gallery Access',level:2}).closest('[data-appearance="espresso-glass"]') as HTMLElement);
+    const sharingLink = accessScope.getByDisplayValue(/weddingwaitress\.com\.au\/gallery\//);
     expect(sharingLink).toHaveClass(managementStyles.galleryControl, managementStyles.upperGlassField, 'h-11');
     expect(sharingLink).toHaveAttribute('readonly');
 
     const accessButtons = [
-      screen.getByRole('button', { name: 'Copy' }),
-      screen.getByRole('button', { name: 'Open sharing page' }),
-      screen.getByRole('button', { name: 'Download QR code' }),
+      accessScope.getByRole('button', { name: 'Copy Gallery Link' }),
+      accessScope.getByRole('button', { name: 'Open Gallery' }),
+      accessScope.getByRole('button', { name: 'Download QR code' }),
     ];
     const zipButtons = [
       screen.getByRole('button', { name: /^Download All\d/ }),
@@ -246,10 +249,10 @@ describe('Photo & Video Sharing management appearance', () => {
     ];
 
     [...accessButtons, ...zipButtons].forEach(button => {
-      expect(button).toHaveClass(managementStyles.galleryControl, managementStyles.upperGlassControl);
+      expect(button).toHaveClass(managementStyles.galleryControl);
       expect(button.querySelector('svg')).toBeInTheDocument();
     });
-    expect(accessButtons[0]).toHaveClass('min-h-11', 'w-full');
+    expect(accessButtons[0]).toHaveClass('h-11', 'w-full');
     zipButtons.forEach(button => expect(button).toHaveClass('h-11'));
     expect(screen.queryByRole('button', { name: 'Download Guestbook Recordings' })).toBeNull();
 
@@ -345,7 +348,8 @@ describe('Photo & Video Sharing QR protection', () => {
     expect(qr).toHaveClass('w-40', 'h-40', 'sm:w-44', 'sm:h-44', 'rounded-lg', 'border', 'border-border');
     expect(qr).not.toHaveAttribute('style');
     expect(qr.className).not.toMatch(/opacity|gradient|blur|shadow|animate|filter|mix-blend/);
-    expect(qr.parentElement).toHaveClass(managementStyles.sharingAccessQr);
+    expect(qr.parentElement).toHaveClass(managementStyles.galleryViewQrFrame);
+    expect(qr.parentElement?.parentElement).toHaveClass(managementStyles.sharingAccessQr);
     expect(qr.parentElement?.children).toHaveLength(1);
 
     const publicLink = screen.getByDisplayValue(/weddingwaitress\.com\.au\/gallery\//) as HTMLInputElement;
@@ -361,16 +365,14 @@ describe('Photo & Video Sharing QR protection', () => {
     if (clipboardDescriptor) Object.defineProperty(navigator, 'clipboard', clipboardDescriptor);
     else delete (navigator as Navigator & { clipboard?: Clipboard }).clipboard;
   });
-  it('groups signed audio/video recordings below library downloads without mixing counts or retaining a duplicate toolbar action',async()=>{
+  it('keeps guestbook recordings out of library downloads and the moved message manager',async()=>{
     const recordings=[{...item,id:'voice',kind:'audio',source_category:'guestbook_recording',is_guestbook:true},{...item,id:'guest-video',kind:'video',source_category:'guestbook_recording',is_guestbook:true},{...item,id:'processing-voice',kind:'audio',source_category:'guestbook_recording',is_guestbook:true,signed_url:null}];
     mocks.gallery.mockReturnValue({...mocks.gallery(),items:[item,{...item,id:'library-video',kind:'video'},{...item,id:'booth-strip',source_category:'photo_booth',is_photo_booth:true,is_photo_booth_strip:true},...recordings]});
     renderPage();await screen.findByRole('heading',{name:'Download as ZIP'});
     const panel=screen.getByRole('heading',{name:'Download as ZIP'}).closest('[data-appearance="espresso-glass"]') as HTMLElement;
     expect(within(panel).getAllByRole('button').map(b=>b.textContent?.replace(/\s+/g,' ').trim())).toEqual(['Download All3','Download Photos Only2','Download Videos Only1']);
-    const messages=screen.getByRole('heading',{name:/Guestbook Messages/}).closest('[data-appearance="espresso-glass"]') as HTMLElement;
-    expect(within(messages).getByRole('button',{name:'Download All Guestbook Messages'})).toBeInTheDocument();
-    expect(within(messages).queryByRole('button',{name:'Export CSV'})).toBeNull();
+    expect(screen.queryByRole('heading',{name:/Guestbook Messages/})).not.toBeInTheDocument();
   });
 });
 
-it('removes the legacy private Video Wishes panel without removing Guestbook Messages',async()=>{render(<MemoryRouter><GalleryUploadFeaturePage/></MemoryRouter>);expect(await screen.findByRole('heading',{name:/^Guestbook Messages/})).toBeVisible();expect(screen.queryByRole('heading',{name:'Video Wishes',exact:true})).toBeNull();});
+it('keeps the private message manager on its Digital Guestbook dashboard',async()=>{render(<MemoryRouter><GalleryUploadFeaturePage/></MemoryRouter>);expect(await screen.findByRole('heading',{name:/^Shared Event Memories/})).toBeVisible();expect(screen.queryByRole('heading',{name:/^Guestbook Messages/})).toBeNull();expect(screen.queryByRole('heading',{name:'Video Wishes',exact:true})).toBeNull();});

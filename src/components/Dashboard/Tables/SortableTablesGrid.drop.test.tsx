@@ -37,3 +37,33 @@ it('keeps dragging locked until a seating save finishes',async()=>{
  await act(async()=>capture.handlers.onDragEnd(event));expect(move).toHaveBeenCalledTimes(1);
  await act(async()=>{finish(true);await saving;});expect(screen.getByTestId('saving')).toHaveTextContent('false');
 });
+
+it('keeps standard-table rows in place throughout pickup and clears saving feedback',async()=>{
+ const moving={id:'moving',first_name:'Moving',table_id:'source',seat_no:1} as any;
+ const Probe=()=> <output data-testid="preserved">{String(useDragState().preserveTableLayout)}</output>;
+ render(<SortableTablesGrid tables={[]} guests={[moving]} onMoveGuest={vi.fn()} onReorderGuests={vi.fn()}><Probe/></SortableTablesGrid>);
+ const active={id:'moving',data:{current:{type:'guest',guest:moving}}};
+ await act(async()=>capture.handlers.onDragStart({active}));expect(screen.getByTestId('preserved')).toHaveTextContent('true');
+ await act(async()=>capture.handlers.onDragCancel());expect(screen.getByTestId('preserved')).toHaveTextContent('false');
+ expect(screen.queryByText('Saving seating…')).not.toBeInTheDocument();
+});
+
+it('uses the final pointer half of a row even when its collision ID never changes',async()=>{
+ const moving={id:'moving',first_name:'Moving',table_id:'source',seat_no:1} as any;
+ const seated={id:'seated',first_name:'Seated',table_id:'target',seat_no:1} as any;const move=vi.fn().mockResolvedValue(true);
+ render(<SortableTablesGrid tables={[]} guests={[moving,seated]} onMoveGuest={move} onReorderGuests={vi.fn()}><div id="seated" data-testid="target"/></SortableTablesGrid>);
+ vi.spyOn(screen.getByTestId('target'),'getBoundingClientRect').mockReturnValue({top:100,height:40} as DOMRect);
+ const active={id:'moving',data:{current:{type:'guest',guest:moving}}},over={id:'seated',data:{current:{type:'guest',guest:seated}}};
+ const activatorEvent=new MouseEvent('pointerdown',{clientX:20,clientY:50});
+ await act(async()=>capture.handlers.onDragStart({active}));
+ fireEvent(document,new MouseEvent('pointermove',{clientX:20,clientY:105}));await act(async()=>capture.handlers.onDragOver({active,over}));
+ fireEvent(document,new MouseEvent('pointermove',{clientX:20,clientY:135}));
+ await act(async()=>capture.handlers.onDragEnd({active,over,activatorEvent}));
+ expect(move).toHaveBeenCalledWith('moving','source','target','Moving',1);
+});
+it('does not save a drop back on the picked-up guest',async()=>{
+ const moving={id:'moving',first_name:'Moving',table_id:'source',seat_no:1} as any;const move=vi.fn(),reorder=vi.fn();
+ render(<SortableTablesGrid tables={[]} guests={[moving]} onMoveGuest={move} onReorderGuests={reorder}><div/></SortableTablesGrid>);
+ const active={id:'moving',data:{current:{type:'guest',guest:moving}}};await act(async()=>capture.handlers.onDragEnd({active,over:active}));
+ expect(move).not.toHaveBeenCalled();expect(reorder).not.toHaveBeenCalled();
+});

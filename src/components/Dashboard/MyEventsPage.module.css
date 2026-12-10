@@ -947,3 +947,105 @@
     background-color: #FFF4EC !important;
   }
 }
+
+/* Local My Events ivory trial: paint only, with existing geometry and controls. */
+@layer dashboard-refinements {
+  @media screen {
+    :global(#root#root#root) .mainSurface .page :is(.countdownPanel, .detailCard, :global(.ww-events-table-panel), :global(.ww-events-mobile-card:not(.bg-green-50))) {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+    :global(#root#root#root) .mainSurface .page :global(.ww-events-table-header) {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+    }
+    :global(#root#root#root) .mainSurface .page :global(.ww-events-guided) {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+      color: #2f1b14 !important;
+      -webkit-text-fill-color: #2f1b14 !important;
+      /* An inset hairline preserves the existing borderless button's dimensions. */
+      box-shadow: inset 0 0 0 1px #dcb98e, 0 2px 3px rgba(120, 78, 37, 0.14), 0 4px 8px rgba(120, 78, 37, 0.12) !important;
+      text-shadow: none !important;
+    }
+    :global(#root#root#root) .mainSurface .page :global(.ww-events-guided) :is(span, svg, svg *) {
+      color: #2f1b14 !important;
+      -webkit-text-fill-color: #2f1b14 !important;
+      stroke: currentColor !important;
+      text-shadow: none !important;
+    }
+    :global(#root#root#root) .mainSurface .page :is(:global(.ww-platform-admin-label), :global(.ww-trial-upgrade-button), :global(.ww-events-actions > .ww-events-badge)) {
+      box-shadow: inset 0 0 0 1px #dcb98e, 0 2px 3px rgba(120, 78, 37, 0.14), 0 4px 8px rgba(120, 78, 37, 0.12) !important;
+    }
+    :global(#root#root#root) .mainSurface .page :global(.ww-events-actions > .ww-events-badge) {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+    }
+  }
+}
+@layer ww-soft-interface-borders {
+  @media screen {
+    :global(#root#root#root) .mainSurface .page :is(.countdownPanel, .detailCard, :global(.ww-events-table-panel), :global(.ww-events-table-header), :global(.ww-events-mobile-card:not(.bg-green-50)), :global(.ww-platform-admin-label), :global(.ww-trial-upgrade-button), :global(.ww-events-actions > .ww-events-badge)) {
+      border-color: #dcb98e !important;
+    }
+  }
+}
+/* Keep these opted-in surfaces above the shared white-card paint layer. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    :global(#root#root#root) .mainSurface .page :is(.countdownPanel, .detailCard, :global(.ww-events-table-panel), :global(.ww-events-mobile-card:not(.bg-green-50))) {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+    }
+  }
+}
+/* My Events countdown arcs: retain geometry and timer behaviour. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    :global(#root#root#root) .mainSurface .page .countdownRing circle:last-child {
+      stroke: #2f1b14 !important;
+      filter: drop-shadow(0 1px 0.6px rgba(120, 78, 37, 0.18)) !important;
+    }
+  }
+}
+/* Yellow controls retain their fills, with an outer shadow and no visible outline. */
+@layer dashboard-refinements {
+  @media screen {
+    :global(#root#root#root) .mainSurface .page :global(.ww-events-table-header) :is(:global(.ww-platform-admin-label), :global(.ww-trial-upgrade-button)) {
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.14), 0 4px 8px rgba(120, 78, 37, 0.12) !important;
+    }
+  }
+}
+@layer ww-soft-interface-borders {
+  @media screen {
+    :global(#root#root#root) .mainSurface .page :global(.ww-events-table-header) :is(:global(.ww-platform-admin-label), :global(.ww-trial-upgrade-button)) {
+      border-color: transparent !important;
+    }
+  }
+}
+/* Smaller ring artwork and a slightly fuller stroke; labels and slots stay fixed. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    :global(#root#root#root) .mainSurface .page .countdownRing {
+      width: 90% !important;
+      height: 90% !important;
+      margin: 5% !important;
+    }
+    :global(#root#root#root) .mainSurface .page .countdownRing circle {
+      stroke-width: 8px !important;
+    }
+  }
+}
+/* Local My Events action-button trial: match the cards' warm outer shadow. */
+@layer dashboard-refinements {
+  @media screen {
+    :global(#root#root#root) .mainSurface .page :is(button:global(.ww-events-button), :global(.ww-events-action-group) > button),
+    :global(#root#root#root) .mainSurface .page :global(.ww-events-table-header) :is(:global(.ww-platform-admin-label), :global(.ww-trial-upgrade-button)) {
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+    :global(#root#root#root) .mainSurface .page :is(:global(.ww-events-guided), :global(.ww-events-actions > .ww-events-badge)) {
+      box-shadow: inset 0 0 0 1px #dcb98e, 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+  }
+}

@@ -370,7 +370,7 @@ export const InvitationsPage: React.FC<InvitationsPageProps> = ({
           <div className="space-y-4">
             {/* Card Type Tabs */}
             <Tabs value={activeCardType} onValueChange={(v) => chooseCardType(v as CardType)}>
-              <TabsList className="grid w-full grid-cols-3 max-sm:h-auto max-sm:gap-1 max-sm:p-1">
+              <TabsList data-invitation-card-type-tabs className="grid w-full grid-cols-3 max-sm:h-auto max-sm:gap-1 max-sm:p-1">
                 <TabsTrigger value="invitation" className="max-sm:text-[13px] max-sm:px-1 max-sm:py-1.5 gap-1.5"><MailOpen className="h-[17px] w-[17px] shrink-0" strokeWidth={1.8} aria-hidden="true" />Invitation</TabsTrigger>
                 <TabsTrigger value="save_the_date" className="max-sm:text-[13px] max-sm:px-1 max-sm:py-1.5 gap-1.5"><CalendarHeart className="h-[17px] w-[17px] shrink-0" strokeWidth={1.8} aria-hidden="true" />Save the Date</TabsTrigger>
                 <TabsTrigger value="thank_you" className="max-sm:text-[13px] max-sm:px-1 max-sm:py-1.5 gap-1.5"><HandHeart className="h-[17px] w-[17px] shrink-0" strokeWidth={1.8} aria-hidden="true" />Thank You</TabsTrigger>
@@ -465,7 +465,7 @@ export const InvitationsPage: React.FC<InvitationsPageProps> = ({
               <button
                 disabled={artworkBusy}
                 onClick={handleOpenCreateDialog}
-                className={`${styles.newArtwork} flex-shrink-0 w-48 h-[140px] max-sm:w-full max-sm:h-[160px] rounded-xl border-dashed transition-all flex flex-col items-center justify-center gap-2 cursor-pointer`}
+                data-new-invitation-action className={`${styles.newArtwork} flex-shrink-0 rounded-full transition-all inline-flex items-center justify-center gap-2 cursor-pointer`}
               >
                 <Plus className="h-[22px] w-[22px] text-primary" strokeWidth={1.8} aria-hidden="true" />
                 <span className={`${styles.artworkTitle} text-xs font-medium text-primary`}>New {CARD_TYPE_LABELS[activeCardType]}</span>

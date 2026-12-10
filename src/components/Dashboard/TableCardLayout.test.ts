@@ -16,11 +16,4 @@ describe('table card compact intrinsic layout', () => {
     expect(css).toMatch(/ww-table-card\) \{[\s\S]*padding: 12px 0 !important;/);
   });
 
-  it('keeps the complete head-table seating action on one line without a crown', () => {
-    const action = tableCard.match(/\{isHeadTable && <Button[^\n]+Arrange Head Table Seating<\/Button>\}/)?.[0] ?? '';
-    expect(action).toContain('whitespace-nowrap');
-    expect(action).toContain('w-full');
-    expect(action).toContain('Arrange Head Table Seating');
-    expect(action).not.toContain('<Crown');
-  });
 });

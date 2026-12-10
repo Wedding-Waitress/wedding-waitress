@@ -24,3 +24,16 @@ describe('dashboard page download priority',()=>{
   expect(Object.keys(dashboardPageLoaders).filter(k=>k.startsWith('photo-video-gallery/'))).toHaveLength(5);
  });
 });
+
+
+it('yields speculative continuation while allowing an urgent page through immediately',async()=>{
+ const idle=deferred(),loaders=Object.fromEntries(Array.from({length:5},(_,i)=>['page-'+i,vi.fn(async()=>i)]));
+ const p=createPagePreloader(loaders,()=>idle.promise as Promise<void>);const warming=p.warmAll();
+ await new Promise(resolve=>setTimeout(resolve,0));
+ expect(loaders['page-0']).toHaveBeenCalledOnce();expect(loaders['page-1']).toHaveBeenCalledOnce();
+ expect(loaders['page-2']).not.toHaveBeenCalled();
+ await expect(p.preload('page-4')).resolves.toBe(4);
+ expect(loaders['page-2']).not.toHaveBeenCalled();
+ idle.resolve();await warming;
+ for(const loader of Object.values(loaders))expect(loader).toHaveBeenCalledOnce();
+});

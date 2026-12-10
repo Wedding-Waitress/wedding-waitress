@@ -1477,3 +1477,25 @@
 :global(#root#root) .historyButton:disabled { opacity:.45; cursor:default; }
 :global(#root#root) .historyButton:not(:disabled):hover { filter:brightness(1.04); }
 :global(#root#root#root) .historyButton svg,:global(#root#root#root) .historyButton svg * { color:#2f1b14!important; stroke:#2f1b14!important; filter:none!important; text-shadow:none; }
+
+/* Approved Signs Studio information row and centered sample layout. */
+.studioTopRow {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) max-content;gap:24px;align-items:start;}
+.studioTopBox {min-width:0;padding:20px;border:1px solid #dcb98e;border-radius:10px;background:#fffefd;display:flex;flex-direction:column;gap:20px;}
+:global(#root#root#root#root#root#root#root#root#root#root) .page .studioTopRow {gap:24px !important;}
+:global(#root#root#root) .studioTopBox h3,:global(#root#root#root) .studioTopBox :global(.ww-signage-guidelines-title) {margin:0 !important;font-size:22px !important;line-height:30px !important;font-weight:600 !important;white-space:normal;}
+.studioTopBox .exportRow {flex-wrap:wrap;align-items:flex-start;gap:20px;margin-top:auto;}
+.studioTopBox .eventControl {flex-wrap:wrap;}
+.studioTopRow > .exportPanel {align-self:start;max-width:100%;}
+:global(#root#root#root#root) .studioTopBox :global(.ww-signage-guidelines-title) + p {display:none;}
+:global(#root#root#root#root) .studioTopBox ul {margin-top:10px !important;}
+.studioOverview {display:flex;flex-direction:column;align-items:center;gap:28px;margin:36px auto 20px;width:100%;}
+:global(#root#root#root#root#root#root#root#root#root#root) .page .studioOverview .printSizeGrid {position:static;width:100%;max-width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:16px;height:auto;}
+:global(#root#root#root#root#root#root#root#root#root#root) .page .studioOverview .printSizeCard {min-height:0 !important;height:auto !important;padding:10px 14px !important;gap:6px !important;}
+.studioOverview > section {width:100%;max-width:1320px;}
+@media(max-width:1100px){.studioTopRow{grid-template-columns:repeat(2,minmax(0,1fr));}.studioTopRow > .exportPanel{grid-column:1/-1;justify-self:end;}}
+@media(max-width:700px){.studioTopRow{grid-template-columns:minmax(0,1fr);}.studioTopRow > .exportPanel{grid-column:auto;justify-self:start;}:global(#root#root#root#root#root#root#root#root#root#root) .page .studioOverview .printSizeGrid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px;}}
+
+/* Compact paper options: dimensions and purpose share a single desktop line. */
+:global(#root#root#root#root#root#root#root#root#root#root) .page [data-signage-size-details] {font-size:13px !important;line-height:18px !important;white-space:nowrap;}
+:global(#root#root#root#root#root#root#root#root#root#root) .page [data-signage-selected] {position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0,0,0,0) !important;white-space:nowrap !important;border:0 !important;}
+@media(max-width:1600px){:global(#root#root#root#root#root#root#root#root#root#root) .page [data-signage-size-details] {white-space:normal;}}

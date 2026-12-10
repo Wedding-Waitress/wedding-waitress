@@ -54,14 +54,22 @@ export function updateSoftInterfaceBorders(scope:ParentNode=document.body,change
   return !row||element===row||element.matches('button,input,textarea,select,[role="combobox"],[class*="border"],[class*="badge" i],[class*="pill" i],[style*="border"]');
  });
  if(!candidates.length)return;
+ // Preserve author-border measurements during a genuine CSS border transition.
+ // Borderless new wrappers need no style mutation just to discover that fact.
+ const transitioning = new Set<Element>();
+ for (const animation of document.getAnimations?.() ?? []) {
+  if (!('transitionProperty' in animation) || !/^(?:border(?:-|$)|background-color$)/.test(String(animation.transitionProperty))) continue;
+  const target = (animation.effect as KeyframeEffect | null)?.target;
+  if (target instanceof Element) transitioning.add(target);
+ }
  const measuring=new Set<HTMLElement>(),quiet=new Set<HTMLElement>();
  const pause=(element:HTMLElement)=>{if(refining&&!quiet.has(element)){element.setAttribute('data-ww-border-measuring-quiet','');quiet.add(element);}};
  try{
   // Override only an already-painted element, never its unchanged descendants.
   // New guest rows have no markers yet and need no measurement override at all.
   for(const element of candidates){
-   // Read the final author border, not an in-flight zero-width transition.
-   if(refining&&!element.closest(SOFT_BORDER_EXCLUSIONS)&&!element.closest('[aria-invalid=true]'))pause(element);
+   // Existing paint and active border transitions need an author-style read.
+   if(refining && transitioning.has(element) && !element.closest(SOFT_BORDER_EXCLUSIONS)) pause(element);
    if(refining&&(element.hasAttribute('data-ww-dashboard-divider')||SIDES.some(side=>element.hasAttribute('data-ww-dashboard-border-'+side)||element.hasAttribute('data-ww-soft-border-'+side)))){
     pause(element);element.setAttribute('data-ww-border-measuring','');measuring.add(element);
    }

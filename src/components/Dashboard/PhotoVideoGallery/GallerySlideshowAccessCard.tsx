@@ -19,6 +19,7 @@ export function buildLiveSlideshowUrl(token: string | null): string {
 
 export const GallerySlideshowAccessCard: React.FC<{ meta: GalleryMeta; appearance?: 'default' | 'espresso-glass'; embedded?: boolean }> = ({ meta, appearance = 'default', embedded = false }) => {
   const isGlass = appearance === 'espresso-glass';
+  useEffect(()=>{void import('@/pages/GalleryLiveView').catch(()=>{})},[]);
   const { toast } = useToast();
   const [qrDataUrl, setQrDataUrl] = useState('');
   // Guest-facing QR / link is always the canonical unified guest app URL.

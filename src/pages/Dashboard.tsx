@@ -224,7 +224,6 @@ const DashboardContent = () => {
     updateTable,
     deleteTable,
     fetchTables,
-    saveHeadTableSeating,
   } = useTables(seatingWorkspaceEventId);
 
   // Real-time guest management
@@ -732,7 +731,7 @@ const DashboardContent = () => {
                         onReorderGuests={handleReorderGuests}
                       >
                           <div className="grid grid-cols-1 items-start sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                            {tables.map(table => <TableCard key={table.id} table={table} onEdit={handleEditTable} onDelete={deleteTable} guests={guests} eventId={selectedEventId} participant1={selectedEvent?.partner1_name} participant2={selectedEvent?.partner2_name} onSaveHeadSeating={async (tableId, order) => { const saved = await saveHeadTableSeating(tableId, order); if (saved) await refetchGuests(); return saved; }} />)}
+                            {tables.map(table => <TableCard key={table.id} table={table} onEdit={handleEditTable} onDelete={deleteTable} guests={guests} eventId={selectedEventId} participant1={selectedEvent?.partner1_name} participant2={selectedEvent?.partner2_name} />)}
                           </div>
                       </SortableTablesGrid>
                     ) : <div className={tablesPageStyles.emptyState}>

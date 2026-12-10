@@ -11,7 +11,7 @@
  *
  * Last locked: 2026-02-19
  */
-import React from 'react';
+import React, { useRef } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +39,10 @@ export const SortableGuestItem: React.FC<SortableGuestItemProps> = ({
   showCheckbox = false
 }) => {
   const { preserveTableLayout, isSaving } = useDragState();
+  const pickupHeight = useRef<number>();
+  const rememberHeight = (event: React.SyntheticEvent<HTMLDivElement>) => {
+    if (!isDragging) pickupHeight.current = event.currentTarget.getBoundingClientRect().height;
+  };
   const {
     attributes,
     listeners,
@@ -57,7 +61,8 @@ export const SortableGuestItem: React.FC<SortableGuestItemProps> = ({
 
   // Only apply transition when actively dragging, not during drag-over
   const style = {
-    transform: CSS.Transform.toString(transform),
+    transform: preserveTableLayout ? undefined : CSS.Transform.toString(transform),
+    height: isDragging && preserveTableLayout ? pickupHeight.current : undefined,
     transition: isDragging ? transition : undefined,
     ...(isDragging
       ? preserveTableLayout ? { opacity: 0 } : { opacity: 0, height: 0, overflow: 'hidden' as const, padding: 0, margin: 0, border: 'none' }
@@ -88,6 +93,9 @@ export const SortableGuestItem: React.FC<SortableGuestItemProps> = ({
   return (
     <div 
       ref={setNodeRef} 
+      onPointerDownCapture={rememberHeight}
+      onTouchStartCapture={rememberHeight}
+      onKeyDownCapture={rememberHeight}
       id={guest.id}
       style={style} 
       className="relative group"

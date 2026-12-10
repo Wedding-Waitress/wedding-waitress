@@ -93,3 +93,30 @@ it('avoids style queries for borderless guest-row text while retaining outlined 
  expect(document.getElementById('badge')).toHaveAttribute('data-ww-dashboard-border-top');
  styles.mockRestore();document.body.removeAttribute('data-ww-dashboard-stage-two');
 });
+
+
+it('does not invalidate new borderless wrappers while measuring their descendants',()=>{
+ document.body.setAttribute('data-ww-dashboard-stage-two','');
+ try{
+  document.body.innerHTML='<div id="root"><section id="plain" style="border:0"><button id="outlined" style="border:1px solid black">Edit</button></section></div>';
+  const observer=new MutationObserver(()=>{});observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-ww-border-measuring-quiet']});
+  updateSoftInterfaceBorders();
+  const paused=observer.takeRecords().map(record=>(record.target as Element).id);
+  expect(paused).not.toContain('plain');expect(paused).not.toContain('root');expect(paused).toContain('outlined');
+  expect(document.getElementById('outlined')).toHaveAttribute('data-ww-dashboard-border-top');
+  observer.disconnect();
+ }finally{document.body.removeAttribute('data-ww-dashboard-stage-two');}
+});
+
+
+it('still pauses an in-flight author border transition before measurement',()=>{
+ document.body.setAttribute('data-ww-dashboard-stage-two','');
+ document.body.innerHTML='<div id="root"><button id="changing" style="border:1px solid black">Edit</button></div>';
+ const target=document.getElementById('changing')!, original=document.getAnimations;
+ Object.defineProperty(document,'getAnimations',{configurable:true,value:()=>[{transitionProperty:'border-top-width',effect:{target}}]});
+ const log:string[]=[], originalRead=window.getComputedStyle.bind(window), originalSet=Element.prototype.setAttribute;
+ const read=vi.spyOn(window,'getComputedStyle').mockImplementation((element,pseudo)=>{if(element===target)log.push('read');return originalRead(element,pseudo);});
+ const write=vi.spyOn(Element.prototype,'setAttribute').mockImplementation(function(this:Element,name,value){if(this===target&&name==='data-ww-border-measuring-quiet')log.push('pause');return originalSet.call(this,name,value);});
+ try{updateSoftInterfaceBorders(target);expect(log.indexOf('pause')).toBeLessThan(log.indexOf('read'));expect(target).toHaveAttribute('data-ww-dashboard-border-top');}
+ finally{read.mockRestore();write.mockRestore();Object.defineProperty(document,'getAnimations',{configurable:true,value:original});document.body.removeAttribute('data-ww-dashboard-stage-two');}
+});

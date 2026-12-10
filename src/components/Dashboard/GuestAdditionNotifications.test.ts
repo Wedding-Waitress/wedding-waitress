@@ -151,7 +151,8 @@ describe('guest-added organiser notification contract', () => {
   it('uses the approved left-expanding SMS plus email pill without changing the table column', () => {
     expect(guestList).toContain('title="Send via SMS or email"');
     expect(guestList).toMatch(/<span>SMS<\/span><span>\+<\/span><Mail size=\{15\}/);
-    expect(guestListCss).toMatch(/ww-guest-select-checkbox[\s\S]*width: 3\.5rem !important;[\s\S]*transform: translateX\(-0\.75rem\)/);
+    expect(guestListCss).toMatch(/ww-guest-select-checkbox[\s\S]*width: 76px !important;[\s\S]*transform: none;/);
+    expect(guestListCss).toContain('translateX(calc(-50% - .75rem))');
     expect(guestList).toContain("<col style={{ width: '7%' }} />");
   });
 

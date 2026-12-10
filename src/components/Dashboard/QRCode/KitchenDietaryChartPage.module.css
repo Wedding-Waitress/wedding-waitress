@@ -677,10 +677,10 @@
   align-items:center !important;
   gap:8px !important;
 }
-.displayRow > label {grid-column:1;grid-row:1;min-width:0;}
-.displayRow > [role="switch"] {grid-column:2;grid-row:1;}
+.displayRow > label {grid-column:1 / -1;grid-row:1;min-width:0;}
+.displayRow > [role="switch"] {grid-column:2;grid-row:2;align-self:center;}
 .swatchGroup {
-  grid-column:1 / -1;
+  grid-column:1;
   grid-row:2;
   display:flex;
   flex-wrap:wrap;
@@ -701,3 +701,5 @@
   }
 }
 
+
+@media screen {.settingsPanel .displayRow {column-gap:16px !important;}}

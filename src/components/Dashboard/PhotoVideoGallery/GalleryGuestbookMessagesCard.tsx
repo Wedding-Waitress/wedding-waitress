@@ -305,13 +305,20 @@ export const GalleryGuestbookMessagesCard: React.FC<Props> = ({
             {selectMode ? 'Cancel' : 'Select'}
           </Button>)
   );
-  const downloadAllButton = <GuestbookDownloadAllButton stacked={streamlinedToolbar} className={cn('!h-auto min-h-10 min-w-0 whitespace-normal', streamlinedToolbar ? managementStyles.guestbookFeatureButton : 'text-left')} disabled={textLoading || !!textError || loading} items={recordings} writtenMessages={allWritten.map(row => ({...row, hasRecording: row.source === 'recording'}))} eventName={eventName} eventDate={eventDate} appearance={appearance} />;
+  const downloadAllButton = <GuestbookDownloadAllButton stacked={false} className={cn('!h-auto min-h-10 min-w-0 whitespace-normal', streamlinedToolbar ? managementStyles.guestbookFeatureButton : 'text-left')} disabled={textLoading || !!textError || loading} items={recordings} writtenMessages={allWritten.map(row => ({...row, hasRecording: row.source === 'recording'}))} eventName={eventName} eventDate={eventDate} appearance={appearance} />;
   const searchField = (
     <div className="relative col-span-2 min-w-0 xl:col-span-1" data-guestbook-search>
       <Search className={cn('absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground', isGlass && managementStyles.galleryWarmIcon)} />
       <Input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search by guest name or message" placeholder="Search by guest name or message…" className={cn('h-11 pl-9 text-base', isGlass && managementStyles.galleryControl)} />
     </div>
   );
+  const sortField = (<Select value={sort} onValueChange={(v) => setSort(v as 'newest' | 'oldest')}>
+          <SelectTrigger aria-label="Sort messages" className={cn('h-11 w-full min-w-0', isGlass && managementStyles.galleryControl)}><SelectValue /></SelectTrigger>
+          <SelectContent className={cn(isGlass && managementStyles.gallerySelectContent)}>
+            <SelectItem value="newest" className={cn(isGlass && managementStyles.gallerySelectItem)}>Newest first</SelectItem>
+            <SelectItem value="oldest" className={cn(isGlass && managementStyles.gallerySelectItem)}>Oldest first</SelectItem>
+          </SelectContent>
+        </Select>);
   const toolbarActions = (
         <div className={cn("grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end lg:w-auto lg:shrink-0", streamlinedToolbar && managementStyles.guestbookToolbarActions)} data-guestbook-toolbar="actions">
           <Button variant="outline" size="sm" className={cn('lv-premium-shade h-10', isGlass && managementStyles.galleryControl)} onClick={() => void refreshMessages()} disabled={textLoading || refreshing}>
@@ -323,13 +330,13 @@ export const GalleryGuestbookMessagesCard: React.FC<Props> = ({
   );
 
   return (
-    <Card className={cn('p-5 sm:p-6 space-y-5', isGlass && managementStyles.galleryPanel, isGlass && managementStyles.guestbookMessagesPanel)} data-appearance={isGlass ? appearance : undefined}>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <Card className={cn('p-5 sm:p-6 space-y-5', isGlass && managementStyles.galleryPanel, isGlass && managementStyles.guestbookMessagesPanel)} data-guestbook-reference={streamlinedToolbar || undefined} data-appearance={isGlass ? appearance : undefined}>
+      <div data-guestbook-reference-header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <h2 className={cn('text-xl font-bold flex items-center gap-2', isGlass && managementStyles.galleryViewHeading)} style={isGlass ? undefined : { color: '#000000' }}>
             <MessageSquareText className={cn('h-5 w-5 text-[#967A59] shrink-0', isGlass && managementStyles.galleryWarmIcon)} strokeWidth={1.8} />
             <span className="min-w-0 break-words">Guestbook Messages ({allWritten.length + recordings.length})</span>
           </h2>
-        {streamlinedToolbar ? selectionButton : toolbarActions}
+        {streamlinedToolbar ? <div data-guestbook-heading-controls>{searchField}{sortField}{toolbarActions}{selectionButton}</div> : toolbarActions}
       </div>
 
       <div
@@ -360,14 +367,7 @@ export const GalleryGuestbookMessagesCard: React.FC<Props> = ({
           ))}
         </div>
         {streamlinedToolbar && downloadAllButton}
-        {streamlinedToolbar && searchField}
-        <Select value={sort} onValueChange={(v) => setSort(v as 'newest' | 'oldest')}>
-          <SelectTrigger aria-label="Sort messages" className={cn('h-11 w-full min-w-0', isGlass && managementStyles.galleryControl)}><SelectValue /></SelectTrigger>
-          <SelectContent className={cn(isGlass && managementStyles.gallerySelectContent)}>
-            <SelectItem value="newest" className={cn(isGlass && managementStyles.gallerySelectItem)}>Newest first</SelectItem>
-            <SelectItem value="oldest" className={cn(isGlass && managementStyles.gallerySelectItem)}>Oldest first</SelectItem>
-          </SelectContent>
-        </Select>
+        {!streamlinedToolbar && sortField}
         {!streamlinedToolbar && (<Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as 'all' | Status)}>
           <SelectTrigger aria-label="Filter messages by status" className={cn('h-11 w-full min-w-0', isGlass && managementStyles.galleryControl)}><SelectValue /></SelectTrigger>
           <SelectContent className={cn(isGlass && managementStyles.gallerySelectContent)}>
@@ -376,7 +376,6 @@ export const GalleryGuestbookMessagesCard: React.FC<Props> = ({
             <SelectItem value="hidden" className={cn(isGlass && managementStyles.gallerySelectItem)}>Hidden</SelectItem>
           </SelectContent>
         </Select>)}
-        {streamlinedToolbar && toolbarActions}
       </div>
 
       {!readOnly && tab === 'video' && selectMode && (

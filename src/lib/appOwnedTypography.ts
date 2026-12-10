@@ -59,14 +59,14 @@ const elementQualifies = (element: Element) => {
   return isManrope14Regular(window.getComputedStyle(element));
 };
 
-export const normalizeAppOwnedTypography = (scope: ParentNode = document.body) => {
-  const effectiveScope =
-    scope instanceof Element
-      ? scope.closest(`[${MANROPE_14_MEDIUM_MARKER}]`) ?? scope
-      : scope;
-  const candidates: Element[] = [];
-  if (effectiveScope instanceof Element) candidates.push(effectiveScope);
-  candidates.push(...Array.from(effectiveScope.querySelectorAll("*")));
+export const normalizeAppOwnedTypography = (scope: ParentNode = document.body, changedScopes: readonly ParentNode[] = [scope]) => {
+  // Batch dirty branches without promoting siblings to their unchanged page root.
+  // A marked ancestor still owns inherited text and must be measured as a unit.
+  const roots = [...new Set(changedScopes.map(root => root instanceof Element
+    ? root.closest(`[${MANROPE_14_MEDIUM_MARKER}]`) ?? root : root))];
+  const candidates = [...new Set(roots.flatMap(root => [
+    ...(root instanceof Element ? [root] : []), ...Array.from(root.querySelectorAll("*")),
+  ]))];
 
   const transitionSnapshots = new Map<
     HTMLElement | SVGElement,
@@ -136,10 +136,7 @@ export const startAppOwnedTypographyNormalization = () => {
     animationFrame = 0;
     observer.disconnect();
     const scopes = [...pendingScopes];
-    let common = scopes[0] instanceof Element ? scopes[0] : null;
-    while (common && !scopes.every((scope) => common!.contains(scope as Node))) common = common.parentElement;
-    if (common && common !== document.body && common.id !== "root") normalizeAppOwnedTypography(common);
-    else scopes.forEach((scope) => normalizeAppOwnedTypography(scope));
+    if (scopes.length) normalizeAppOwnedTypography(document.body, scopes);
     pendingScopes.clear();
     observer.takeRecords();
     observe();
@@ -173,6 +170,7 @@ export const startAppOwnedTypographyNormalization = () => {
         if (mutation.attributeName === "style") {
           const typography = (value: string | null) => (value ?? "")
             .split(";").map((part) => part.trim())
+            .filter((part) => !document.body.hasAttribute("data-ww-dashboard-stage-two") || !/^--removed-body-scroll-bar-size\s*:/i.test(part))
             .filter((part) => /^(?:font(?:-[\w-]+)?|line-height|display|all|--[\w-]+)\s*:/i.test(part))
             .sort().join(";");
           if (typography(mutation.oldValue) === typography(current)) return;

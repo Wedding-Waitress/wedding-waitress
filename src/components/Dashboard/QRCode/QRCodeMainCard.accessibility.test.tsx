@@ -86,7 +86,7 @@ describe('QR readiness and persistence', () => {
   await new Promise(yes=>setTimeout(yes,200));
   expect(mock.generate).not.toHaveBeenCalled();
   expect(screen.getByRole('button',{name:'PNG'})).toBeDisabled();
-  expect(screen.getByRole('button',{name:'JPG'})).toBeDisabled();
+  expect(screen.getByRole('button',{name:'JPEG'})).toBeDisabled();
   resolve({data:{dots_shape:'circle'},error:null});
   await screen.findByRole('img',{name:'QR Code Preview'});
   expect(mock.generate.mock.calls[0][1].dots_shape).toBe('circle');
@@ -148,7 +148,7 @@ describe('visible QR export controls',()=>{
   fireEvent.click(screen.getByRole('button',{name:'Download PDF'}));
   await waitFor(()=>expect(save).toHaveBeenCalledWith(pdf,'qr-code-Existing Event.pdf'));
   expect(create).toHaveBeenCalledWith('data:image/png;base64,ZWRpdGVk');
-  for(const name of ['PNG','JPG','Download PDF']) expect(screen.getByRole('button',{name})).toBeDisabled();
+  for(const name of ['PNG','JPEG','Download PDF']) expect(screen.getByRole('button',{name})).toBeDisabled();
   finish();
   await waitFor(()=>expect(screen.getByRole('button',{name:'Download PDF'})).toBeEnabled());
  });
@@ -167,8 +167,8 @@ describe('visible QR export controls',()=>{
   const image=await screen.findByRole('img',{name:'QR Code Preview'});
   fireEvent.click(screen.getByRole('button',{name:'PNG'}));
   await waitFor(()=>expect(download).toHaveBeenCalledWith(image.getAttribute('src'),'qr-code-Existing Event.png'));
-  await waitFor(()=>expect(screen.getByRole('button',{name:'JPG'})).toBeEnabled());
-  fireEvent.click(screen.getByRole('button',{name:'JPG'}));
+  await waitFor(()=>expect(screen.getByRole('button',{name:'JPEG'})).toBeEnabled());
+  fireEvent.click(screen.getByRole('button',{name:'JPEG'}));
   await waitFor(()=>expect(download).toHaveBeenCalledWith('data:image/jpeg;base64,ZmFrZQ==','qr-code-Existing Event.jpg'));
   expect(convert).toHaveBeenCalledWith(image.getAttribute('src'));
  });

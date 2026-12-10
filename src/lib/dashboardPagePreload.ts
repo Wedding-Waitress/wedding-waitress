@@ -26,7 +26,16 @@ export type PreloadableDashboardPage = keyof typeof dashboardPageLoaders;
 
 /** Intent requests start immediately; speculative downloads use two workers so
  * opening one page does not compete with every other dashboard feature. */
-export function createPagePreloader(loaders: Record<string, () => Promise<unknown>>) {
+const yieldToIdleBrowser = () => new Promise<void>(resolve => {
+  if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+    window.requestIdleCallback(() => resolve(), { timeout: 1_500 });
+  } else setTimeout(resolve, 0);
+});
+
+export function createPagePreloader(
+  loaders: Record<string, () => Promise<unknown>>,
+  yieldBackground: () => Promise<void> = yieldToIdleBrowser,
+) {
   const requests = new Map<string, Promise<unknown>>();
   let background: Promise<PromiseSettledResult<unknown>[]> | undefined;
   const preload = (page: string) => {
@@ -51,8 +60,9 @@ export function createPagePreloader(loaders: Record<string, () => Promise<unknow
           const index = next++;
           try { results[index] = { status: 'fulfilled', value: await preload(pages[index]) }; }
           catch (reason) { results[index] = { status: 'rejected', reason }; }
-          // Let rendering and user input run between cached module evaluations.
-          await new Promise<void>(resolve => setTimeout(resolve, 0));
+          // Resume speculative work in idle time, not ahead of the next click.
+          // Explicit pointer/focus intent still calls preload() immediately.
+          if (next < pages.length) await yieldBackground();
         }
       };
       await Promise.all([worker(), worker()]);

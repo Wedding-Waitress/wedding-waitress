@@ -154,3 +154,35 @@
     background-color: #FAE1D1 !important;
   }
 }
+
+/* Local Budget Planner ivory trial: the export panel and document renderers opt out. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    :global(#root#root#root#root) .mainSurface .overview .eventPanel {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+      border-color: #dcb98e !important;
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+    :global(#root#root#root#root) .mainSurface .overview .eventField {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+      border-color: #dcb98e !important;
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+  }
+}
+/* On-screen export controls now share the approved card finish; document output stays separate. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    :global(#root#root#root#root) .mainSurface .overview .exportMount :global([data-export-controls-panel]) {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+      border-color: #dcb98e !important;
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+    :global(#root#root#root#root) .mainSurface .overview .exportMount :global([data-export-controls-panel]) button {
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+  }
+}

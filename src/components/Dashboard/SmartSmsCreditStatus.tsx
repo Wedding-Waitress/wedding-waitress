@@ -228,10 +228,10 @@ export const SmartSmsCreditStatus: React.FC<Props> = ({
 
   // Full variant — Guest List top controls
   return (
-    <Card className={cn('p-4 rounded-2xl shadow-soft', health.toneClasses, className)}>
+    <Card data-dashboard-inner-surface data-guest-credit-panel="full" className={cn('p-4 rounded-2xl shadow-soft', health.toneClasses, className)}>
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="flex items-start gap-3 min-w-0 flex-1">
-          <div className={cn('p-2 rounded-xl bg-background/70 border border-border/60', health.iconColor)}>
+          <div data-guest-credit-icon className={cn('p-2 rounded-xl bg-background/70 border border-border/60', health.iconColor)}>
             <MessageSquareText size={20} strokeWidth={1.8} aria-hidden="true" />
           </div>
           <div className="min-w-0">
@@ -258,6 +258,7 @@ export const SmartSmsCreditStatus: React.FC<Props> = ({
               </div>
             )}
             <div
+              data-guest-credit-message
               className={cn(
                 'mt-2 text-xs flex items-start gap-1.5',
                 health.state === 'critical' || health.state === 'empty'

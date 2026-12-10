@@ -583,7 +583,7 @@ export const QRCodeMainCard: React.FC<QRCodeMainCardProps> = ({
           </div>
 
           {/* Col 2: Customization Panel */}
-          <fieldset aria-label="QR code design" aria-busy={loadedSettingsEvent !== eventId} disabled={loadedSettingsEvent !== eventId} className={`${styles.designerPanel} rounded-lg p-3 space-y-3 overflow-y-auto min-h-[320px] min-w-0 border-0 m-0`}>
+          <fieldset data-dashboard-inner-surface aria-label="QR code design" aria-busy={loadedSettingsEvent !== eventId} disabled={loadedSettingsEvent !== eventId} className={`${styles.designerPanel} rounded-lg p-3 space-y-3 overflow-y-auto min-h-[320px] min-w-0 border-0 m-0`}>
             <div className={`${styles.designerHeading} lv-premium-shade text-center py-2 px-3 rounded-md -mx-3 -mt-3`}>
               <h3 className="text-base font-semibold">Design Your QR Code</h3>
             </div>
@@ -833,7 +833,7 @@ export const QRCodeMainCard: React.FC<QRCodeMainCardProps> = ({
         <GuestSearchGuide />
 
         {/* Bottom Row: Guest Live View Configuration (Horizontal 2-column) */}
-        <Card className={`${styles.configPanel} border border-primary shadow-[0_4px_20px_-4px_rgba(0,0,0,0.15)] w-full`}>
+        <Card data-live-view-configuration-panel className={`${styles.configPanel} border border-primary shadow-[0_4px_20px_-4px_rgba(0,0,0,0.15)] w-full`}>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-2xl font-bold text-foreground"><SlidersHorizontal strokeWidth={1.8} className="h-[22px] w-[22px] text-[#856A4C]" aria-hidden="true" />Guest Live View Configuration</CardTitle>
           </CardHeader>
@@ -863,7 +863,7 @@ export const QRCodeMainCard: React.FC<QRCodeMainCardProps> = ({
                 {visibilitySettings?.show_rsvp_invite && (
                   <Accordion type="single" collapsible className="w-full">
                     <AccordionItem value="rsvp-config" className="border-0">
-                      <AccordionTrigger className="text-sm py-2 border-0 hover:no-underline">
+                      <AccordionTrigger data-dashboard-configure-trigger className="text-sm py-2 border-0 hover:no-underline">
                         <Settings2 strokeWidth={1.8} className="h-[15px] w-[15px] shrink-0" aria-hidden="true" /><span>Configure RSVP Invite Settings</span>
                       </AccordionTrigger>
                       <AccordionContent>
@@ -1070,7 +1070,7 @@ export const QRCodeMainCard: React.FC<QRCodeMainCardProps> = ({
                 {visibilitySettings?.show_welcome_video && (
                   <Accordion type="single" collapsible className="w-full">
                     <AccordionItem value="video-config" className="border-0">
-                      <AccordionTrigger className="text-sm py-2 border-0 hover:no-underline">
+                      <AccordionTrigger data-dashboard-configure-trigger className="text-sm py-2 border-0 hover:no-underline">
                         <Settings2 strokeWidth={1.8} className="h-[15px] w-[15px] shrink-0" aria-hidden="true" /><span>Configure Welcome Video Settings</span>
                       </AccordionTrigger>
                       <AccordionContent>
@@ -1199,7 +1199,7 @@ export const QRCodeMainCard: React.FC<QRCodeMainCardProps> = ({
                 {visibilitySettings?.show_floor_plan && (
                   <Accordion type="single" collapsible className="w-full">
                     <AccordionItem value="floorplan-config" className="border-0">
-                      <AccordionTrigger className="text-sm py-2 border-0 hover:no-underline">
+                      <AccordionTrigger data-dashboard-configure-trigger className="text-sm py-2 border-0 hover:no-underline">
                         <Settings2 strokeWidth={1.8} className="h-[15px] w-[15px] shrink-0" aria-hidden="true" /><span>Configure Ceremony Floor Plan Settings</span>
                       </AccordionTrigger>
                       <AccordionContent>
@@ -1404,7 +1404,7 @@ export const QRCodeMainCard: React.FC<QRCodeMainCardProps> = ({
                 {visibilitySettings?.show_reception_floor_plan && (
                   <Accordion type="single" collapsible className="w-full">
                     <AccordionItem value="reception-floorplan-config" className="border-0">
-                      <AccordionTrigger className="text-sm py-2 border-0 hover:no-underline">
+                      <AccordionTrigger data-dashboard-configure-trigger className="text-sm py-2 border-0 hover:no-underline">
                         <Settings2 strokeWidth={1.8} className="h-[15px] w-[15px] shrink-0" aria-hidden="true" /><span>Configure Reception Floor Plan Settings</span>
                       </AccordionTrigger>
                       <AccordionContent>
@@ -1615,7 +1615,7 @@ export const QRCodeMainCard: React.FC<QRCodeMainCardProps> = ({
                 {visibilitySettings?.show_menu && (
                   <Accordion type="single" collapsible className="w-full">
                     <AccordionItem value="menu-config" className="border-0">
-                      <AccordionTrigger className="text-sm py-2 border-0 hover:no-underline">
+                      <AccordionTrigger data-dashboard-configure-trigger className="text-sm py-2 border-0 hover:no-underline">
                         <Settings2 strokeWidth={1.8} className="h-[15px] w-[15px] shrink-0" aria-hidden="true" /><span>Configure Menu Settings</span>
                       </AccordionTrigger>
                       <AccordionContent>
@@ -1757,7 +1757,7 @@ export const QRCodeMainCard: React.FC<QRCodeMainCardProps> = ({
                 {moduleSettings && moduleSettings.hero_image_config?.enabled !== false && (
                   <Accordion type="single" collapsible className="w-full">
                   <AccordionItem value="hero-image-config" className="border-0">
-                    <AccordionTrigger className="text-sm py-2 border-0 hover:no-underline">
+                    <AccordionTrigger data-dashboard-configure-trigger className="text-sm py-2 border-0 hover:no-underline">
                       <Settings2 strokeWidth={1.8} className="h-[15px] w-[15px] shrink-0" aria-hidden="true" /><span>Configure Hero Background</span>
                     </AccordionTrigger>
                     <AccordionContent>

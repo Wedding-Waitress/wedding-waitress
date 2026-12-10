@@ -56,6 +56,7 @@ export const GalleryPhotoBoothFeaturePage: React.FC<Partial<PhotoVideoWorkspaceS
         title="Digital Photo Booth"
         description="Let guests take photos on their phone or tablet and send them directly to your event gallery."
         eventName={(selectedEvent as any)?.name}
+        eventDate={selectedEvent?.date}
         selectionStatus={selectionStatus}
         enabled={!!meta?.photo_booth_enabled}
         toggleDisabled={saving || !meta}
@@ -74,9 +75,9 @@ export const GalleryPhotoBoothFeaturePage: React.FC<Partial<PhotoVideoWorkspaceS
           />
         ) : (
           <div className="pb-page space-y-6 sm:space-y-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-              <GalleryPhotoBoothStepsCard appearance="espresso-glass" />
+            <div data-photo-booth-upper-grid className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
               <GalleryPhotoBoothAccessCard meta={meta} appearance="espresso-glass" />
+              <GalleryPhotoBoothStepsCard appearance="espresso-glass" />
             </div>
 
             {selectedEventId && (

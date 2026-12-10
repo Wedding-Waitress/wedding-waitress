@@ -95,14 +95,14 @@ export const CeremonyFloorPlanSettings = ({ floorPlan, totalAttending, onUpdate 
           Layout Settings
         </CardTitle>
         <p className={styles.totalAttending} role="status" aria-live="polite" aria-atomic="true">
-          <span className={styles.totalLabel}>
+          <span data-ceremony-stat className={styles.totalLabel}>
             <UsersRound aria-hidden="true" />
             Total Attending: <strong>{totalAttending}</strong>
           </span>
-          <span className={styles.totalLabel}><Armchair aria-hidden="true" />Family &amp; guest chairs: <strong>{floorPlan.total_rows * floorPlan.chairs_per_row * 2}</strong> ({floorPlan.total_rows * floorPlan.chairs_per_row} per side)</span>
-          <span className={styles.totalLabel}><Heart aria-hidden="true" />Couple: <strong>2</strong></span>
-          <span className={styles.totalLabel}><UserRound aria-hidden="true" />Celebrant: <strong>1</strong></span>
-          <span className={styles.totalLabel}><HeartHandshake aria-hidden="true" />Bridal party: <strong>{floorPlan.bridal_party_count_left + floorPlan.bridal_party_count_right}</strong></span>
+          <span data-ceremony-stat className={styles.totalLabel}><Armchair aria-hidden="true" />Family &amp; guest chairs: <strong>{floorPlan.total_rows * floorPlan.chairs_per_row * 2}</strong> ({floorPlan.total_rows * floorPlan.chairs_per_row} per side)</span>
+          <span data-ceremony-stat className={styles.totalLabel}><Heart aria-hidden="true" />Couple: <strong>2</strong></span>
+          <span data-ceremony-stat className={styles.totalLabel}><UserRound aria-hidden="true" />Celebrant: <strong>1</strong></span>
+          <span data-ceremony-stat className={styles.totalLabel}><HeartHandshake aria-hidden="true" />Bridal party: <strong>{floorPlan.bridal_party_count_left + floorPlan.bridal_party_count_right}</strong></span>
         </p>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -138,10 +138,10 @@ export const CeremonyFloorPlanSettings = ({ floorPlan, totalAttending, onUpdate 
 
         <div className={styles.detailShell}>
           <section id="ceremony-settings-panel-arrangement" role="tabpanel" aria-labelledby="ceremony-settings-tab-arrangement" hidden={activeSection !== 'arrangement'} className={styles.detailPanel}>
-            <div className={styles.arrangementControls}>
-              <Label className="text-xs text-muted-foreground inline-flex items-center gap-1.5"><ArrowLeftRight className="w-4 h-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />Which side is the Groom on?</Label>
+            <div data-ceremony-side-choice className={styles.arrangementControls}>
+              <Label className="text-xs text-muted-foreground inline-flex items-center gap-1.5"><ArrowLeftRight className="w-4 h-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />Which side is the bride or groom on?</Label>
               <Select value={floorPlan.couple_side_arrangement} onValueChange={(value) => handleChange('couple_side_arrangement', value)}>
-                <SelectTrigger aria-label="Which side is the Groom on?"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Which side is the bride or groom on?"><SelectValue /></SelectTrigger>
                 <SelectContent className={styles.portalSurface}><SelectItem className={styles.portalItem} value="groom_left">Groom on Left, Bride on Right</SelectItem><SelectItem className={styles.portalItem} value="bride_left">Bride on Left, Groom on Right</SelectItem></SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">This affects where groomsmen/bridesmaids stand</p>

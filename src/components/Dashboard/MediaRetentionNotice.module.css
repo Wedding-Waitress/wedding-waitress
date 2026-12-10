@@ -1,0 +1,18 @@
+.notice {
+  text-align: center;
+}
+.heading {
+  font-family: 'Wedding Waitress Playfair', 'Playfair Display', Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+  margin: 0 0 8px;
+  text-transform: none;
+}
+
+.dashboardHeading {display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:12px 0 18px;font-family:'Wedding Waitress Playfair','Playfair Display',Georgia,serif;font-size:24px;font-weight:600;line-height:26px;text-transform:none;}
+.dashboardHeading svg {flex-shrink:0;color:#2f1b14;}
+.textGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.detailCard {min-width:0;padding:18px;border:1px solid #dcb98e;border-radius:8px;background:#fffefd;box-shadow:0 2px 3px rgba(120,78,37,.12),0 6px 14px rgba(120,78,37,.16);display:flex;flex-direction:column;justify-content:center;gap:4px;}
+.detailCard p {margin:0;}
+@media(max-width:767px){.textGrid{grid-template-columns:minmax(0,1fr);}.dashboardHeading{font-size:24px;line-height:30px;}}

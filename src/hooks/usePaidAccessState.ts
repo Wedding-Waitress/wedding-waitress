@@ -6,6 +6,8 @@ export interface PaidAccessState {
   plan_name?: string;
   expires_at?: string;
   recovery_ends_at?: string;
+  download_only_ends_at?: string;
+  download_only?: boolean;
   paid_plan: boolean;
   expired: boolean;
   recoverable: boolean;

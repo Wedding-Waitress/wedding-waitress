@@ -732,13 +732,7 @@
   :global(#root#root#root) .mainSurface .page .setupEventSelector .eventField {width:100%;}
   .setupCreate { margin-left:auto; }
 }
-/* Feature-owned marker keeps the head-table action separate from Edit/Delete. */
-:global(#root#root#root) .mainSurface .page :global(button[data-table-head-arrange]) {
-  background:linear-gradient(180deg,#412419 0%,#2f1b14 48%,#23120d 100%) !important;
-  color:#fff !important; -webkit-text-fill-color:#fff !important;
-  border-radius:8px !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.3),0 3px 8px rgba(35,18,13,.18) !important;
-}
+
 
 /* Tables exposed page background only. */
 @layer dashboard-stage-two {
@@ -833,3 +827,109 @@
   :global(body[data-ww-dashboard-stage-two]) :global([data-dashboard-content]).mainSurface :global([data-export-controls-heading]) svg *,
   :global(body[data-ww-dashboard-stage-two]):has(:global(#root) .mainSurface) :global(.ww-table-panel) svg:global([class*="headTableChoiceCheck"]) { color:#2f1b14 !important; stroke:#2f1b14 !important; }
 }
+
+/* Local Tables ivory trial: paint only, including feature-owned editor portals. */
+@layer ww-soft-interface-borders {
+ @media screen {
+  :global(#root#root#root#root) .mainSurface {
+   --tables-trial-surface:#fffaf4;
+   --tables-trial-border:#dcb98e;
+   --tables-trial-shadow:0 2px 3px rgba(120,78,37,.12),0 6px 14px rgba(120,78,37,.16);
+  }
+  :global(#root#root#root#root) .mainSurface :is(
+   :global(.ww-stats-bar),.setupPanel,.tablesPanel,.unavailablePanel,.setupCopy,
+   .tablesExportControls,.eventField:not(:focus-visible),
+   :global(.ww-table-card):not(:global([class*="bg-blue"])),
+   :global(.ww-table-guest-chip):not(:global([aria-grabbed="true"]))
+  ) {
+   background-color:var(--tables-trial-surface) !important;
+   background-image:none !important;
+   border-color:var(--tables-trial-border) !important;
+   box-shadow:var(--tables-trial-shadow) !important;
+  }
+  :global(#root#root#root#root) .mainSurface :global(.ww-table-guest-chip):not(:global([aria-grabbed="true"])) {
+   color:#2f1b14 !important;-webkit-text-fill-color:#2f1b14 !important;
+  }
+  :global(#root#root#root#root) .mainSurface :global(.ww-table-guest-chip):not(:global([aria-grabbed="true"])) :is(span,svg) {
+   color:#2f1b14 !important;-webkit-text-fill-color:#2f1b14 !important;
+  }
+  :global(#root#root#root#root) .mainSurface button:not(:global([role="switch"])):not(:global([role="checkbox"])):not(:global([role="radio"])):not(:global([aria-label="Select guest"])):not(:global([aria-label="Deselect guest"])):not(:focus-visible) {
+   box-shadow:var(--tables-trial-shadow) !important;
+  }
+  /* Scope portal styling to Tables; keep selected states and keyboard focus. */
+  :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root),:global([data-ww-dashboard-stage-two])) :is(.eventMenu,:global(.ww-table-panel),:global(.ww-tables-dialog),:global(.ww-tables-popover)) {
+   background-color:#fffaf4 !important;background-image:none !important;border-color:#dcb98e !important;
+   box-shadow:0 2px 3px rgba(120,78,37,.12),0 6px 14px rgba(120,78,37,.16) !important;
+  }
+  :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root),:global([data-ww-dashboard-stage-two])) :is(:global(.ww-table-panel),:global(.ww-tables-dialog)) :is(input:not([type="color"]):not([type="checkbox"]):not([type="radio"]),select,textarea,:global([role="combobox"])):not(:focus-visible):not(:global([aria-invalid="true"])):not(:global([class*="border-red"])):not(:global([class*="border-green"])) {
+   border-color:#dcb98e !important;background-color:#fffaf4 !important;background-image:none !important;
+  }
+  :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root),:global([data-ww-dashboard-stage-two])) :is(:global(.ww-table-panel),:global(.ww-tables-dialog)) button:not(:global([role="switch"])):not(:global([role="checkbox"])):not(:global([role="radio"])):not(:global([aria-pressed])):not(:focus-visible) {
+   box-shadow:0 2px 3px rgba(120,78,37,.12),0 6px 14px rgba(120,78,37,.16) !important;
+  }
+ }
+}
+@layer ww-soft-interface-borders { @media screen {
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root),:global([data-ww-dashboard-stage-two])) :global(.ww-table-panel) {
+  --table-panel:#fffaf4;--table-card:#fffaf4;--table-border:#dcb98e;
+ }
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root),:global([data-ww-dashboard-stage-two])) :global(.ww-table-panel) :is(
+  :global([data-dashboard-editor-heading]),:global([data-dashboard-editor-actions]),
+  :global([class*="border-[#C4A882]"]),:global([class*="headTableChoiceUnselected"]),:global([class*="readOnlyField"])
+ ) {
+  background-color:#fffaf4 !important;background-image:none !important;border-color:#dcb98e !important;
+  box-shadow:0 2px 3px rgba(120,78,37,.12),0 6px 14px rgba(120,78,37,.16) !important;
+ }
+} }
+
+@layer ww-soft-interface-borders { @media screen {
+ :global(#root#root#root#root) .mainSurface :global(.ww-table-guest-chip):not(:global([aria-grabbed="true"])) {
+  box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tables-trial-shadow) !important;
+ }
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root),:global([data-ww-dashboard-stage-two])) :global(.ww-table-panel) button:global([class*="shapeOption"]):not(:global([aria-pressed="true"])):not(:focus-visible) {
+  background-color:#fffaf4 !important;background-image:none !important;border-color:#dcb98e !important;
+ }
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root),:global([data-ww-dashboard-stage-two])) :global(.ww-table-panel) :is(button,input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),select,textarea):not(:focus-visible):not(:global([role="switch"])):not(:global([aria-invalid="true"])) {
+  box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),0 2px 3px rgba(120,78,37,.12),0 6px 14px rgba(120,78,37,.16) !important;
+ }
+} }
+
+/* The editor's existing validation popup is rendered in a separate portal. */
+@layer ww-soft-interface-borders { @media screen {
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root),:global([data-ww-dashboard-stage-two])) :global([class*="_portalSurface_"]) {
+  background-color:#fffaf4 !important;background-image:none !important;border-color:#dcb98e !important;
+  box-shadow:0 2px 3px rgba(120,78,37,.12),0 6px 14px rgba(120,78,37,.16) !important;
+ }
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root),:global([data-ww-dashboard-stage-two])) :global([class*="_portalSurface_"]) button:not(:focus-visible) {
+  box-shadow:0 2px 3px rgba(120,78,37,.12),0 6px 14px rgba(120,78,37,.16) !important;
+ }
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root),:global([data-ww-dashboard-stage-two])) :global([class*="_portalSurface_"]) button:global([class*="bg-primary"]) {
+  background-color:#fffaf4 !important;background-image:none !important;
+  color:#2f1b14 !important;-webkit-text-fill-color:#2f1b14 !important;
+  box-shadow:inset 0 0 0 1px #dcb98e,0 2px 3px rgba(120,78,37,.12),0 6px 14px rgba(120,78,37,.16) !important;
+ }
+} }
+
+/* Tables export box: match Budget Planner's reviewed screen treatment. */
+@layer ww-soft-interface-borders { @media screen {
+ :global(#root#root#root#root) .mainSurface .page .tablesExportControls {
+  flex-direction:column !important;align-items:normal !important;gap:12px !important;flex-wrap:nowrap !important;
+  font-family:"Segoe UI",Arial,sans-serif !important;font-size:16px !important;font-weight:400 !important;line-height:24px !important;
+ }
+ :global(#root#root#root#root) .mainSurface .page .tablesExportControls .tablesExportButtons {
+  display:flex !important;flex-direction:row !important;align-items:center !important;gap:8px !important;
+ }
+ :global(#root#root#root#root) .mainSurface .page .tablesExportControls .tablesExportButton {
+  line-height:20px !important;border-color:#2f1b14 !important;
+  background-image:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,0) 48%,rgba(0,0,0,.024)) !important;
+ }
+ :global(#root#root#root#root) .mainSurface .page .tablesExportControls .tablesExportButton svg {
+  stroke-width:2px !important;line-height:20px !important;
+ }
+} }
+
+@layer ww-soft-interface-borders { @media screen {
+ :global(#root#root#root#root#root#root) .page .tablesExportControls .tablesExportButton,
+ :global(#root#root#root#root#root#root) .page .tablesExportControls .tablesExportButton :is(svg,svg *) {color:#fff !important;-webkit-text-fill-color:#fff !important;}
+ :global(#root#root#root#root#root#root) .page .tablesExportControls .tablesExportButton :is(svg,svg *) {stroke:currentColor !important;}
+} }

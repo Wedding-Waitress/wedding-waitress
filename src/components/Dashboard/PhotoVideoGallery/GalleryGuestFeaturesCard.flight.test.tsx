@@ -9,6 +9,6 @@ it('blocks overlapping feature saves until the current request settles',async()=
  render(<MemoryRouter><GalleryGuestFeaturesCard meta={{gallery_id:'g'} as any} onToggleUpload={toggle} onToggleGalleryView={toggle} onToggleGuestbook={toggle} onTogglePhotoBooth={toggle} onToggleSlideshow={toggle}/></MemoryRouter>);
  fireEvent.click(screen.getByRole('switch',{name:'Photo & Video Sharing'}));
  expect(screen.getAllByRole('switch').every(e=>e.hasAttribute('disabled'))).toBe(true);
- fireEvent.click(screen.getByRole('switch',{name:'Photo & Video Gallery View'}));expect(toggle).toHaveBeenCalledTimes(1);
- await act(async()=>resolve());await waitFor(()=>expect(screen.getByRole('switch',{name:'Photo & Video Gallery View'})).toBeEnabled());
+ fireEvent.click(screen.getByRole('switch',{name:'Digital Photo Booth'}));expect(toggle).toHaveBeenCalledTimes(1);
+ await act(async()=>resolve());await waitFor(()=>expect(screen.getByRole('switch',{name:'Digital Photo Booth'})).toBeEnabled());
 });

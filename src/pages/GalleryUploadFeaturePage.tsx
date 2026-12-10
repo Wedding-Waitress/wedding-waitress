@@ -1,25 +1,28 @@
 import { useMediaDeletionPermission } from '@/hooks/useMediaDeletionPermission';
 // Feature workspace: Photo & Video Sharing (stage 1 — layout foundation).
 import React, { useMemo, useState } from 'react';
+import {useSharedGuestbookText} from '@/hooks/useSharedGuestbookText';
 import { useNavigate } from 'react-router-dom';
 import { usePhotoVideoFeatureWorkspace, type PhotoVideoWorkspaceSelection } from '@/hooks/usePhotoVideoFeatureWorkspace';
 import { useToast } from '@/hooks/use-toast';
 import { SeoHead } from '@/components/SEO/SeoHead';
 import { FeatureWorkspaceLayout } from '@/components/Dashboard/PhotoVideoGallery/FeatureWorkspace/FeatureWorkspaceLayout';
 import { FeatureWorkspaceStatePanel } from '@/components/Dashboard/PhotoVideoGallery/FeatureWorkspace/FeatureWorkspaceStatePanel';
-import { GalleryUploadAccessCard } from '@/components/Dashboard/PhotoVideoGallery/GalleryUploadAccessCard';
 import { categoryOf, publicGalleryItems } from '@/lib/mediaPrivacy';
-import { GalleryGuestbookMessagesCard } from '@/components/Dashboard/PhotoVideoGallery/GalleryGuestbookMessagesCard';
+import {GalleryViewManagementSection} from '@/components/Dashboard/PhotoVideoGallery/GalleryViewManagementSection';
 import { GalleryUsageCard } from '@/components/Dashboard/PhotoVideoGallery/GalleryUsageCard';
 import { GalleryGrid } from '@/components/Dashboard/PhotoVideoGallery/GalleryGrid';
 import { GalleryDownloadsCard } from '@/components/Dashboard/PhotoVideoGallery/GalleryDownloadsCard';
 import managementStyles from '@/components/Dashboard/PhotoVideoGallery/photoVideoSharingManagement.module.css';
+import {MediaRetentionNotice} from '@/components/Dashboard/MediaRetentionNotice';
 
 export const GalleryUploadFeaturePage: React.FC<Partial<PhotoVideoWorkspaceSelection>> = (selection) => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { selectedEventId, selectedEvent, selectionStatus, meta, items, loading, error, refreshRecordings, setOpen, deleteItem, deleteItems, setModeration, setAlbum, bulkSetAlbum, setGuestFeature } = usePhotoVideoFeatureWorkspace(selection);
+  const { selectedEventId, selectedEvent, selectionStatus, meta, items, loading, error, deleteItem, deleteItems, setModeration, setAlbum, bulkSetAlbum, setGuestFeature, updateBranding } = usePhotoVideoFeatureWorkspace(selection);
   const canDelete = useMediaDeletionPermission(selectedEventId);
+  const writtenMemories = useSharedGuestbookText(selectedEventId);
+  const sharedMemories = useMemo(() => publicGalleryItems([...items, ...writtenMemories]), [items, writtenMemories]);
   const [saving, setSaving] = useState(false);
 
   // Keep the photo/video ZIPs separate from the guestbook recordings download.
@@ -48,6 +51,7 @@ export const GalleryUploadFeaturePage: React.FC<Partial<PhotoVideoWorkspaceSelec
         title="Photo & Video Sharing"
         description="Manage the photos and videos shared by your guests."
         eventName={(selectedEvent as any)?.name}
+        eventDate={selectedEvent?.date}
         selectionStatus={selectionStatus}
         enabled={!!meta?.guest_upload_enabled}
         toggleDisabled={saving || !meta}
@@ -56,16 +60,19 @@ export const GalleryUploadFeaturePage: React.FC<Partial<PhotoVideoWorkspaceSelec
         guestPreviewToken={meta?.primary_token ?? null}
       >
         {selectionStatus !== 'selected' || !meta ? (
+        <>
+        <div data-sharing-manager-memories className="mb-6 sm:mb-8"><MediaRetentionNotice always dashboardCards /></div>
         <FeatureWorkspaceStatePanel
             state={selectionStatus === 'loading' ? 'loading' : selectionStatus === 'empty' ? 'empty' : 'error'}
             loadingLabel="Loading gallery…"
             emptyLabel="Select an event on the Photo & Video Sharing page to manage photo & video sharing."
             error={error}
           />
+        </>
         ) : (
-          <div className="space-y-6 sm:space-y-8">
-          <div className={`grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch ${managementStyles.sharingUpperGrid}`}>
-            <GalleryUploadAccessCard meta={meta} onToggleOpen={setOpen} appearance="espresso-glass" />
+          <div data-sharing-manager-sections className="space-y-6 sm:space-y-8">
+          <GalleryViewManagementSection eventId={selectedEventId!} meta={meta} onSave={updateBranding} onToggle={enabled=>setGuestFeature('gallery_view_enabled',enabled)}>
+            <div data-sharing-manager-memories><MediaRetentionNotice always dashboardCards /></div>
             <GalleryUsageCard meta={meta} items={publicItems} appearance="espresso-glass" />
             <GalleryDownloadsCard
               items={publicItems}
@@ -75,11 +82,10 @@ export const GalleryUploadFeaturePage: React.FC<Partial<PhotoVideoWorkspaceSelec
               scopes={['all', 'photos', 'videos']}
               appearance="espresso-glass"
             />
-          </div>
+          </GalleryViewManagementSection>
 
-          <GalleryGuestbookMessagesCard streamlinedToolbar eventId={selectedEventId} items={items} eventName={selectedEvent?.name} eventDate={selectedEvent?.date} loading={loading} error={error} onSetItemModeration={setModeration} onRefreshRecordings={refreshRecordings} appearance="espresso-glass" />
           <GalleryGrid
-            items={publicItems}
+            items={sharedMemories}
             canDelete={canDelete}
             onDelete={deleteItem}
               onDeleteMany={deleteItems}
@@ -87,9 +93,12 @@ export const GalleryUploadFeaturePage: React.FC<Partial<PhotoVideoWorkspaceSelec
             onSetAlbum={setAlbum}
             onBulkSetAlbum={bulkSetAlbum}
             eventName={(selectedEvent as any)?.name}
-            title="Shared Photos & Videos"
-            description="Organise and download guest photos and videos."
+            eventDate={selectedEvent?.date}
+            title="Shared Event Memories"
+            description="Photos, videos, Digital Guestbook messages and Digital Photo Booth captures."
             hideCardActions
+            streamlinedCards
+            hideAlbumFeature
             hideStatusShortcuts
             hideApprovedBadges
             dark

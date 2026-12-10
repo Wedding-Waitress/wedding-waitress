@@ -99,9 +99,9 @@ export const GuestSongRequestsView: React.FC<Omit<Props,'eventId'> & {
           </CardTitle>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className={theme.countBadge}>Total {counts.total}</Badge>
-            <Badge className={`${theme.statusPending} inline-flex items-center gap-1.5`}><Clock3 size={15} strokeWidth={1.8} aria-hidden="true" />Pending {counts.pending}</Badge>
-            <Badge className={`${theme.statusApproved} inline-flex items-center gap-1.5`}><CircleCheck size={15} strokeWidth={1.8} aria-hidden="true" />Approved {counts.approved}</Badge>
-            <Badge className={`${theme.statusRejected} inline-flex items-center gap-1.5`}><CircleX size={15} strokeWidth={1.8} aria-hidden="true" />Rejected {counts.rejected}</Badge>
+            <Badge data-song-request-status="pending" className={`${theme.statusPending} inline-flex items-center gap-1.5`}><Clock3 size={15} strokeWidth={1.8} aria-hidden="true" />Pending {counts.pending}</Badge>
+            <Badge data-song-request-status="approved" className={`${theme.statusApproved} inline-flex items-center gap-1.5`}><CircleCheck size={15} strokeWidth={1.8} aria-hidden="true" />Approved {counts.approved}</Badge>
+            <Badge data-song-request-status="rejected" className={`${theme.statusRejected} inline-flex items-center gap-1.5`}><CircleX size={15} strokeWidth={1.8} aria-hidden="true" />Rejected {counts.rejected}</Badge>
             <Select value={viewBy} onValueChange={value => setViewBy(value as typeof viewBy)}>
               <SelectTrigger aria-label={copy[0]} className="h-10 w-[195px] max-w-full shrink-0 text-xs">
                 <span className="inline-flex min-w-0 items-center gap-1"><span>{copy[0]}:</span><SelectValue /></span>
@@ -179,7 +179,7 @@ const RequestRow: React.FC<{
           {row.artist_name && (
             <span className={`${theme.bodyText} text-muted-foreground`}>— {row.artist_name}</span>
           )}
-          <Badge variant="outline" className={`text-[10px] uppercase tracking-wide ${statusStyles[row.status]}`}>
+          <Badge data-song-request-status={row.status} variant="outline" className={`text-[10px] uppercase tracking-wide ${statusStyles[row.status]}`}>
             {statusLabel[row.status]}
           </Badge>
         </div>

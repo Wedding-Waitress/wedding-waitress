@@ -265,8 +265,8 @@
 .upgradeButton.upgradeButton:focus-visible { outline: 3px solid rgba(43,126,65,.3); outline-offset: 2px; }
 
 @container photo-video-features (min-width: 28rem) { .featureGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@container photo-video-features (min-width: 44rem) { .featureGrid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
-@container photo-video-features (min-width: 84rem) { .featureGrid { grid-template-columns: repeat(5,minmax(0,1fr)); } }
+@container photo-video-features (min-width: 44rem) { .featureGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@container photo-video-features (min-width: 64rem) { .featureGrid { grid-template-columns: repeat(4,minmax(0,1fr)); } }
 @media (max-width: 29.99rem) {
   .featureControls { align-items: stretch; }
   .manageButton { min-height: 44px; }
@@ -368,3 +368,14 @@
 :global(#root#root#root) .page .manageButton .manageIcon {border-color:#2f1b14!important;}
 
 @layer dashboard-interface {.eventSelectorRow .eventTrigger {flex:0 1 auto!important;}}
+
+/* Static owner-dashboard examples; existing heading and selector stay in place. */
+.eventCardWithExamples {display:grid;grid-template-columns:minmax(415px,.9fr) minmax(0,2fr);gap:24px;align-items:start;}
+.eventControls {min-width:0;}
+@media(max-width:1199px){.eventCardWithExamples{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:599px){.eventCardWithExamples > section{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+.eventCardWithExamples {margin-top:12px;}
+[data-gallery-embedded-memories] {margin-top:24px;}
+
+[data-gallery-combined-overview] {padding-bottom:28px!important;}

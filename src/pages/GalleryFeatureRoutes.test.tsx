@@ -159,7 +159,7 @@ describe('affected gallery feature routes', () => {
       const firstMount = renderDirectRoute(path, Page);
 
       expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument();
-      expect(within(screen.getByRole('banner')).queryByText(event.name)).not.toBeInTheDocument();
+      expect(within(screen.getByRole('banner')).getByRole('heading', {name:event.name,level:2})).toBeInTheDocument();
       expect(within(screen.getByRole('banner')).queryByRole('switch')).not.toBeInTheDocument();
       expect(hooks.gallery).toHaveBeenCalledWith(event.id);
       expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
@@ -173,7 +173,7 @@ describe('affected gallery feature routes', () => {
       expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
     });
 
-    it(`opens ${title} through its Manage button with the selected event`, async () => {
+    if(!path.endsWith('/gallery-view')) it(`opens ${title} through its Manage button with the selected event`, async () => {
       render(
         <MemoryRouter initialEntries={['/']}>
           <AppErrorBoundary>

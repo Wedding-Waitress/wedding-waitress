@@ -17,9 +17,9 @@ describe('Guest drag cancellation',()=>{
   handle.focus();
   fireEvent.keyDown(handle,{key:' ',code:'Space'});
   await waitFor(()=>expect(screen.getByTestId('drag-state').textContent).toContain('review-guest'));
-  expect(screen.getByText('Drop here for Seat 1')).toBeTruthy();
+  expect(screen.getByLabelText('Insert before the first guest')).toBeTruthy();
   fireEvent.keyDown(document,{key:'Escape',code:'Escape'});
-  await waitFor(()=>expect(screen.queryByText('Drop here for Seat 1')).toBeNull());
+  await waitFor(()=>expect(screen.queryByLabelText('Insert before the first guest')).toBeNull());
   expect(JSON.parse(screen.getByTestId('drag-state').textContent!)).toEqual({activeGuestId:null,overGuestId:null,overTableId:null,isOverUnassigned:false,overGuestPosition:null,preserveTableLayout:false,isSaving:false});
   expect(move).not.toHaveBeenCalled();expect(reorder).not.toHaveBeenCalled();
  });

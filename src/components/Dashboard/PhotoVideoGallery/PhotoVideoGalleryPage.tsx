@@ -1,6 +1,7 @@
 import choiceStyles from '../EventSelectorReference.module.css';
 // Photo & Video Sharing dashboard page (parent module)
 import React from 'react';
+import {MediaRetentionNotice} from '@/components/Dashboard/MediaRetentionNotice';
 import { SeoHead } from '@/components/SEO/SeoHead';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
@@ -9,6 +10,7 @@ import { Button } from '@/components/ui/enhanced-button';
 import type { Event } from '@/hooks/useEvents';
 import { useEventMediaGallery } from '@/hooks/useEventMediaGallery';
 import { PinchZoomContainer } from '@/components/ui/PinchZoomContainer';
+import {GalleryTableCardExamples} from './GalleryTableCardExamples';
 import { GalleryGuestFeaturesCard } from './GalleryGuestFeaturesCard';
 import managementStyles from './photoVideoSharingManagement.module.css';
 import styles from './PhotoVideoGalleryLanding.module.css';
@@ -44,7 +46,9 @@ export const PhotoVideoGalleryPage: React.FC<Props> = ({
       style={{ fontFamily: MANROPE_FONT }}
     >
       <SeoHead title="Photo & Video Sharing | Wedding Waitress" description="Manage your event photo and video sharing." noIndex />
-      <Card className={styles.eventCard}>
+      <Card data-gallery-combined-overview className={styles.eventCard}>
+      <div data-gallery-sharing-row className={styles.eventCardWithExamples}>
+      <div className={styles.eventControls}>
       <div className={styles.pageHeading}>
         <Camera size={25} strokeWidth={1.8} className={styles.headingIcon} aria-hidden="true" />
         <div className={styles.headingCopy}>
@@ -75,6 +79,10 @@ export const PhotoVideoGalleryPage: React.FC<Props> = ({
           </SelectContent>
         </Select>
         </div>
+      </div>
+      <GalleryTableCardExamples/>
+      </div>
+      <div data-gallery-embedded-memories><MediaRetentionNotice always dashboardCards /></div>
       </Card>
 
       {!selectedEventId ? (

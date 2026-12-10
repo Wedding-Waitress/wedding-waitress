@@ -403,3 +403,44 @@
  .drawer button[class*="lv-premium-shade"]::after, .portalSurface button::after { content:''; position:absolute; inset:-7px 0; }
 }
 .drawer.drawer :is(p,li,input,textarea,select,option,button), .drawer.drawer :is(input,textarea)::placeholder { font-weight:600 !important; }
+
+/* Tables editor: match Budget's full-width header/footer without changing controls. */
+@layer ww-soft-interface-borders { @media screen {
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root#root),:global([data-ww-dashboard-stage-two])) .drawer.drawer {
+  padding:0 !important;gap:0 !important;
+ }
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root#root),:global([data-ww-dashboard-stage-two])) .drawer > :global([data-dashboard-editor-heading]) {
+  box-sizing:border-box !important;flex:0 0 67px !important;height:67px !important;min-height:67px !important;
+  padding:20px 76px 16px 24px !important;display:flex !important;flex-direction:column !important;justify-content:center !important;align-items:stretch !important;
+  border-bottom:1px solid #dcb98e !important;border-radius:0 !important;box-shadow:none !important;
+ }
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root#root),:global([data-ww-dashboard-stage-two])) .drawer > :global(.overflow-y-auto) {
+  min-height:0 !important;padding:16px 24px 24px !important;overflow-y:auto !important;
+ }
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root#root),:global([data-ww-dashboard-stage-two])) .drawer > :global([data-dashboard-editor-actions]) {
+  flex:0 0 auto !important;position:relative !important;bottom:auto !important;margin:0 !important;padding:.85rem 24px !important;
+  display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;align-items:center !important;justify-content:flex-end !important;gap:8px !important;
+  border:0 !important;border-top:1px solid #dcb98e !important;border-radius:8px 8px 0 0 !important;box-shadow:none !important;
+ }
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root#root),:global([data-ww-dashboard-stage-two])) .drawer > :global([data-dashboard-editor-actions]) > button {
+  width:auto !important;flex:0 0 auto !important;height:30px !important;min-height:30px !important;max-height:30px !important;padding:0 12px !important;gap:5px !important;
+ }
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root#root),:global([data-ww-dashboard-stage-two])) .drawer > :global([data-dashboard-editor-actions]) > button svg {
+  margin:0 !important;
+ }
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root#root),:global([data-ww-dashboard-stage-two])) .drawer > :global([data-dashboard-panel-close]) {
+  right:16px !important;
+ }
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root#root),:global([data-ww-dashboard-stage-two])) .drawer .shapeOption .longShape {
+  border-color:#2f1b14 !important;color:#2f1b14 !important;
+ }
+} }
+@layer ww-soft-interface-borders { @media screen and (max-width:44rem) {
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root#root),:global([data-ww-dashboard-stage-two])) .drawer > :global([data-dashboard-editor-actions]) > button {width:100% !important;}
+} }
+/* Keep the existing green selection visible while hovering a shape. */
+@layer ww-soft-interface-borders { @media screen {
+ :global(body[data-ww-tables-reference="table-list"]):is(:global(#root#root#root#root#root),:global([data-ww-dashboard-stage-two])) .drawer .shapeGrid .shapeOption:global([aria-pressed="true"]) {
+  background:linear-gradient(180deg,#4ade80 0%,#22c55e 58%,#16a34a 100%) !important;
+ }
+} }

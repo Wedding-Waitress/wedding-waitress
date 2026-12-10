@@ -1,0 +1,16 @@
+
+.examples {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;}
+.figure {margin:0;min-width:0;}
+.card {container-type:inline-size;aspect-ratio:263/330;position:relative;background-color:#fffaf0;background-size:cover;background-position:center;border:1px solid #dcb98e;box-shadow:0 3px 9px #2f1b141c;overflow:hidden;}
+.copy {position:absolute;inset:calc(34% - 16.875cqw) 5% 3%;display:flex;align-items:center;flex-direction:column;color:#201912;font-family:Arial,sans-serif;}
+.copy h3 {font:700 7.2cqw/1.15 Arial,sans-serif!important;color:inherit!important;margin:0 0 3cqw!important;white-space:nowrap;}
+.qr {display:block;width:38%;aspect-ratio:1;object-fit:contain;background:#fff;}
+.copy ul {list-style:none;padding:0!important;margin:3cqw 0 0!important;align-self:center;}
+.copy li {font:400 4.5cqw/1.25 Arial,sans-serif!important;color:inherit!important;white-space:nowrap;}
+.copy li::before {content:'* ';}
+.card[data-dark] .copy {color:#fff5dd;}
+.figure figcaption {font:400 10px/16px Manrope,sans-serif;text-align:center;color:#65483a;margin-top:4px;}
+@media print {.examples{display:none;}}
+
+/* Uniform crop removes screenshot gutters without distorting the artwork. */
+.card[data-crop-edges] {background-size:108% auto;}

@@ -1,6 +1,7 @@
 // Slideshow Preview — 16:9 preview that mirrors the real Live Slideshow behaviour.
 import { guestbookMemoryPoster } from '../../../../supabase/functions/_shared/guestbook-memory-poster';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {GuestbookMessageCardPreview} from './GuestbookMessageCardPreview';
 import slideshowLogo from '@/assets/wedding-waitress-slideshow-logo.png';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/enhanced-button';
@@ -16,6 +17,7 @@ const MAX_VIDEO_MS = 15 * 1000;
 interface Props {
   items: GalleryItem[];
   eventName?: string;
+  eventDate?: string | null;
   onExit?: () => void;
   settings: SlideshowSettings;
   loading?: boolean;
@@ -24,7 +26,7 @@ interface Props {
   strictAssets?: boolean;
 }
 
-export const GallerySlideshowPreviewCard: React.FC<Props> = ({ items, eventName, onExit, settings, loading, appearance = 'default', strictAssets = false }) => {
+export const GallerySlideshowPreviewCard: React.FC<Props> = ({ items, eventName, eventDate, onExit, settings, loading, appearance = 'default', strictAssets = false }) => {
   const isGlass = appearance === 'espresso-glass';
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -137,6 +139,10 @@ export const GallerySlideshowPreviewCard: React.FC<Props> = ({ items, eventName,
             <p className="text-white text-lg font-light">No approved media matches these settings yet.</p>
             <p className="text-white/60 text-sm mt-2">Approve some guest photos or videos, or widen your album selection.</p>
           </div>
+        ) : current.source_category === 'guestbook_text' ? (
+          <div className="absolute inset-0" data-slideshow-keepsake>
+            <GuestbookMessageCardPreview key={current.id} message={{name:current.uploader_name,message:current.guestbook_message || current.caption || '',at:current.uploaded_at}} event={{name:eventName,date:eventDate}} firstPageOnly className="absolute inset-0" imageClassName="absolute inset-0 w-full h-full object-contain"/>
+          </div>
         ) : current.kind === 'photo' ? (
           <img
             key={current.id}
@@ -167,7 +173,7 @@ export const GallerySlideshowPreviewCard: React.FC<Props> = ({ items, eventName,
           />
         )}
 
-        {current && settings.show_caption && current.caption && (
+        {current && current.source_category !== 'guestbook_text' && settings.show_caption && current.caption && (
           <div className="absolute bottom-14 left-0 right-0 px-5 pb-4 pt-12 bg-gradient-to-t from-black/80 to-transparent pointer-events-none">
             {current.caption && <p className="text-white text-base font-light truncate">{current.caption}</p>}
 
@@ -187,8 +193,8 @@ export const GallerySlideshowPreviewCard: React.FC<Props> = ({ items, eventName,
           </button>
         </div>
         {eventName && (
-          <div className={cn('absolute top-3 left-4 right-20 text-xl leading-7 font-bold text-white break-words pointer-events-none', managementStyles.galleryViewHeading)} data-slideshow-preview-event-name>
-            {eventName}
+          <div className={cn('absolute bottom-12 sm:bottom-3 left-4 right-4 z-10 text-center text-xl leading-7 font-bold text-white break-words pointer-events-none drop-shadow', managementStyles.galleryViewHeading)} data-slideshow-preview-event-name>
+            <span className="inline-block rounded-full bg-black/60 px-4 py-1">{eventName}</span>
           </div>
         )}
         {eligible.length > 0 && (

@@ -40,7 +40,7 @@ export function AdminReadOnlyTables({ ownerId, eventId, tables, guests, particip
   return <section aria-label="Read-only saved tables"><p>Saved table seating. Editing, deletion and drag-and-drop are disabled.</p>
     <div className="grid grid-cols-1 items-start sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {sorted.map(table => <TableCard key={table.id} readOnly table={table} guests={guests} eventId={eventId}
-        participant1={participant1} participant2={participant2} onEdit={() => undefined} onDelete={async () => false} onSaveHeadSeating={async () => false} />)}
+        participant1={participant1} participant2={participant2} onEdit={() => undefined} onDelete={async () => false} />)}
     </div>
   </section>;
 }

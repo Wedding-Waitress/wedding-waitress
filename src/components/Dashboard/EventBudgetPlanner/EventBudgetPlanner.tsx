@@ -214,7 +214,8 @@ export const EventBudgetPlannerView: React.FC<{event:BudgetPlannerEvent;exportTa
       {!exportTarget && exportControls}
     </div>
 
-    <div className={styles.budgetPanel} data-budget-panel>
+    <div className={styles.summarySpace} data-budget-panel>
+    <div className={styles.budgetPanel} data-budget-summary-backing>
       <div className={styles.budgetCopy}>
         {data.settings?.planned_budget_kind === 'range' && <p role="status">Guided setup estimate: {BUDGET_LABELS[data.settings.planned_budget_range as BudgetChoice] || data.settings.planned_budget_range}. Enter an exact amount whenever you are ready.</p>}
         {data.settings?.planned_budget_kind === 'undecided' && <p role="status">Your planned budget is not decided yet. Enter an exact amount whenever you are ready.</p>}
@@ -225,7 +226,7 @@ export const EventBudgetPlannerView: React.FC<{event:BudgetPlannerEvent;exportTa
           ['Actual Costs', summary.actualCosts, 'neutral'], ['Amount Paid', summary.amountPaid, 'success'],
           ['Amount Outstanding', summary.amountOutstanding, summary.amountOutstanding > 0 ? 'warning' : 'success'],
           [summary.budgetRemaining < 0 ? 'Over Budget' : 'Budget Remaining', Math.abs(summary.budgetRemaining), summary.budgetRemaining < 0 ? 'danger' : lowBudget ? 'warning' : 'success'],
-        ].map(([label, value, tone]) => <article key={String(label)} className={styles.summaryCard} data-tone={tone}>
+        ].map(([label, value, tone]) => <article key={String(label)} data-dashboard-inner-surface className={styles.summaryCard} data-tone={tone}>
           <span>{label}</span>
           {label === 'Total Budget' ? <label className={styles.summaryBudgetInput}>
             <span aria-hidden="true">{currency === 'AUD' ? '$' : CURRENCY_PREFIX[currency]}</span>
@@ -237,8 +238,9 @@ export const EventBudgetPlannerView: React.FC<{event:BudgetPlannerEvent;exportTa
       <div className={styles.budgetFeedback} aria-live="polite">{hasLegacyCurrency && <span data-state="error"><AlertCircle size={14} />Historical {currency} budget preserved unchanged. Editing is paused until a conversion approach is approved.</span>}{budgetState === 'saved' && <span data-state="saved"><CheckCircle2 size={14} />Saved</span>}{budgetError && <span data-state="error"><AlertCircle size={14} />{budgetError}</span>}</div>
     </div>
 
+    </div>
     <div className={styles.expensePanel}>
-      <div className={styles.controls}>
+      <div data-budget-toolbar className={styles.controls}>
         <label className={styles.searchField}><span className="sr-only">Search expenses</span><Search size={16} /><input type="search" placeholder="Search expenses, businesses or contacts" value={search} onChange={event => setSearch(event.target.value)} /></label>
         <label><span className="sr-only">Filter by category</span><select value={category} onChange={event => setCategory(event.target.value)}><option>All Categories</option>{EVENT_BUDGET_CATEGORIES.map(item => <option key={item}>{item}</option>)}</select></label>
         <label><span className="sr-only">Filter by payment status</span><select value={status} onChange={event => setStatus(event.target.value as typeof status)}>{STATUS_OPTIONS.map(item => <option key={item}>{item}</option>)}</select></label>

@@ -323,7 +323,7 @@ export function DJMCQuestionnaireSection({
                   />
                 ) : (
                   <div className="flex items-center gap-3 max-lg:flex-wrap">
-                    <h3
+                    <h3 data-dj-section-heading
                       onClick={handleLabelClick}
                       className={`text-primary cursor-text hover:bg-muted/50 px-2 py-1 rounded transition-colors inline-flex items-center gap-2 ${theme.sectionHeading}`}
                     >

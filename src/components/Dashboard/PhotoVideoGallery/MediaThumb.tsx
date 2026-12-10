@@ -30,7 +30,8 @@ export const MediaThumb: React.FC<{
   onOpen: () => void;
   photoFit?: 'cover' | 'contain';
   appearance?: 'default' | 'espresso-glass';
-}> = ({ item, onOpen, photoFit = 'cover', appearance = 'default' }) => {
+  previewContent?: React.ReactNode;
+}> = ({ item, onOpen, photoFit = 'cover', appearance = 'default', previewContent }) => {
   const { ref, inView } = useInView<HTMLDivElement>();
   const [status, setStatus] = useState<Status>('idle');
   const [attempt, setAttempt] = useState(0);
@@ -74,7 +75,7 @@ export const MediaThumb: React.FC<{
 
   return (
     <div ref={ref} role="button" tabIndex={0} aria-label={"Open upload from "+(item.uploader_name || 'Anonymous guest')} onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onOpen(); } }} className={`absolute inset-0 ${previewSurfaceClass}`} data-photo-fit={item.kind === 'photo' ? photoFit : undefined}>
-      {!item.signed_url ? (
+      {previewContent ? <div className="absolute inset-0 cursor-zoom-in overflow-hidden" onClick={onOpen}>{inView && previewContent}</div> : !item.signed_url ? (
         <Fallback label="Preview unavailable" warn />
       ) : item.kind === 'audio' ? (
         <div

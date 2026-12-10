@@ -72,17 +72,20 @@ describe('Admin Centre operational pages',()=>{
     expect(screen.getByText('Awaiting permanent deletion').parentElement?.querySelector('strong')).toHaveTextContent('0');
     expect(mocks.invoke).not.toHaveBeenCalled();
   });
-  it('keeps promotions off subscriptions and mounts the same controls independently without automatic requests',async()=>{
+  it('keeps promotions off subscriptions and mounts campaign controls with a read-only list request',async()=>{
     const view=render(<MemoryRouter><AdminSubscriptionsPaymentsPage/></MemoryRouter>);
     await screen.findAllByRole('link',{name:'View Customer'});
     expect(screen.queryByRole('heading',{name:'Promotions & Codes'})).not.toBeInTheDocument();
     view.unmount();mocks.rpc.mockClear();mocks.invoke.mockClear();
+    mocks.invoke.mockResolvedValue({data:{success:true,data:[]},error:null});
     const promotions=render(<MemoryRouter><AdminPromotionsPage/></MemoryRouter>);
     expect(promotions.container.querySelector('[data-admin-page]')).toBeInTheDocument();
     expect(screen.getByRole('heading',{name:'Promotions & Codes'})).toBeInTheDocument();
     expect(screen.getByLabelText('Campaign name')).toBeInTheDocument();
-    expect(screen.getByText('Local preparation: promotional checkout and activation are not yet available.')).toBeInTheDocument();
-    expect(mocks.rpc).not.toHaveBeenCalled();expect(mocks.invoke).not.toHaveBeenCalled();
+    expect(screen.getByRole('button',{name:'Create promo code'})).toBeInTheDocument();
+    await waitFor(()=>expect(mocks.invoke).toHaveBeenCalled());
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect(mocks.invoke.mock.calls.every(([name, options])=>name==='admin-promotions'&&options.body.action==='list')).toBe(true);
   });
   it('links each subscription to that customer’s existing read-only preview',async()=>{
     render(<MemoryRouter><AdminSubscriptionsPaymentsPage/></MemoryRouter>);

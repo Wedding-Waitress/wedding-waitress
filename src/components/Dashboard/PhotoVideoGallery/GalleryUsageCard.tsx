@@ -107,7 +107,7 @@ export const GalleryUsageCard: React.FC<Props> = ({ meta, items, appearance = 'd
           glass={isGlass}
         />
         <div className="flex justify-center pt-1">
-          <div className={cn('inline-flex items-center justify-center gap-2 rounded-full border border-[#472c1d] bg-white px-4 py-2.5 text-sm select-none', isGlass && managementStyles.upperGlassPill)} aria-label={`${usage.guests} guests uploaded`}>
+          <div className={cn('inline-flex items-center justify-center gap-2 rounded-full border border-[#472c1d] bg-white px-4 py-2.5 text-sm select-none', isGlass && managementStyles.upperGlassPill)} data-gallery-upload-stat aria-label={`${usage.guests} guests uploaded`}>
             <UsersRound className="h-4 w-4 text-[#967A59] shrink-0" aria-hidden="true" />
             <span className="font-medium text-foreground">Guests who uploaded</span>
             <span className="text-foreground font-medium tabular-nums">{usage.guests}</span>

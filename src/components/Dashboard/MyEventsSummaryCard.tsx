@@ -16,7 +16,7 @@ interface Props {kind:'ceremony'|'reception';values:Record<FieldKey,React.ReactN
 export function MyEventsSummaryCard({kind,values}:Props){
  const title=kind==='ceremony'?'Ceremony':'Reception';
  const HeadingIcon=kind==='ceremony'?HeartHandshake:PartyPopper;
- return <section data-event-summary-card={kind} aria-label={title+' details'} className={
+ return <section data-dashboard-inner-surface data-event-summary-card={kind} aria-label={title+' details'} className={
    'min-w-0 bg-muted/30 rounded-xl p-3 sm:p-4 border border-border text-left shadow-[0_4px_20px_-4px_rgba(0,0,0,0.15)] '+styles.detailCard+' '+styles.summaryCard}>
   <h4 data-summary-heading className={styles.detailHeading+' '+styles.summaryHeading}><HeadingIcon size={20} strokeWidth={1.8} aria-hidden="true"/><span>{title}</span></h4>
   <dl className={styles.detailText+' '+styles.summaryRows}>

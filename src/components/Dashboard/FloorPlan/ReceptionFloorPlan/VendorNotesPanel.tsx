@@ -26,7 +26,7 @@ export const VendorNotesPanel = ({ plan, onChange }: Props) => {
   return (
     <div data-reception-panel="true" className="h-full min-w-0 rounded-lg border border-border bg-card p-3 max-lg:p-4 space-y-2">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className={styles.setupCardHeading}>
+        <div data-reception-plain-heading className={styles.setupCardHeading}>
           <ClipboardList className="h-4 w-4 text-primary" />
           <h3>Vendor Setup Notes</h3>
         </div>

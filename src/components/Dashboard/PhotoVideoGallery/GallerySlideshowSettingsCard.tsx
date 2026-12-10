@@ -1,5 +1,5 @@
 // Live Slideshow settings — stored per event on event_media_galleries.
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/enhanced-button';
 import { Switch } from '@/components/ui/switch';
@@ -36,6 +36,28 @@ export const GallerySlideshowSettingsCard: React.FC<Props> = ({ meta, value, onC
   const isGlass = appearance === 'espresso-glass';
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
+  const [saveError,setSaveError] = useState<string|null>(null);
+  const [confirmedKey,setConfirmedKey] = useState<string|null>(null);
+  const pending = useRef<{value:SlideshowSettings;persist:Props['onSave']}|null>(null);
+  const worker = useRef(false);
+  const mounted = useRef(true);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
+  const settingKey=(settings:SlideshowSettings)=>JSON.stringify({...settings,albums:[...settings.albums].sort()});
+  const autoSave = automaticInclusion && !readOnly;
+  const persistAutomatically = async (next:SlideshowSettings) => {
+    pending.current={value:next,persist:onSave};
+    if(worker.current)return;
+    worker.current=true;
+    if(mounted.current)setSaving(true);
+    while(pending.current){
+      const job=pending.current;pending.current=null;
+      if(mounted.current)setSaveError(null);
+      try {await job.persist(job.value);if(mounted.current)setConfirmedKey(settingKey(job.value))}
+      catch(reason){const message=reason instanceof Error?reason.message:'Please try again.';if(mounted.current)setSaveError(message);toast({title:'Could not save slideshow settings',description:message,variant:'destructive'})}
+    }
+    worker.current=false;
+    if(mounted.current)setSaving(false);
+  };
   const saved = useMemo(() => automaticInclusion ? automaticSharedMemorySettings(slideshowSettingsFromRow(meta)) : slideshowSettingsFromRow(meta), [meta, automaticInclusion]);
 
   const dirty = useMemo(
@@ -43,7 +65,11 @@ export const GallerySlideshowSettingsCard: React.FC<Props> = ({ meta, value, onC
     [value, saved],
   );
 
-  const set = <K extends keyof SlideshowSettings>(k: K, v: SlideshowSettings[K]) => {if(!readOnly)onChange({ ...value, [k]: v });};
+  const set = <K extends keyof SlideshowSettings>(k: K, v: SlideshowSettings[K]) => {
+    if(readOnly)return;
+    const next={...value,[k]:v};onChange(next);
+    if(autoSave)void persistAutomatically(next);
+  };
 
   const toggleKind = (kind: 'include_photos' | 'include_videos', next: boolean) => {
     const other = kind === 'include_photos' ? value.include_videos : value.include_photos;
@@ -80,20 +106,21 @@ export const GallerySlideshowSettingsCard: React.FC<Props> = ({ meta, value, onC
             <Settings2 size={22} strokeWidth={1.8} className={cn('text-[#967A59] shrink-0', isGlass && managementStyles.galleryWarmIcon)} /> Slideshow Settings
           </h2>
           <p className={cn('text-sm mt-1 break-words', isGlass && managementStyles.gallerySecondaryText, isGlass && managementStyles.sharingHeadingDescription)} style={isGlass ? undefined : { color: '#1a1a1a' }}>
-            Choose what appears on screen and how it plays. Colours and logo come from your Branding &amp; Theme settings.
+            {automaticInclusion ? 'Photos, videos, audio messages, Digital Guestbook messages and Digital Photo Booth captures are included automatically. Adjust playback below; changes save automatically. Colours and logo come from Branding & Theme.' : 'Choose what appears on screen and how it plays. Colours and logo come from your Branding & Theme settings.'}
           </p>
         </div>
-        <span className={`text-xs font-medium px-2.5 py-1 rounded-full shrink-0 ${dirty ? 'bg-amber-100 text-amber-800' : managementStyles.slideshowSavedBadge}`}>
-          {readOnly ? 'Read-only saved settings' : dirty ? 'Unsaved changes' : 'All changes saved'}
+        <span role="status" aria-live="polite" className={`text-xs font-medium px-2.5 py-1 rounded-full shrink-0 ${dirty ? 'bg-amber-100 text-amber-800' : managementStyles.slideshowSavedBadge}`}>
+          {readOnly ? 'Read-only saved settings' : saving ? 'Saving…' : saveError ? 'Changes not saved' : dirty && confirmedKey!==settingKey(value) ? 'Unsaved changes' : 'All changes saved'}
         </span>
       </div>
 
+      {autoSave && saveError && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-red-700"><span>{saveError}</span><Button type="button" variant="outline" onClick={()=>void persistAutomatically(value)} disabled={saving}>Retry saving</Button></div>}
       <div
         className={SETTINGS_ROW_GRID_CLASS}
         data-slideshow-primary-grid
       >
-        <GallerySlideshowStepsCard appearance={appearance} embedded automaticInclusion={automaticInclusion} />
         {readOnly?<div className={cn('rounded-xl border border-border p-4',isGlass&&managementStyles.galleryViewInsetPanel)} data-slideshow-workspace-card="access"><h2 className="text-xl font-bold">Live Slideshow Access</h2><p className="text-sm mt-2">Private customer access links, QR codes and launch controls are not exposed in this read-only preview.</p></div>:<GallerySlideshowAccessCard meta={meta} appearance={appearance} embedded />}
+        <GallerySlideshowStepsCard appearance={appearance} embedded automaticInclusion={automaticInclusion} />
 
         <div className={cn('rounded-xl border border-border p-4 space-y-4', isGlass && managementStyles.galleryViewInsetPanel)} data-slideshow-workspace-card="playback">
           <h2 className={cn('text-xl font-bold flex items-center gap-2', isGlass && managementStyles.galleryViewHeading)} style={isGlass ? undefined : { color: '#000000' }}>
@@ -145,7 +172,7 @@ export const GallerySlideshowSettingsCard: React.FC<Props> = ({ meta, value, onC
         </div>
       </div>
 
-      <div
+      {!automaticInclusion && <div
         className={SETTINGS_ROW_GRID_CLASS}
         data-slideshow-secondary-grid
       >
@@ -217,7 +244,7 @@ export const GallerySlideshowSettingsCard: React.FC<Props> = ({ meta, value, onC
             )}
           </div>
         </div>
-      </div>
+      </div>}
     </Card>
   );
 };

@@ -38,11 +38,11 @@ it('places the remaining actions after sorting and cannot retain a historical gu
  expect(screen.getByText('Happy memories')).toBeVisible();expect(screen.getByText('Historical hidden note')).toBeVisible();
  expect(screen.queryByRole('combobox',{name:'Filter messages by status'})).toBeNull();
  const actions=screen.getByRole('button',{name:'Refresh'}).closest('[data-guestbook-toolbar="actions"]')!;
- expect(actions.parentElement).toHaveAttribute('data-guestbook-toolbar','filters');
+ expect(actions.parentElement).toHaveAttribute('data-guestbook-heading-controls');
  expect(within(actions as HTMLElement).getAllByRole('button')[0]).toHaveTextContent('Refresh');
  const download=screen.getByRole('button',{name:'Download All Guestbook Messages'});
  expect(download).toBeEnabled();
- expect(download.compareDocumentPosition(screen.getByRole('combobox',{name:'Sort messages'}))&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ expect(screen.getByRole('combobox',{name:'Sort messages'}).compareDocumentPosition(download)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
  for(const label of ['Written Messages (3)','Audio Messages (2)','Video Messages (2)'])expect(screen.getByRole('button',{name:label}).querySelector('svg')).not.toBeNull();
  expect(screen.getByRole('combobox',{name:'Sort messages'}).compareDocumentPosition(actions)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
  expect(state.moderate).not.toHaveBeenCalled();

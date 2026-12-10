@@ -4,6 +4,7 @@ import { SubscriptionCard } from './SubscriptionCard';
 import { BillingCard } from './BillingCard';
 import { HistoryCard } from './HistoryCard';
 import { MasterOnly } from '@/components/permissions/MasterOnly';
+import {MediaRetentionNotice} from '@/components/Dashboard/MediaRetentionNotice';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 const panels = [
   {id:'plan', title:'Current Plan', description:'Plan status, allowances and usage'},
@@ -16,6 +17,7 @@ export const PlanBillingSection: React.FC = () => {
     <span className="block text-[17px] font-bold">{panel.title}</span><span className="mt-2 block text-sm text-[#684b40]">{panel.description}</span>
   </button>;
   return <>
+    <div className="mb-6"><MediaRetentionNotice always dashboardCards classicHeading /></div>
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-plan-billing aria-label="Plan and billing options">
       {tile(panels[0])}
       <MasterOnly fallback="hide">{tile(panels[1])}</MasterOnly>

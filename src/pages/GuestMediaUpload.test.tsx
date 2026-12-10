@@ -3,7 +3,7 @@ vi.mock('react-i18next',()=>({useTranslation:()=>({t:(key:string)=>key.split('.'
 import fs from 'node:fs';
 import path from 'node:path';
 import React from 'react';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { UploadProgress } from '@/hooks/useGuestMediaUpload';
@@ -203,6 +203,28 @@ describe('guest-facing Photo & Video Sharing Upload experience', () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+  });
+
+  it('prepares at most two files together, preserves selection order and retains individual failures', async () => {
+    const files = ['first.jpg','second.jpg','unreadable.jpg'].map(name=>new File(['fixture'],name,{type:'image/jpeg'}));
+    const pending: Array<{resolve:(value:ValidationResult)=>void;reject:(error:Error)=>void}> = [];
+    mocks.validateFile.mockImplementation(()=>new Promise<ValidationResult>((resolve,reject)=>{pending.push({resolve,reject});}));
+    const {container}=renderPage();await screen.findByRole('heading',{name:gallery.event_name,level:1});
+    fireEvent.change(container.querySelector('input[type="file"]')!,{target:{files}});
+    await waitFor(()=>expect(mocks.validateFile).toHaveBeenCalledTimes(2));
+    expect(screen.getByRole('button',{name:/^Share .*Photo/})).toBeDisabled();
+    await act(async()=>{pending[1].resolve(validated(files[1]));});
+    await waitFor(()=>expect(mocks.validateFile).toHaveBeenCalledTimes(3));
+    expect(screen.getByRole('button',{name:/^Share .*Photo/})).toBeDisabled();
+    await act(async()=>{pending[2].reject(new Error('Unreadable device file'));pending[0].resolve(validated(files[0]));});
+    await waitFor(()=>expect(screen.getByRole('button',{name:/^Share .*Photo/})).toBeEnabled());
+    fireEvent.change(screen.getByLabelText(/Please Add Your Full Name First/),{target:{value:'Fixture Guest'}});
+    fireEvent.click(screen.getByRole('button',{name:/^Share .*Photo/}));
+    await waitFor(()=>expect(mocks.uploadFiles).toHaveBeenCalledOnce());
+    const submitted=mocks.uploadFiles.mock.calls[0][0] as ValidationResult[];
+    expect(submitted.map(file=>file.fileName)).toEqual(files.map(file=>file.name));
+    expect(submitted.map(file=>file.ok)).toEqual([true,true,false]);
+    expect(submitted[2].reason).toBe('file_unreadable');
   });
 
   it('keeps the approved hero and compact four-tab geometry while scoping the new glass form', async () => {

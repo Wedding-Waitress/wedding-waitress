@@ -162,6 +162,7 @@ describe("app-owned typography normalization", () => {
     stop();
   });
   it("ignores popup scroll-lock styles while preserving font updates", async () => {
+    document.body.setAttribute("data-ww-dashboard-stage-two", "true");
     const text = renderText("font-family: Manrope; font-style: normal; font-size: 14px; font-weight: 400;");
     const stop = startAppOwnedTypographyNormalization();
     const frame = () => new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
@@ -169,14 +170,22 @@ describe("app-owned typography normalization", () => {
     const computed = vi.spyOn(window, "getComputedStyle");
     document.body.style.pointerEvents = "none";
     document.body.style.overflow = "hidden";
+    document.body.style.setProperty("--removed-body-scroll-bar-size", "15px");
     await frame(); await frame();
     expect(computed).not.toHaveBeenCalled();
+    document.body.style.removeProperty("--removed-body-scroll-bar-size");
+    await frame(); await frame();
+    expect(computed).not.toHaveBeenCalled();
+    document.body.style.setProperty("--app-font-size", "14px");
+    await frame(); await frame();
+    expect(computed).toHaveBeenCalled();
     expect(text).toHaveAttribute(MANROPE_14_MEDIUM_MARKER);
     text.style.fontSize = "16px";
     await frame(); await frame();
     expect(text).not.toHaveAttribute(MANROPE_14_MEDIUM_MARKER);
     computed.mockRestore(); stop();
     document.body.removeAttribute("style");
+    document.body.removeAttribute("data-ww-dashboard-stage-two");
   });
 
   it("normalizes an added portal without rescanning existing page text", async () => {
@@ -238,4 +247,17 @@ describe("app-owned typography normalization", () => {
     styles.mockRestore();
   });
 
+});
+
+
+describe("dirty typography branch batching", () => {
+  it("does not measure unchanged sibling text when separate branches update", () => {
+    document.body.innerHTML = '<div id="root"><p id="unchanged">Existing</p><section id="left"><span>Left</span></section><section id="right"><span>Right</span></section></div>';
+    const read = vi.spyOn(window, "getComputedStyle");
+    normalizeAppOwnedTypography(document.body, [document.getElementById("left")!, document.getElementById("right")!]);
+    expect(read.mock.calls.some(([element]) => element.id === "unchanged")).toBe(false);
+    expect(read.mock.calls.some(([element]) => element.parentElement?.id === "left")).toBe(true);
+    expect(read.mock.calls.some(([element]) => element.parentElement?.id === "right")).toBe(true);
+    read.mockRestore();
+  });
 });

@@ -134,23 +134,8 @@ export const SignageGalleryModal: React.FC<SignageGalleryModalProps> = ({
     return matchesSearch && matchesCategory;
   }), [images, searchQuery, effectiveCategory]);
   const [visibleCards, setVisibleCards] = useState(32);
-  useEffect(() => {
-    if (!open) return;
-    let count = Math.min(32, filteredImages.length);
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout>;
-    setVisibleCards(count);
-    // Commit the visible rows first. Populate the unchanged grid in small
-    // batches so creating hundreds of admin controls cannot block opening it.
-    const append = () => {
-      if (cancelled || count >= filteredImages.length) return;
-      count = Math.min(count + 32, filteredImages.length);
-      setVisibleCards(count);
-      timer = setTimeout(append, 16);
-    };
-    timer = setTimeout(append, 16);
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [open, filteredImages]);
+  useEffect(() => { if (open) setVisibleCards(Math.min(32, filteredImages.length)); }, [open, filteredImages]);
+  const loadMoreCards = () => setVisibleCards(count => Math.min(count + 32, filteredImages.length));
 
   const handleSelectImage = async (image: SignageGalleryImage) => {
     // Editor uses the MASTER url (server-resized to ~2400px by useOptimizedPreview).
@@ -276,14 +261,14 @@ export const SignageGalleryModal: React.FC<SignageGalleryModalProps> = ({
                   {images.length > 0 && <Button type="button" variant="outline" className="mt-3" onClick={() => { setSearchQuery(''); setSelectedCategory('all'); }}>Clear filters</Button>}
                 </div>
               ) : (
-                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-2 custom-scrollbar [scrollbar-gutter:stable]">
+                <div data-template-scroll-region onScroll={event => { const e=event.currentTarget; if(e.scrollHeight-e.scrollTop-e.clientHeight<600) loadMoreCards(); }} className="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-2 custom-scrollbar [scrollbar-gutter:stable]">
                   <div className={styles.templateGrid} data-testid="signage-template-grid">
                     {filteredImages.slice(0, visibleCards).map(image => (
                       <SignageGalleryCard key={image.id} image={image} selected={selectedImage?.id === image.id} isAdmin={isAdmin}
                         categoriesWithCounts={categoriesWithCounts} onView={viewImage} onSelect={selectImage} onDelete={setDeleteTarget} onCategoryChange={handleAssignCategory} />
                     ))}
                   </div>
-                  {visibleCards < filteredImages.length && <p role="status" className="text-xs py-2">Loading more templates...</p>}
+                  {visibleCards < filteredImages.length && <Button type="button" variant="outline" className="my-3" onClick={loadMoreCards}>Show more templates</Button>}
                 </div>
               )}
             </div>

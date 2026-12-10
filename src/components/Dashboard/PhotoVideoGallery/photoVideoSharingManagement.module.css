@@ -1769,3 +1769,9 @@
 }
 .guestbookKeepsakeDialog.guestbookKeepsakeDialog > button {background:#faf6ef!important;color:#3d261e!important;opacity:1!important;z-index:2}
 
+
+/* Match the dashboard landing page gutters across all five owner workspaces. */
+.featureWorkspaceWidth {width:100%;max-width:none!important;padding-left:max(.75rem,env(safe-area-inset-left))!important;padding-right:max(.75rem,env(safe-area-inset-right))!important;}
+@media(min-width:40rem){.featureWorkspaceWidth{padding-left:max(1rem,env(safe-area-inset-left))!important;padding-right:max(1rem,env(safe-area-inset-right))!important;}}
+@media(min-width:48rem){.featureWorkspaceWidth{padding-left:max(1.5rem,env(safe-area-inset-left))!important;padding-right:max(1.5rem,env(safe-area-inset-right))!important;}}
+@media(min-width:64rem){.featureWorkspaceWidth{padding-left:max(2rem,env(safe-area-inset-left))!important;padding-right:max(2rem,env(safe-area-inset-right))!important;}}

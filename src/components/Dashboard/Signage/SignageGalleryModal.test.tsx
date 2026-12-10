@@ -60,6 +60,19 @@ vi.mock('./SignageBulkUploader', () => ({
 }));
 
 describe('Seating Chart Signs Template Library', () => {
+  it('mounts more catalogue cards only on demand and searches all designs', async () => {
+    galleryImages=images;
+    render(<SignageGalleryModal open onOpenChange={vi.fn()} onSelectImage={vi.fn()} />);
+    expect(screen.getAllByRole('img')).toHaveLength(32);
+    await act(async()=>{await new Promise(resolve=>setTimeout(resolve,80));});
+    expect(screen.getAllByRole('img')).toHaveLength(32);
+    fireEvent.click(screen.getByRole('button',{name:'Show more templates'}));
+    expect(screen.getAllByRole('img')).toHaveLength(64);
+    fireEvent.change(screen.getByRole('textbox',{name:'Search sign templates'}),{target:{value:'Seating sign 355'}});
+    expect(screen.getByRole('img',{name:'Seating sign 355'})).toBeInTheDocument();
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+  });
+
   it('distinguishes no matches from an empty catalogue and restores filters safely',()=>{
    const apply=vi.fn();render(<SignageGalleryModal open onOpenChange={vi.fn()} onSelectImage={apply}/>);
    fireEvent.change(screen.getByRole('textbox',{name:'Search sign templates'}),{target:{value:'NoMatchingTemplateReview'}});
@@ -171,7 +184,7 @@ describe('Seating Chart Signs Template Library', () => {
     const start = performance.now();
     const view = render(<SignageGalleryModal open onOpenChange={vi.fn()} onSelectImage={vi.fn()} />);
     const openMs = performance.now() - start;
-    await waitFor(() => expect(view.container.ownerDocument.querySelectorAll('img[alt^="Seating sign"]')).toHaveLength(355), { timeout: 10_000 });
+    expect(view.container.ownerDocument.querySelectorAll('img[alt^="Seating sign"]')).toHaveLength(32);
     const select = screen.getAllByRole('button', { name: 'Select' })[0];
     const selectionStart = performance.now(); fireEvent.click(select);
     const selectMs = performance.now() - selectionStart;

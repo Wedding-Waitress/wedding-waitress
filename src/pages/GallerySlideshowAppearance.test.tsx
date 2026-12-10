@@ -79,9 +79,7 @@ describe('Live Slideshow premium appearance', () => {
     for (const heading of ['How the Live Slideshow Works', 'Live Slideshow Access', 'Slideshow Settings', 'Slideshow Preview']) {
       expect(screen.getByRole('heading', { name: heading }).closest('[data-appearance="espresso-glass"]')).toHaveClass(managementStyles.glassCard);
     }
-    expect(screen.getByText('Media types').parentElement).toHaveClass(managementStyles.galleryViewInsetPanel);
     expect(screen.getByText('Playback').parentElement).toHaveClass(managementStyles.galleryViewInsetPanel);
-    expect(screen.getByText('Albums').parentElement).toHaveClass(managementStyles.galleryViewInsetPanel);
 
     const qr = await screen.findByRole('img', { name: 'Live Slideshow QR code' });
     expect(mocks.qrToDataUrl).toHaveBeenCalledWith(expect.stringContaining('public-token'), {
@@ -118,10 +116,9 @@ describe('Live Slideshow premium appearance', () => {
     for (const label of ['Previous', 'Pause', 'Next', 'Restart', 'Fullscreen']) {
       expect(screen.getByRole('button', { name: label })).toHaveClass(managementStyles.galleryControl);
     }
-    expect(screen.getByRole('button', { name: 'Save Settings' })).toHaveClass(managementStyles.gallerySaveAction, managementStyles.slideshowSaveAction);
   });
 
-  it('uses the requested two-row responsive settings layout and route-only width', async () => {
+  it('uses the requested Access, Guide and Playback row without redundant cards', async () => {
     const { container } = render(<MemoryRouter><GallerySlideshowFeaturePage /></MemoryRouter>);
     const settingsHeading = await screen.findByRole('heading', { name: 'Slideshow Settings' });
     const settingsPanel = settingsHeading.closest('[data-appearance="espresso-glass"]');
@@ -136,22 +133,11 @@ describe('Live Slideshow premium appearance', () => {
       'min-[1440px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.78fr)]',
     );
     expect(Array.from(primaryGrid?.children ?? []).map((card) => card.getAttribute('data-slideshow-workspace-card'))).toEqual([
-      'steps',
       'access',
+      'steps',
       'playback',
     ]);
-    expect(secondaryGrid).toHaveClass(
-      'grid-cols-1',
-      'md:grid-cols-2',
-      'gap-5',
-      'min-[1440px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.78fr)]',
-    );
-    expect(primaryGrid?.className).toBe(secondaryGrid?.className);
-    expect(Array.from(secondaryGrid?.children ?? []).map((card) => card.getAttribute('data-slideshow-workspace-card'))).toEqual([
-      'albums',
-      'media-types',
-      'save-settings',
-    ]);
+    expect(secondaryGrid).toBeNull();
 
     const accessLayout = settingsPanel?.querySelector('[data-slideshow-access-layout]');
     expect(accessLayout).toHaveClass('grid-cols-1', 'gap-4');
@@ -167,9 +153,6 @@ describe('Live Slideshow premium appearance', () => {
     expect(playbackText.indexOf('Transition')).toBeLessThan(playbackText.indexOf('Show guest name / caption'));
     expect(playbackText.indexOf('Show guest name / caption')).toBeLessThan(playbackText.indexOf('Loop continuously'));
 
-    const albums = screen.getByText('Albums').parentElement;
-    expect(settingsPanel?.contains(albums)).toBe(true);
-    expect(settingsPanel?.compareDocumentPosition(albums as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Slideshow Preview' }).closest('[data-appearance="espresso-glass"]')).not.toBe(settingsPanel);
   });
 
@@ -177,15 +160,12 @@ describe('Live Slideshow premium appearance', () => {
     render(<MemoryRouter><GallerySlideshowFeaturePage /></MemoryRouter>);
     await screen.findByRole('heading', { name: 'Slideshow Settings' });
 
-    const albumsPanel = screen.getByText('Albums').parentElement!;
-    expect(within(albumsPanel).getByText('All albums are included automatically.')).toBeVisible();
-    expect(within(albumsPanel).queryByRole('button')).toBeNull();
+    expect(screen.queryByText('Albums')).toBeNull();
+    expect(screen.queryByText('Media types')).toBeNull();
+    expect(screen.queryByRole('button',{name:'Save Settings'})).toBeNull();
     expect(screen.queryByRole('switch',{name:'Include Photos'})).toBeNull();
     expect(screen.queryByRole('switch',{name:'Include Videos'})).toBeNull();
     fireEvent.click(screen.getByRole('switch',{name:'Loop continuously'}));
-    const save = screen.getByRole('button', { name: 'Save Settings' });
-    expect(save).not.toBeDisabled();
-    fireEvent.click(save);
     await waitFor(() => expect(updateSlideshowSettings).toHaveBeenCalledWith(expect.objectContaining({ albums: [], include_photos: true, include_videos: true, loop: false })));
 
     const order = screen.getAllByRole('combobox')[0];

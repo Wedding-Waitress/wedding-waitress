@@ -61,11 +61,12 @@ export const TableGuestList: React.FC<TableGuestListProps> = ({
       aria-label={`Guests at this table`}
     >
       <SortableContext items={sortableIds} strategy={verticalListSortingStrategy}>
-        <div className="space-y-1">
+        <>
           {/* Top drop zone - only rendered when guests exist and drag is active */}
           {guests.length > 0 && activeGuestId && (
             <TopDropZone tableId={tableId} compact={preserveTableLayout} />
           )}
+          <div className="space-y-1">
           {guests.length > 0 ? (
             guests.map((guest) => (
               <SortableGuestItem 
@@ -89,7 +90,8 @@ export const TableGuestList: React.FC<TableGuestListProps> = ({
               {showDropIndicator ? 'Drop guest here' : 'No guests assigned'}
             </div>
           )}
-        </div>
+          </div>
+        </>
       </SortableContext>
       
       {/* Drop indicator at the bottom when guests exist and hovering over table (not a specific guest) - solid dark purple with glow */}

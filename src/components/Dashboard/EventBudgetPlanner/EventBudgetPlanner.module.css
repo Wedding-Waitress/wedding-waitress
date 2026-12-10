@@ -465,3 +465,81 @@ button.tableEditButton { font-size:14px !important; font-weight:600; }
   .amountControl > span { border-radius: 8px 0 0 8px !important; }
   .amountControl > input { border-radius: 0 8px 8px 0 !important; }
 }
+
+/* Local Budget Planner screen trial. No print, PDF, table-header or status changes. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    :global(#root#root#root#root) .planner,
+    :global(#root#root#root#root) .planner :is(.summaryCard, .mobileExpenseCard) {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+      border-color: #dcb98e !important;
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+    :global(#root#root#root#root) .planner .controls {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+      border-color: #dcb98e !important;
+    }
+    :global(#root#root#root#root) .planner .controls :is(input, select):not(:focus, :focus-visible, [aria-invalid='true']) {
+      border-color: #dcb98e !important;
+    }
+    :global(#root#root#root#root) .planner button:not([data-export-controls-panel] *) {
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+    /* The existing Add form has Save/Cancel; the three-action Edit form stays separate. */
+    :global(body:is(#root#root#root#root, [data-ww-tables-reference='dashboard'])) .drawer:not(:has(.drawerActions > button:nth-child(3))) {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+      border-color: #dcb98e !important;
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+    :global(body:is(#root#root#root#root, [data-ww-tables-reference='dashboard'])) .drawer:not(:has(.drawerActions > button:nth-child(3))) :is(.drawerHeader, .drawerActions) {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+      border-color: #dcb98e !important;
+    }
+    :global(body:is(#root#root#root#root, [data-ww-tables-reference='dashboard'])) .drawer:not(:has(.drawerActions > button:nth-child(3))) :is(input, select, textarea):not(:focus, :focus-visible, [aria-invalid='true']) {
+      border-color: #dcb98e !important;
+    }
+    :global(body:is(#root#root#root#root, [data-ww-tables-reference='dashboard'])) .drawer:not(:has(.drawerActions > button:nth-child(3))) button {
+      box-shadow: 0 2px 3px rgba(120, 78, 37, 0.12), 0 6px 14px rgba(120, 78, 37, 0.16) !important;
+    }
+    :global(body:is(#root#root#root#root, [data-ww-tables-reference='dashboard'])) .drawer:not(:has(.drawerActions > button:nth-child(3))) .drawerClose {
+      background-color: #fffaf4 !important;
+      background-image: none !important;
+      border-color: #dcb98e !important;
+    }
+  }
+}
+/* Local summary backing only: retain the six cards and all wrapper geometry. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    :global(#root#root#root#root) .planner .budgetPanel {
+      background-color: transparent !important;
+      background-image: none !important;
+    }
+  }
+}
+/* Local toolbar spacing: align with the visible summary strip without moving the table. */
+@media screen {
+  :global(#root#root#root#root) .planner .expensePanel > .controls {
+    --budget-toolbar-summary-padding: calc(1rem + 1px);
+    position: relative;
+    top: -32px;
+    width: min(92rem, calc(100% - 2 * (var(--expense-table-gutter) + var(--budget-toolbar-summary-padding))));
+    margin-inline: auto;
+  }
+}
+@media screen and (max-width: 88rem) {
+  :global(#root#root#root#root) .planner .expensePanel > .controls {
+    --budget-toolbar-summary-padding: calc(.8rem + 1px);
+  }
+}
+
+/* Compact visual backing; preserve the existing six-card and toolbar positions. */
+@media screen {
+ .planner .summarySpace {min-height:9.3584rem;}
+ .planner .budgetPanel {min-height:0;}
+ .planner .budgetFeedback:empty {display:none;}
+}

@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 import { buildGalleryUploadUrl } from '@/lib/urlUtils';
 import slideshowLogo from '@/assets/wedding-waitress-slideshow-logo.png';
+import {GuestbookMessageCardPreview} from '@/components/Dashboard/PhotoVideoGallery/GuestbookMessageCardPreview';
 import { guestbookMemoryPoster } from '../../supabase/functions/_shared/guestbook-memory-poster';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
@@ -113,6 +114,7 @@ const GalleryLiveView: React.FC = () => {
   }, [isSlideshow, token]);
   const [meta, setMeta] = useState<LiveMeta | null>(null);
   const [rawItems, setItems] = useState<LiveItem[]>([]);
+  const mediaLinks=useRef(new Map<string,{url:string;expiresAt:number}>());
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [index, setIndex] = useState(0);
@@ -186,7 +188,14 @@ const GalleryLiveView: React.FC = () => {
     const { data, error: err } = await supabase.functions.invoke('gallery-live-feed', { body });
     if (err) throw new Error(err.message);
     if ((data as any)?.error) throw new Error((data as any).error);
-    const rows = (((data as any)?.items || []) as LiveItem[]);
+    const now=Date.now();
+    const rows = (((data as any)?.items || []) as LiveItem[]).map(row=>{
+      const key=t+':'+row.id+':'+row.storage_path;
+      const cached=mediaLinks.current.get(key);
+      if(cached && cached.expiresAt>now)return {...row,signed_url:cached.url};
+      if(row.signed_url)mediaLinks.current.set(key,{url:row.signed_url,expiresAt:now+REFRESH_URLS_MS});
+      return row;
+    });
     setItems(prev => {
       if (prev.length && rows.length) {
         const currentId = prev[indexRef.current]?.id;
@@ -197,10 +206,11 @@ const GalleryLiveView: React.FC = () => {
       }
       return rows;
     });
+    if (isSlideshow) return;
     try {
       setLikedIds(await fetchLikedItemIds(t));
     } catch { /* reactions are best-effort */ }
-  }, []);
+  }, [isSlideshow]);
 
   useEffect(() => {
     if (!token) return;
@@ -394,18 +404,18 @@ const GalleryLiveView: React.FC = () => {
 
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-[#0A0A0B] text-white">
+    <div data-live-memory-slideshow className="fixed inset-0 overflow-hidden bg-[#0A0A0B] text-white">
       {/* Soft elegant vignette */}
-      <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.06),transparent_65%)]" />
+      {!isSlideshow && <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.06),transparent_65%)]" />}
 
       {/* Persistent header: event name + date */}
-      <div className="absolute top-0 left-0 right-0 z-20 px-8 pt-7 pb-14 bg-gradient-to-b from-black/80 via-black/40 to-transparent pointer-events-none flex items-start justify-between gap-6">
+      <div className={`absolute top-0 left-0 right-0 z-20 px-8 pt-7 pb-14 pointer-events-none flex items-start justify-between gap-6 ${isSlideshow ? '' : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent'}`}>
         <div className="flex items-center gap-4 min-w-0">
           {theme.logoImageUrl && (
             <img src={theme.logoImageUrl} alt="" className="h-12 md:h-16 object-contain drop-shadow-lg" />
           )}
           <div className="min-w-0">
-            {headerTitle && (
+            {headerTitle && !isSlideshow && (
               <h1 className={`text-white font-light tracking-[0.02em] drop-shadow-lg ${isSlideshow ? 'text-[15px] md:text-2xl leading-[1.3] md:leading-[1.3] break-words pb-1' : 'text-3xl md:text-5xl truncate'}`}>
                 {headerTitle}
               </h1>
@@ -432,7 +442,7 @@ const GalleryLiveView: React.FC = () => {
       </div>
 
       {/* Stage */}
-      <div className="absolute inset-0 z-10 flex items-center justify-center">
+      <div data-live-memory-stage className="absolute inset-0 z-10 flex items-center justify-center">
         {loading && (
           <div className="text-white/70 text-lg">Loading…</div>
         )}
@@ -445,22 +455,22 @@ const GalleryLiveView: React.FC = () => {
           </div>
         )}
         {/* Outgoing layer (crossfade) */}
-        {!loading && !error && prevItem && prevItem.kind === 'photo' && (
+        {!loading && !error && prevItem && prevItem.kind === 'photo' && prevItem.source_category !== 'guestbook_text' && (
           <img
             key={`prev-${prevItem.id}`}
             src={prevItem.signed_url}
             alt=""
             aria-hidden
-            className="absolute max-w-full max-h-full object-contain opacity-0 transition-opacity duration-1000"
+            className="absolute inset-0 w-full h-full object-contain opacity-0 transition-opacity duration-1000"
           />
         )}
         {!loading && !error && current && (
-          current.kind === 'photo' ? (
+          current.source_category==='guestbook_text' ? <div data-live-keepsake className="absolute inset-0"><GuestbookMessageCardPreview key={current.id} message={{name:current.uploader_name,message:current.caption || '',at:current.uploaded_at}} event={{name:meta?.event_name || headerTitle,date:meta?.event_date}} firstPageOnly className="absolute inset-0" imageClassName="absolute inset-0 w-full h-full object-contain" /></div> : current.kind === 'photo' ? (
             <img
               key={current.id}
               src={current.signed_url}
               alt={current.caption || 'Guest photo'}
-              className={`absolute max-w-full max-h-full object-contain ${
+              className={`absolute inset-0 w-full h-full object-contain ${
                 settings.transition === 'none'
                   ? ''
                   : settings.transition === 'slide'
@@ -470,7 +480,7 @@ const GalleryLiveView: React.FC = () => {
             />
           ) : current.kind === 'audio' ? (
             <>
-              <img src={guestbookMemoryPoster(current.caption || '♫',current.uploader_name)} alt={current.caption || current.uploader_name || ''} className="absolute max-w-full max-h-full object-contain" />
+              <img src={guestbookMemoryPoster(current.caption || '♫',current.uploader_name)} alt={current.caption || current.uploader_name || ''} className="absolute inset-0 w-full h-full object-contain" />
               <audio ref={audioRef} key={current.id} src={current.signed_url} autoPlay controls onEnded={advance} onError={advance} className="absolute bottom-28 left-[10%] w-[80%] z-30" />
             </>
           ) : (
@@ -483,7 +493,7 @@ const GalleryLiveView: React.FC = () => {
               muted
               onEnded={advance}
               onError={advance}
-              className={`absolute max-w-full max-h-full object-contain ${
+              className={`absolute inset-0 w-full h-full object-contain ${
                 settings.transition === 'none'
                   ? ''
                   : settings.transition === 'slide'
@@ -495,17 +505,18 @@ const GalleryLiveView: React.FC = () => {
         )}
       </div>
 
+      {isSlideshow && headerTitle && <div data-live-slideshow-event-name className="absolute bottom-14 sm:bottom-4 inset-x-4 z-30 text-center text-white text-xl md:text-2xl font-semibold drop-shadow pointer-events-none"><span className="inline-block rounded-full bg-black/60 px-4 py-1">{headerTitle}</span></div>}
       {/* Caption / uploader / controls */}
       {(current && (current.caption || current.uploader_name)) || items.length > 0 ? (
-        <div className="absolute bottom-0 left-0 right-0 z-20 px-8 pt-16 pb-7 bg-gradient-to-t from-black/80 via-black/35 to-transparent flex items-end justify-between gap-4">
+        <div className={`absolute bottom-0 left-0 right-0 z-20 px-8 pt-16 pb-7 flex items-end justify-between gap-4 ${isSlideshow || current?.source_category==='guestbook_text' ? '' : 'bg-gradient-to-t from-black/80 via-black/35 to-transparent'}`}>
           <div className={`pointer-events-none min-w-0 ${isSlideshow ? 'ml-auto text-right pl-56' : ''}`}>
-            {settings.show_caption && current?.caption && (
-              <div className="text-white text-lg md:text-2xl font-light drop-shadow-lg">
+            {settings.show_caption && current?.source_category !== 'guestbook_text' && current?.caption && (
+              <div className="text-white text-lg md:text-2xl font-light drop-shadow-lg inline-block rounded bg-black/60 px-3 py-1">
                 {current.caption}
               </div>
             )}
-            {settings.show_caption && (uploaderLabel || current?.uploaded_at) && (
-              <div className="text-white/75 text-sm md:text-lg mt-1 font-light tracking-wide">
+            {settings.show_caption && current?.source_category !== 'guestbook_text' && (uploaderLabel || current?.uploaded_at) && (
+              <div className="text-white/75 text-sm md:text-lg mt-1 font-light tracking-wide rounded bg-black/60 px-3 py-1 w-fit ml-auto">
                 {uploaderLabel}
                 {uploaderLabel && current?.uploaded_at ? ' · ' : ''}
                 {current?.uploaded_at

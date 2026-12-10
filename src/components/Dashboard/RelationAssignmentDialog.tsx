@@ -141,7 +141,7 @@ export const RelationAssignmentDialog: React.FC<RelationAssignmentDialogProps> =
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) resetAndClose(); }}>
-      <DialogContent className="sm:max-w-md rounded-2xl border-2 border-primary/30 top-[8%] translate-y-0 [&>button]:w-10 [&>button]:h-10 [&>button]:flex [&>button]:items-center [&>button]:justify-center [&>button>svg]:!w-7 [&>button>svg]:!h-7">
+      <DialogContent className="ww-guest-relation-dialog sm:max-w-md rounded-2xl border-2 border-primary/30 top-[8%] translate-y-0 [&>button]:w-10 [&>button]:h-10 [&>button]:flex [&>button]:items-center [&>button]:justify-center [&>button>svg]:!w-7 [&>button>svg]:!h-7">
         <DialogHeader className="space-y-3">
           <div className="flex items-center justify-start gap-4">
             <DialogTitle className="text-lg font-semibold text-primary flex items-center gap-2">

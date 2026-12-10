@@ -112,9 +112,9 @@ describe('Digital Photo Booth premium appearance', () => {
     expect(screen.getByText('Background Colour').parentElement?.parentElement).toHaveClass(managementStyles.galleryViewInsetPanel);
     expect(screen.getByText('Custom Footer Text').parentElement).toHaveClass(managementStyles.galleryViewInsetPanel);
     expect(screen.getByRole('heading', { name: 'Photo Booth Customisation' })).toBeInTheDocument();
-    expect(screen.getByText('2. Take four photos')).toBeInTheDocument();
-    expect(screen.getByText('The on-screen countdown guides guests through four photo captures.')).toBeInTheDocument();
-    expect(screen.getByText('The completed photo strip and four individual photos appear below for review, approval and download.')).toBeInTheDocument();
+    expect(screen.getByText('3. Capture four poses')).toBeInTheDocument();
+    expect(screen.getByText('Start the four-photo strip and follow the on-screen countdown. Each pose becomes part of your finished strip.')).toBeInTheDocument();
+    expect(screen.getByText('Review the result or retake it, then choose Download and Save. The finished strip and original photos are saved to your event gallery.')).toBeInTheDocument();
     expect(screen.getByText(/Choose one background for the complete 1200 × 1800 print/)).toBeInTheDocument();
 
     expect(screen.queryByRole('heading',{name:/Digital Photo Booth Captures/})).not.toBeInTheDocument();

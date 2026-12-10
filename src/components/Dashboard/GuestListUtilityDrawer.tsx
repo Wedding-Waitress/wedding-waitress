@@ -58,7 +58,7 @@ export const GuestListUtilityDrawer: React.FC<GuestListUtilityDrawerProps> = ({
             <SheetTitle>Guest Live View</SheetTitle>
             <SheetDescription>Privacy and visibility controls for this event.</SheetDescription>
           </SheetHeader>
-          <div className={`${styles.protectionPanel} mt-4 rounded-xl p-4`}>
+          <div data-dashboard-inner-surface className={`${styles.protectionPanel} mt-4 rounded-xl p-4`}>
             <div className="flex items-start gap-3 min-w-0">
               <div className="bg-primary/10 text-primary rounded-full p-2.5 shrink-0">
                 <ShieldCheck size={21} strokeWidth={1.8} aria-hidden="true" />

@@ -23,6 +23,7 @@ import { Guest } from '@/hooks/useGuests';
 import { registerCache, registerEventCache } from '@/lib/cacheRegistry';
 import { isHeadTableMoveActive } from '@/lib/headTableMovePersistence';
 import { isTableSeatingBusy, saveTableSeating } from '@/lib/tableSeatingPersistence';
+import type { HeadMovePlan } from '@/lib/headTableMoves';
 
 interface RealtimeGuestUpdate {
   guestId: string;
@@ -58,6 +59,7 @@ export const useRealtimeGuests = (eventId: string | null): UseRealtimeGuestsRetu
   const refetchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   // Flag to prevent realtime updates from interfering with active drag operations
   const isOperationInProgress = useRef(false);
+  const operationEventRef = useRef<string | null>(null);
   // Stable ref for fetch function to avoid subscription churn
   const fetchGuestsRef = useRef<() => Promise<void>>(async () => {});
   const currentEventRef = useRef(eventId); currentEventRef.current = eventId;
@@ -70,6 +72,7 @@ export const useRealtimeGuests = (eventId: string | null): UseRealtimeGuestsRetu
 
   // Fetch guests from database
   const fetchGuests = useCallback(async () => {
+    if (isOperationInProgress.current && operationEventRef.current === eventId) return;
     const version=++fetchVersionRef.current;
     if (!eventId) {
       setGuests([]);
@@ -124,35 +127,54 @@ export const useRealtimeGuests = (eventId: string | null): UseRealtimeGuestsRetu
     }, 1000);
   }, []);
 
+  // Preview only validated seating fields, retaining names and other guest edits.
+  const showSeatingPlan = useCallback((plan: HeadMovePlan, stage: 'before' | 'after') => {
+    if (currentEventRef.current !== plan.eventId) return;
+    ++fetchVersionRef.current; // Ignore reads begun before this provisional move.
+    if (refetchTimeoutRef.current) clearTimeout(refetchTimeoutRef.current);
+    const changes = new Map(plan.guests.map(change => [change[stage].id, change[stage]]));
+    setGuests(current => currentEventRef.current !== plan.eventId ? current : current.map(guest => {
+      const change = changes.get(guest.id);
+      return change ? { ...guest, table_id: change.table_id, table_no: change.table_no,
+        seat_no: change.seat_no, assigned: change.assigned } : guest;
+    }));
+  }, []);
+
   // Save against fresh event data. The shared queue and checked recovery keep
   // rapid drags, reorders and missing-seat repairs from overlapping writes.
   const reorderGuestsWithSeats = useCallback(async (tableId:string,orderedGuestIds:string[]):Promise<boolean> => {
     if(!eventId||!tableId||!orderedGuestIds.length)return false;
     const isCurrent=()=>currentEventRef.current===eventId;
     isOperationInProgress.current=true;
+    operationEventRef.current=eventId;
+    let preview: HeadMovePlan | undefined;
     try{
-      const changed=await saveTableSeating(eventId,{tableId,orderedGuestIds},isCurrent);
+      const changed=await saveTableSeating(eventId,{tableId,orderedGuestIds},isCurrent,plan=>{preview=plan;showSeatingPlan(plan,'after');});
       if(changed&&isCurrent())toast({title:'Guests reordered',description:'Seat numbers updated successfully'});
       return changed;
     }catch(error){
+      if(preview)showSeatingPlan(preview,'before');
       if(isCurrent())toast({title:'Unable to rearrange guests',description:error instanceof Error?error.message:(error as any)?.message||'The seating could not be saved. Refresh and try again.',variant:'destructive'});
       return false;
     }finally{isOperationInProgress.current=false;if(isCurrent())await fetchGuests();}
-  },[eventId,fetchGuests,toast]);
+  },[eventId,fetchGuests,toast,showSeatingPlan]);
 
   const moveGuest = useCallback(async (update:RealtimeGuestUpdate):Promise<boolean> => {
     if(!eventId)return false;
     const isCurrent=()=>currentEventRef.current===eventId;
     isOperationInProgress.current=true;
+    operationEventRef.current=eventId;
+    let preview: HeadMovePlan | undefined;
     try{
-      const changed=await saveTableSeating(eventId,{guestId:update.guestId,sourceTableId:update.sourceTableId,destTableId:update.destTableId,insertAtIndex:update.insertAtIndex},isCurrent);
+      const changed=await saveTableSeating(eventId,{guestId:update.guestId,sourceTableId:update.sourceTableId,destTableId:update.destTableId,insertAtIndex:update.insertAtIndex},isCurrent,plan=>{preview=plan;showSeatingPlan(plan,'after');});
       if(changed&&isCurrent())toast({title:'Guest moved successfully',description:update.destTableId?'Table and seat assignments saved.':update.guestName+' is now unassigned.'});
       return changed;
     }catch(error){
+      if(preview)showSeatingPlan(preview,'before');
       if(isCurrent())toast({title:'Unable to move guest',description:error instanceof Error?error.message:(error as any)?.message||'The move could not be saved. Refresh and try again.',variant:'destructive'});
       return false;
     }finally{isOperationInProgress.current=false;if(isCurrent())await fetchGuests();}
-  },[eventId,fetchGuests,toast]);
+  },[eventId,fetchGuests,toast,showSeatingPlan]);
 
   // Add guest with optimistic update
   const addGuest = useCallback(async (guestData: Omit<Guest, 'id' | 'created_at'>): Promise<boolean> => {

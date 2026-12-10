@@ -14,6 +14,7 @@ import {
 } from '@/lib/galleryAlbumOptions';
 import { useToast } from '@/hooks/use-toast';
 import { MediaThumb } from './MediaThumb';
+import {GuestbookMessageCardPreview} from './GuestbookMessageCardPreview';
 import { GalleryLightbox } from './GalleryLightbox';
 import { downloadSignedUrl, filenameFor } from './galleryFile';
 import managementStyles from './photoVideoSharingManagement.module.css';
@@ -25,6 +26,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+
+const uploadDateFormat = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const uploadTimeFormat = new Intl.DateTimeFormat('en-AU', { hour: 'numeric', minute: '2-digit', hour12: true });
 
 type Filter = 'all' | 'approved' | 'hidden';
 type MediaTypeFilter = 'all' | 'photos' | 'videos' | 'photo-booth';
@@ -60,6 +64,9 @@ export const GalleryGrid: React.FC<{
    * (Photo & Video Sharing workspace). Actions move to selection mode only.
    */
   hideCardActions?: boolean;
+  /** Owner sharing manager: clean uploader-only photo cards. */
+  streamlinedCards?: boolean;
+  eventDate?: string | null;
   /** Sharing manager: omit redundant status shortcuts while always showing all statuses. */
   hideStatusShortcuts?: boolean;
   /** Sharing manager: omit repeated approved overlays; meaningful hidden badges remain. */
@@ -76,7 +83,7 @@ export const GalleryGrid: React.FC<{
   /** Owner-support mode: local browsing only; no moderation, sharing or deletion. */
   readOnly?: boolean;
   readOnlyMediaRenderer?: (item: GalleryItem, photoFit: 'cover' | 'contain') => React.ReactNode;
-}> = ({ items: itemsProp, onDelete, onDeleteMany, onSetModeration, onSetAlbum, onBulkSetAlbum, title, description, emptyText, dark, appearance = 'default', eventName, hideCardActions, hideStatusShortcuts = false, hideApprovedBadges = false, boothSetOrder, headerRight, toolbarRight, hideAlbumFeature, readOnly = false, canDelete = false, readOnlyMediaRenderer }) => {
+}> = ({ items: itemsProp, onDelete, onDeleteMany, onSetModeration, onSetAlbum, onBulkSetAlbum, title, description, emptyText, dark, appearance = 'default', eventName, eventDate, hideCardActions, streamlinedCards = false, hideStatusShortcuts = false, hideApprovedBadges = false, boothSetOrder, headerRight, toolbarRight, hideAlbumFeature, readOnly = false, canDelete = false, readOnlyMediaRenderer }) => {
   // Defence in depth: private Guestbook content is never rendered in a gallery grid.
   const items = React.useMemo(() => publicGalleryItems(itemsProp), [itemsProp]);
   const [lightboxId, setLightboxId] = useState<string | null>(null);
@@ -141,7 +148,7 @@ export const GalleryGrid: React.FC<{
   // Lightbox navigates approved items only (never hidden/unapproved).
   const lightboxItems = useMemo(
     () => filtered.filter(i => i.moderation_status === 'approved' && !!i.signed_url),
-    [filtered]
+    [filtered, streamlinedCards]
   );
   const lightboxIndex = useMemo(
     () => (lightboxId ? lightboxItems.findIndex(i => i.id === lightboxId) : -1),
@@ -166,6 +173,7 @@ export const GalleryGrid: React.FC<{
   const exitSelectMode = () => { setSelectMode(false); setSelected(new Set()); };
 
   const toggleOne = (id: string) => {
+    if (streamlinedCards && items.some(item => item.id === id && categoryOf(item) === 'guestbook_text')) return;
     setSelected(prev => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id); else next.add(id);
@@ -173,7 +181,7 @@ export const GalleryGrid: React.FC<{
     });
   };
 
-  const visibleIds = useMemo(() => filtered.map(i => i.id), [filtered]);
+  const visibleIds = useMemo(() => filtered.filter(i => !(streamlinedCards && categoryOf(i) === 'guestbook_text')).map(i => i.id), [filtered, streamlinedCards]);
   const allVisibleSelected = visibleIds.length > 0 && visibleIds.every(id => selected.has(id));
 
   const selectAllVisible = () => {
@@ -404,12 +412,13 @@ export const GalleryGrid: React.FC<{
 
   return (
     <div
+      data-streamlined-gallery={streamlinedCards || undefined}
       data-appearance={isEspressoGallery ? 'espresso-glass' : undefined}
       className={`p-4 sm:p-5 overflow-hidden rounded-2xl border ${isEspressoGallery ? managementStyles.galleryPanel : dark ? 'bg-black border-white/15' : 'bg-white border-border'}`}
     >
       <div className="flex items-start justify-between gap-3 flex-wrap mb-4">
         <div className="min-w-0">
-          <h2 className={`text-xl font-bold flex items-center gap-2 ${isEspressoGallery ? managementStyles.galleryViewHeading : ''}`} style={isEspressoGallery ? undefined : { color: dark ? '#FFFFFF' : '#000000' }}><Images className={`h-5 w-5 text-[#967A59] shrink-0 ${isEspressoGallery ? managementStyles.galleryWarmIcon : ''}`} /> {title || 'Guest Uploads'} ({items.length})</h2>
+          <h2 className={`text-xl font-bold flex items-center gap-2 ${isEspressoGallery ? managementStyles.galleryViewHeading : ''}`} style={isEspressoGallery ? undefined : { color: dark ? '#FFFFFF' : '#000000' }}><Images className={`h-5 w-5 text-[#967A59] shrink-0 ${isEspressoGallery ? managementStyles.galleryWarmIcon : ''}`} /> {title || 'Guest Uploads'} ({items.length}{streamlinedCards ? ' - uploads' : ''})</h2>
           <p className={`text-sm mt-1 break-words ${isEspressoGallery ? managementStyles.gallerySecondaryText : ''}`} style={{ color: dark ? 'rgba(255,255,255,0.85)' : '#1a1a1a' }}>{description || 'Review, organise, approve, hide and download guest photos, videos and messages.'}</p>
         </div>
         {headerRight && (
@@ -440,7 +449,7 @@ export const GalleryGrid: React.FC<{
             </button>
           )}
         </div>
-        <FilterBtn value="all" label="All Statuses" count={counts.all} />
+        {!streamlinedCards && <FilterBtn value="all" label="All Statuses" count={counts.all} />}
         {!hideStatusShortcuts && <FilterBtn value="approved" label="Approved" count={counts.approved} />}
         {!hideStatusShortcuts && <FilterBtn value="hidden" label="Hidden" count={counts.hidden} />}
         <Select value={mediaType} onValueChange={(v) => setMediaType(v as MediaTypeFilter)}>
@@ -525,6 +534,7 @@ export const GalleryGrid: React.FC<{
             </span>
           </div>
           <div className="flex gap-2 flex-wrap">
+            {!streamlinedCards && <>
             <Button
               className={`lv-premium-shade ${isEspressoGallery ? managementStyles.galleryControl : ''}`}
               variant="outline"
@@ -543,6 +553,7 @@ export const GalleryGrid: React.FC<{
             >
               <EyeOff className="h-4 w-4 mr-1 text-amber-600" /> Hide
             </Button>
+            </>}
             {showAlbumControls && (
               <Select
                 disabled={bulkBusy || visibleSelectedCount === 0}
@@ -603,10 +614,16 @@ export const GalleryGrid: React.FC<{
           }
         >
           {filtered.map(it => {
+            const isWrittenMemory = streamlinedCards && categoryOf(it) === 'guestbook_text';
             const isHidden = it.moderation_status === 'hidden';
             const isSelected = selected.has(it.id);
             const isCompletedPhotoBoothStrip = Boolean(boothSetOrder && it.kind === 'photo' && it.is_photo_booth_strip);
             const uploaderLabel = it.uploader_name || 'Anonymous guest';
+            const uploadedDate = it.uploaded_at ? new Date(it.uploaded_at) : null;
+            const uploadStamp = uploadedDate && !Number.isNaN(uploadedDate.getTime()) ? {
+              date: uploadDateFormat.format(uploadedDate).replaceAll('/', '-'),
+              time: uploadTimeFormat.format(uploadedDate).replace(':', '.').replace(/\s/g, '').toLowerCase(),
+            } : null;
             const footerMessages = Array.from(new Set(
               [it.caption, it.guestbook_message]
                 .filter((message): message is string => typeof message === 'string' && message.trim().length > 0)
@@ -615,6 +632,7 @@ export const GalleryGrid: React.FC<{
             return (
               <div
                 key={it.id}
+                style={streamlinedCards ? { contentVisibility: 'auto', containIntrinsicSize: 'auto 300px' } : undefined}
                 data-photo-booth-capture={boothSetOrder ? (isCompletedPhotoBoothStrip ? 'strip' : 'individual') : undefined}
                 className={`relative group overflow-hidden bg-white flex flex-col ${isEspressoGallery ? managementStyles.galleryMediaTile : ''} ${
                   boothSetOrder
@@ -629,16 +647,18 @@ export const GalleryGrid: React.FC<{
                 <div className={`relative w-full overflow-hidden ${boothSetOrder ? managementStyles.boothCapturePreview : 'aspect-square'}`}>
                   {readOnly && readOnlyMediaRenderer ? readOnlyMediaRenderer(it,isCompletedPhotoBoothStrip ? 'contain' : 'cover') : <MediaThumb
                     item={it}
+                    previewContent={isWrittenMemory ? <GuestbookMessageCardPreview message={{name:it.uploader_name,message:it.guestbook_message || it.caption || '',at:it.uploaded_at}} event={{name:eventName,date:eventDate}} firstPageOnly className="absolute inset-0 bg-[#faf7f0]" imageClassName="absolute inset-0 w-full h-full object-contain" /> : undefined}
                     photoFit={isCompletedPhotoBoothStrip ? 'contain' : 'cover'}
                     appearance={isEspressoGallery ? 'espresso-glass' : 'default'}
                     onOpen={() => {
-                      if (selectMode) { toggleOne(it.id); return; }
+                      if (selectMode && !isWrittenMemory) { toggleOne(it.id); return; }
                       if (it.signed_url) setLightboxId(it.id);
                     }}
                   />}
 
-                  {selectMode && (
+                  {selectMode && !isWrittenMemory && (
                     <button
+                      data-gallery-selection-overlay
                       type="button"
                       onClick={(e) => { e.stopPropagation(); toggleOne(it.id); }}
                       className="absolute inset-0 z-20 flex items-start justify-start p-1.5 bg-black/0 hover:bg-black/10 transition-colors"
@@ -709,14 +729,18 @@ export const GalleryGrid: React.FC<{
                       <div className={managementStyles.galleryMediaFooterName} title={uploaderLabel}>
                         {uploaderLabel}
                       </div>
-                      <span
+                      {streamlinedCards && uploadStamp && <time data-gallery-upload-timestamp dateTime={it.uploaded_at!}>
+                        <span>{uploadStamp.date}</span>
+                        <span>{uploadStamp.time}</span>
+                      </time>}
+                      {!streamlinedCards && <span
                         className={managementStyles.galleryGuestHearts}
                         aria-label={`${it.like_count ?? 0} guest likes`}
                         title="Guest likes"
                       >
                         <span aria-hidden="true">❤️</span>
                         <span>{it.like_count ?? 0}</span>
-                      </span>
+                      </span>}
                       {showAlbumControls && (
                         <Select
                           disabled={readOnly}
@@ -737,7 +761,7 @@ export const GalleryGrid: React.FC<{
                         </Select>
                       )}
                     </div>
-                    {!boothSetOrder && footerMessages.map(message => (
+                    {!streamlinedCards && !boothSetOrder && footerMessages.map(message => (
                       <div className={managementStyles.galleryMediaFooterMessage} key={message} title={message}>{message}</div>
                     ))}
                   </div>
@@ -761,6 +785,7 @@ export const GalleryGrid: React.FC<{
         <GalleryLightbox
           items={lightboxItems}
           eventName={eventName}
+          eventDate={eventDate}
           index={lightboxIndex}
           onIndexChange={(i) => setLightboxId(lightboxItems[i]?.id ?? null)}
           onClose={() => setLightboxId(null)}

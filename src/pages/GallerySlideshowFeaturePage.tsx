@@ -61,14 +61,17 @@ export const GallerySlideshowFeaturePage: React.FC<Partial<PhotoVideoWorkspaceSe
         title="Live Slideshow"
         description="Display shared photos, videos and guestbook memories in a continuously updating slideshow."
         eventName={(selectedEvent as any)?.name}
+        eventDate={selectedEvent?.date}
         selectionStatus={selectionStatus}
         enabled={!!meta?.slideshow_enabled}
         toggleDisabled={saving || !meta}
         onToggle={handleToggle}
         onBack={goBack}
         disabledNotice="This feature is currently turned off. You can still configure and preview the slideshow."
+        centerHeaderAction
         headerAction={
           <Button
+            data-slideshow-primary-launch
             variant="outline"
             className={`lv-premium-shade text-white border ${managementStyles.glassAction} ${managementStyles.workspaceHeaderAction}`}
             disabled={!liveUrl}
@@ -88,6 +91,7 @@ export const GallerySlideshowFeaturePage: React.FC<Partial<PhotoVideoWorkspaceSe
         ) : (
           <div className={`space-y-6 sm:space-y-8 ${managementStyles.slideshowWorkspace}`} data-appearance="espresso-glass">
             <GallerySlideshowSettingsCard
+              key={meta.gallery_id}
               automaticInclusion
               meta={meta}
               value={effective}
@@ -96,7 +100,7 @@ export const GallerySlideshowFeaturePage: React.FC<Partial<PhotoVideoWorkspaceSe
               appearance="espresso-glass"
             />
 
-            <GallerySlideshowPreviewCard onExit={goBack} eventName={selectedEvent?.name} items={[...items, ...writtenMemories]} settings={effective} loading={loading && items.length === 0} appearance="espresso-glass" />
+            <GallerySlideshowPreviewCard onExit={goBack} eventName={selectedEvent?.name} eventDate={selectedEvent?.date} items={[...items, ...writtenMemories]} settings={effective} loading={loading && items.length === 0} appearance="espresso-glass" />
           </div>
         )}
       </FeatureWorkspaceLayout>

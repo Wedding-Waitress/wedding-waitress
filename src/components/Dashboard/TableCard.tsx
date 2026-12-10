@@ -1,4 +1,5 @@
 import { tableLabelValue } from '@/lib/tableDisplayName';
+import { resolveHeadParticipantGuests } from '@/lib/headTable';
 /**
  * ⚠️ PRODUCTION-READY — LOCKED FOR PRODUCTION ⚠️
  * 
@@ -17,6 +18,7 @@ import { tableLabelValue } from '@/lib/tableDisplayName';
  */
 
 import React, { useState } from 'react';
+import { useDroppable } from '@dnd-kit/core';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/enhanced-button";
 import { Progress } from "@/components/ui/progress";
@@ -38,12 +40,10 @@ import {
 } from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Pencil, Trash2, Users, CircleCheck, AlertTriangle, Crown } from "lucide-react";
+import { Pencil, Trash2, Users, CircleCheck, AlertTriangle } from "lucide-react";
 import { TableWithGuestCount } from '@/hooks/useTables';
 import { Guest } from '@/hooks/useGuests';
 import { TableGuestList } from './Tables/TableGuestList';
-import { HeadTableSeatingDialog } from './Tables/HeadTableSeatingDialog';
-import type { HeadSeatEntry } from '@/lib/headTable';
 
 interface TableCardProps {
   /** Saved seating only; no drag targets or editing dialogs. */
@@ -56,7 +56,6 @@ interface TableCardProps {
   isOverTable?: string | null; // ID of table being hovered over during drag
   participant1?: string | null;
   participant2?: string | null;
-  onSaveHeadSeating: (tableId: string, order: HeadSeatEntry[]) => Promise<boolean>;
 }
 
 export const TableCard: React.FC<TableCardProps> = ({
@@ -69,17 +68,26 @@ export const TableCard: React.FC<TableCardProps> = ({
   isOverTable,
   participant1,
   participant2,
-  onSaveHeadSeating,
 }) => {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
-  const [showHeadSeating, setShowHeadSeating] = useState(false);
+  const { setNodeRef: setDropTarget } = useDroppable({
+    id: 'table-card-' + table.id,
+    disabled: readOnly,
+    data: { type: 'table', tableId: table.id },
+  });
   const isHeadTable = table.table_purpose === 'head';
-  const occupiedCount = isHeadTable ? table.head_seating_order.length : table.guest_count;
+
   
   // Filter guests for this table from the real-time guest list
   const guests = allGuests.filter(guest => guest.table_id === table.id);
+  const participants = isHeadTable ? resolveHeadParticipantGuests(table, allGuests, participant1, participant2) : {};
+  const reservedSeats = isHeadTable ? table.head_seating_order.filter(entry =>
+    entry.kind === 'participant' && !participants[entry.participant]
+  ).length : 0;
+  // Use the same guest snapshot as the chips, including validated pending moves.
+  const occupiedCount = guests.length + reservedSeats;
 
   // Sort guests: numbered seats first (numerically), then non-numbered (by display_order/creation order)
   const sortedGuests = [...guests].sort((a, b) => {
@@ -164,7 +172,7 @@ export const TableCard: React.FC<TableCardProps> = ({
 
   return (
     <>
-      <Card 
+      <Card ref={setDropTarget}
         className={`ww-box ww-table-card transition-all duration-300 flex flex-col min-h-fit ${
           occupiedCount > table.limit_seats
             ? 'border-4 border-destructive'
@@ -180,7 +188,7 @@ export const TableCard: React.FC<TableCardProps> = ({
           <div className="ww-table-name text-xl font-bold text-foreground mb-3 text-center">
             <div data-table-label="true">
               <div className="flex items-center justify-center gap-1">
-                {isHeadTable && <Crown size={12} aria-hidden="true" />}TABLE
+                {isHeadTable ? 'Head Table' : 'Table'}
               </div>
               <div>{tableLabelValue(table)}</div>
             </div>
@@ -337,7 +345,6 @@ export const TableCard: React.FC<TableCardProps> = ({
 
         {/* Actions - Fixed at bottom */}
         <div className="flex flex-wrap justify-center items-center gap-2 mt-4">
-          {isHeadTable && <Button data-table-head-arrange disabled={readOnly} onClick={() => { if (!readOnly) setShowHeadSeating(true); }} className="lv-premium-shade w-full rounded-full bg-[#967A59] hover:bg-[#7e664b] text-white min-h-7 h-auto whitespace-nowrap py-1 px-1 text-[10px] tracking-tight">Arrange Head Table Seating</Button>}
           <Button
             disabled={readOnly}
             onClick={() => { if (!readOnly) onEdit(table); }}
@@ -398,7 +405,6 @@ export const TableCard: React.FC<TableCardProps> = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>}
-      {isHeadTable && !readOnly && <HeadTableSeatingDialog open={showHeadSeating} onOpenChange={setShowHeadSeating} table={table} guests={allGuests} participant1={participant1} participant2={participant2} onSave={onSaveHeadSeating} />}
     </>
   );
 };

@@ -7,7 +7,7 @@ describe('authoritative planning workflow', () => {
       { id: 'my-events', label: 'My Events', number: 1, nextId: 'dashboard' },
       { id: 'dashboard', label: 'Event Budget Planner', number: 2, nextId: 'table-list' },
       { id: 'table-list', label: 'Tables', number: 3, nextId: 'guest-list' },
-      { id: 'guest-list', label: 'Guest List & RSVP', number: 4, nextId: 'qr-code' },
+      { id: 'guest-list', label: 'Guest List', number: 4, nextId: 'qr-code' },
     ]);
   });
 

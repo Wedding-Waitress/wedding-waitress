@@ -1,3 +1,4 @@
+import { scheduleIdleWork } from '@/lib/authenticatedRoutePreload';
 import { useDJMCRowTextSize } from '@/hooks/useDJMCRowTextSize';
 import { openPdfPrintFrame, type PdfPrintJob } from '@/lib/pdfPrint';
 import { Printer as ExportControlsPrinter } from 'lucide-react';
@@ -13,7 +14,7 @@ import { DJMCRowTextSize } from './DJMCRowTextSize';
  *
  * Last locked: 2026-02-19
  */
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import {
   Undo2, Music2, Mic2, Printer, Share2, FileDown, LoaderCircle,
   CalendarDays, HeartHandshake, PartyPopper, Clock3, MapPin,
@@ -28,7 +29,9 @@ import { useDJMCUndo } from '@/hooks/useDJMCUndo';
 import { useDJMCQuestionnaire } from '@/hooks/useDJMCQuestionnaire';
 import type { Event } from '@/hooks/useEvents';
 import theme from './DJMCQuestionnaireTheme.module.css';
-const DJMCShareModal = lazy(() => import('./DJMCShareModal').then(module => ({ default: module.DJMCShareModal })));
+const loadSharePanel = () => import('./DJMCShareModal').then(module => ({ default: module.DJMCShareModal }));
+const warmSharePanel = () => { void loadSharePanel().catch(() => {}); };
+const DJMCShareModal = lazy(loadSharePanel);
 interface DJMCQuestionnairePageProps {
   selectedEventId: string | null;
   onEventSelect: (eventId: string) => void;
@@ -68,6 +71,8 @@ const formatTimeDisplay = (time: string | null | undefined): string => {
 };
 
 export function DJMCQuestionnairePage({ selectedEventId, onEventSelect, events }: DJMCQuestionnairePageProps) {
+  // Fetch code during idle/intent only; no sharing token or request is created.
+  useEffect(() => selectedEventId ? scheduleIdleWork(warmSharePanel) : undefined, [selectedEventId]);
   const { toast } = useToast();
   const { rowTextSize, setRowTextSize, loading: rowTextSizeLoading } = useDJMCRowTextSize(selectedEventId);
   const [showShareModal, setShowShareModal] = useState(false);
@@ -234,6 +239,8 @@ export function DJMCQuestionnairePage({ selectedEventId, onEventSelect, events }
                 <div className="flex items-center gap-3 flex-wrap max-lg:gap-2 max-sm:flex-col max-sm:items-stretch">
                   <button
                     disabled={exportBlocked}
+                    onPointerEnter={warmSharePanel}
+                    onFocus={warmSharePanel}
                     onClick={() => {if(!exportBlocked)setShowShareModal(true);}}
                     className={`${theme.primaryAction} ${theme.exportButton} inline-flex items-center gap-1.5 h-10 px-4 text-sm font-semibold rounded-full transition-colors max-sm:h-10 max-sm:w-full max-sm:justify-center max-sm:text-sm`}
                   >

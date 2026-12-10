@@ -34,6 +34,7 @@ export const GalleryTextGuestbookFeaturePage: React.FC<Partial<PhotoVideoWorkspa
         title="Digital Guestbook"
         description="Read and manage written, audio and video messages and well wishes from your guests."
         eventName={(selectedEvent as any)?.name}
+        eventDate={selectedEvent?.date}
         selectionStatus={selectionStatus}
         enabled
         hideAvailabilityControl
@@ -51,12 +52,14 @@ export const GalleryTextGuestbookFeaturePage: React.FC<Partial<PhotoVideoWorkspa
         ) : (
           <div className="space-y-6 sm:space-y-8">
             <div
-              className="grid grid-cols-1 gap-6 items-stretch md:grid-cols-[minmax(0,9fr)_minmax(0,11fr)]"
+              className="grid grid-cols-1 gap-6 items-stretch md:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]"
               data-guestbook-upper-grid
             >
-              <GalleryTextGuestbookStepsCard appearance="espresso-glass" />
               <GalleryTextGuestbookAccessCard meta={meta} appearance="espresso-glass" />
+              <GalleryTextGuestbookStepsCard appearance="espresso-glass" />
             </div>
+
+          <GalleryGuestbookMessagesCard streamlinedToolbar eventId={selectedEventId} items={items} eventName={selectedEvent?.name} eventDate={selectedEvent?.date} loading={loading} error={error} onSetItemModeration={setModeration} onRefreshRecordings={refreshRecordings} appearance="espresso-glass" />
 
 
 

@@ -1,7 +1,7 @@
 import {act,renderHook,waitFor} from '@testing-library/react';
 import {beforeEach,expect,it,vi} from 'vitest';
-const backend=vi.hoisted(()=>({rpc:vi.fn()}));
-vi.mock('@/integrations/supabase/client',()=>({supabase:{rpc:backend.rpc,channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:vi.fn(),storage:{from:()=>({createSignedUrls:vi.fn().mockResolvedValue({data:[{signedUrl:'https://example.com/a.jpg'}],error:null})})}}}));
+const backend=vi.hoisted(()=>({rpc:vi.fn(),sign:vi.fn().mockResolvedValue({data:[{signedUrl:'https://example.com/a.jpg'}],error:null})}));
+vi.mock('@/integrations/supabase/client',()=>({supabase:{rpc:backend.rpc,channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:vi.fn(),storage:{from:()=>({createSignedUrls:backend.sign})}}}));
 import {useEventMediaGallery} from './useEventMediaGallery';
 import {clearAllCaches} from '@/lib/cacheRegistry';
 const deferred=()=>{let resolve:any;const promise=new Promise<any>(r=>resolve=r);return{promise,resolve}};
@@ -57,4 +57,20 @@ it('saves all Guestbook message modes atomically and restores the exact prior st
  backend.rpc.mockRejectedValue(new Error('Connection failed'));
  await act(async()=>{await expect(view.result.current.setGuestbookEnabled(true)).rejects.toThrow('Connection failed')});
  expect(view.result.current.meta?.guestbook_text_enabled).toBe(false);expect(view.result.current.meta?.voice_guestbook_enabled).toBe(false);
+});
+
+it('reuses secure image URLs on refresh and renews before expiry',async()=>{
+ backend.sign.mockClear();
+ backend.rpc.mockImplementation(async(name:string,args:any)=>({data:name==='get_event_media_gallery_host'?[row(args._event_id)]:[{id:'photo',storage_path:'a.jpg',kind:'photo',moderation_status:'approved',source_category:'guest_upload'}],error:null}));
+ const view=renderHook(()=>useEventMediaGallery('cached-photos'));
+ await waitFor(()=>expect(view.result.current.items).toHaveLength(1));
+ expect(backend.sign).toHaveBeenCalledTimes(1);
+ await act(async()=>view.result.current.refreshRecordings());
+ expect(backend.sign).toHaveBeenCalledTimes(1);
+ const clock=vi.spyOn(Date,'now').mockReturnValue(Date.now()+56*60*1000);
+ try {await act(async()=>view.result.current.refreshRecordings());expect(backend.sign).toHaveBeenCalledTimes(2)} finally {clock.mockRestore();view.unmount()}
+ clearAllCaches();
+ const next=renderHook(()=>useEventMediaGallery('cached-photos'));
+ await waitFor(()=>expect(next.result.current.items).toHaveLength(1));
+ expect(backend.sign).toHaveBeenCalledTimes(3);next.unmount();
 });

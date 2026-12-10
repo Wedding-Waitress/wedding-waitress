@@ -541,7 +541,7 @@ export const InvitationCardCustomizer: React.FC<InvitationCardCustomizerProps> =
                 </div>
 
                 {textZones.length === 0 && (
-                  <div className="text-center py-8 text-muted-foreground border-2 border-dashed rounded-lg px-4">
+                  <div data-designer-empty-zones className="text-center py-8 text-muted-foreground border-2 border-dashed rounded-lg px-4">
                     <Layers className="h-8 w-8 mx-auto mb-2" />
                     <p className="text-sm font-medium">No text zones added yet</p>
                     <p className="text-xs mt-1">{textZonesEmptyMessage}</p>

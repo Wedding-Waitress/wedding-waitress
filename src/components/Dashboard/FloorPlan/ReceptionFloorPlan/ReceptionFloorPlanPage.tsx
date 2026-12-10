@@ -145,16 +145,16 @@ export const ReceptionFloorPlanPage = ({
         data-floor-plan-export-controls="true"
         data-reception-export-controls="true"
       >
-        <div className={`${styles.setupCardHeading} whitespace-nowrap`}>
+        <div data-floor-export-heading className={`${styles.setupCardHeading} whitespace-nowrap`}>
 
           <span data-export-controls-heading><ExportControlsPrinter size={16} strokeWidth={2} aria-hidden="true" />Export Controls</span>
         </div>
         <span id="reception-floor-plan-export-description" className="sr-only">
           Download your reception floor plan PDF.
         </span>
-        <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto">
-          <button type="button" className={headerStyles.exportButton+" inline-flex items-center gap-1.5 rounded-full px-3 h-7 text-xs"} onClick={()=>setShareOpen(true)}><Share2 className="w-4 h-4"/>Share</button>
-          <button type="button" className={headerStyles.exportButton+" inline-flex items-center justify-center gap-1.5 rounded-full px-3 h-7 text-xs disabled:opacity-50"} disabled={!!exporting || printing || loading} onClick={handlePrint} aria-label="Print reception floor plan">{printing ? <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.8} aria-hidden="true"/> : <Printer className="w-4 h-4" strokeWidth={1.8} aria-hidden="true"/>}Print</button>
+        <div data-floor-export-actions className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto">
+          <button type="button" className={headerStyles.exportButton+" inline-flex items-center gap-1.5 rounded-full px-3 h-7 text-xs"} onClick={()=>setShareOpen(true)}><Share2 className="w-4 h-4"/>Share Floor Plan</button>
+          <button type="button" className={headerStyles.exportButton+" inline-flex items-center justify-center gap-1.5 rounded-full px-3 h-7 text-xs disabled:opacity-50"} disabled={!!exporting || printing || loading} onClick={handlePrint} aria-label="Print reception floor plan">{printing ? <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.8} aria-hidden="true"/> : <Printer className="w-4 h-4" strokeWidth={1.8} aria-hidden="true"/>}Print Floor Plan</button>
           <button
             type="button"
             onClick={() => handleExport('a4')}
@@ -195,7 +195,7 @@ export const ReceptionFloorPlanPage = ({
 
               <div className={styles.setupGrid} data-reception-setup-grid="true">
                 <section className={styles.setupCard} data-reception-setup-card="venue-templates" data-reception-panel="true">
-                  <div className={styles.setupCardHeading}>
+                  <div data-reception-plain-heading className={styles.setupCardHeading}>
                     <Building2 className="h-4 w-4 text-primary" aria-hidden="true" />
                     <h3>Venue Templates</h3>
                   </div>

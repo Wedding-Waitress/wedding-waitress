@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { LARGE_HEADING_MARKER, updateLargeHeadings } from './largeHeadingTypography';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { LARGE_HEADING_MARKER, updateLargeHeadings, startLargeHeadingTypography } from './largeHeadingTypography';
 
 describe('large interface heading opt-in', () => {
   beforeEach(() => { document.body.innerHTML = '<div id="root"></div>'; });
@@ -71,4 +71,36 @@ describe('large interface heading opt-in', () => {
     updateLargeHeadings(document.getElementById('timer')!);
     expect(category('timer')).toBeNull();
   });
+});
+
+ it('ignores scroll locking but still observes heading font updates', async () => {
+   document.body.setAttribute('data-ww-dashboard-stage-two', 'true');
+   document.body.innerHTML = '<div id="root"><h3 style="font-size:14px">Small title</h3></div>';
+   const stop = startLargeHeadingTypography();
+   const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+   await frame(); await frame();
+   const computed = vi.spyOn(window, 'getComputedStyle');
+   document.body.style.pointerEvents = 'none';
+   document.body.style.setProperty('--removed-body-scroll-bar-size', '15px');
+   await frame(); await frame();
+   expect(computed).not.toHaveBeenCalled();
+   const heading = document.querySelector('h3')!;
+   heading.style.fontSize = '24px';
+   await frame(); await frame();
+   expect(heading).toHaveAttribute(LARGE_HEADING_MARKER, 'main');
+   computed.mockRestore(); stop(); document.body.removeAttribute('style'); document.body.removeAttribute('data-ww-dashboard-stage-two');
+ });
+
+
+it('measures dirty sibling headings before painting either marker', () => {
+  document.body.innerHTML = '<div id="root"><h2 id="unchanged" style="font-size:24px">Existing</h2><section id="left"><h2 id="a" style="font-size:24px">Left</h2></section><section id="right"><h2 id="b" style="font-size:24px">Right</h2></section></div>';
+  const log:string[] = [], originalRead=window.getComputedStyle.bind(window), originalSet=Element.prototype.setAttribute;
+  const read=vi.spyOn(window,'getComputedStyle').mockImplementation((element,pseudo)=>{log.push('read:'+element.id);return originalRead(element,pseudo);});
+  const write=vi.spyOn(Element.prototype,'setAttribute').mockImplementation(function(this:Element,key,value){if(key===LARGE_HEADING_MARKER)log.push('write:'+this.id);return originalSet.call(this,key,value);});
+  updateLargeHeadings(document.body,[document.getElementById('left')!,document.getElementById('right')!]);
+  expect(log).not.toContain('read:unchanged');
+  expect(log.indexOf('read:b')).toBeLessThan(log.indexOf('write:a'));
+  expect(document.getElementById('a')).toHaveAttribute(LARGE_HEADING_MARKER,'main');
+  expect(document.getElementById('b')).toHaveAttribute(LARGE_HEADING_MARKER,'main');
+  read.mockRestore();write.mockRestore();
 });
