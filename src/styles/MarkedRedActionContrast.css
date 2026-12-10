@@ -1,0 +1,16 @@
+/* Only the two owner-marked organiser actions; paint and geometry stay intact. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    body[data-ww-dashboard-stage-two]:not(#root#root#root#root#root#root)[data-ww-tables-reference="dashboard"] [data-dashboard-editor-actions] button[class*="_dangerButton_"],
+    body[data-ww-dashboard-stage-two]:not(#root#root#root#root#root#root)[data-ww-tables-reference="dashboard"] [data-dashboard-editor-actions] button[class*="_dangerButton_"] :is(span,svg,svg *),
+    body[data-ww-dashboard-stage-two]:not(#root#root#root#root#root#root)[data-ww-tables-reference="guest-list"] [data-record-action-pair] button[aria-label="Delete guest"],
+    body[data-ww-dashboard-stage-two]:not(#root#root#root#root#root#root)[data-ww-tables-reference="guest-list"] [data-record-action-pair] button[aria-label="Delete guest"] :is(span,svg,svg *) {
+      color: #fff !important;
+      -webkit-text-fill-color: #fff !important;
+    }
+    body[data-ww-dashboard-stage-two]:not(#root#root#root#root#root#root)[data-ww-tables-reference="dashboard"] [data-dashboard-editor-actions] button[class*="_dangerButton_"] :is(svg,svg *),
+    body[data-ww-dashboard-stage-two]:not(#root#root#root#root#root#root)[data-ww-tables-reference="guest-list"] [data-record-action-pair] button[aria-label="Delete guest"] :is(svg,svg *) {
+      stroke: #fff !important;
+    }
+  }
+}

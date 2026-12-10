@@ -8,6 +8,8 @@ import '@/styles/DashboardTablesReference.css';
 import '@/styles/DashboardDetailRefinements.css';
 import '@/styles/DashboardBorderRefinement.css';
 import '@/styles/DashboardSurfaceContrast.css';
+import '@/styles/ChampagneApplicationBackground.css';
+import '@/styles/MarkedRedActionContrast.css';
 
 const TABLES_REFERENCE_TABS = new Set([
   'my-events', 'dashboard', 'table-list', 'guest-list', 'qr-code', 'signage',

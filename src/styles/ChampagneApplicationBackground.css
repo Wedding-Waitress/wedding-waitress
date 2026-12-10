@@ -1,0 +1,37 @@
+/* Approved champagne glass backdrop: screen paint only. No overlay elements,
+   positioning, stacking contexts, filters, animation or control/layout rules. */
+@layer ww-soft-interface-borders {
+  @media screen {
+    body[data-ww-dashboard-stage-two] :is(
+      [data-dashboard-shell][data-dashboard-shell],
+      [data-dashboard-content][data-dashboard-content],
+      [data-account-shell][data-account-shell],
+      [data-admin-shell][data-admin-shell]
+    ) {
+      background-color: #dbc3b4 !important;
+      background-image: url('/images/interface/champagne-glass-background.svg') !important;
+      background-position: center top !important;
+      background-size: 100% 100% !important;
+      background-repeat: no-repeat !important;
+    }
+    /* Existing full-width page wrappers expose the shell's one backdrop.
+       Scope boundaries keep customer artwork and printable documents intact. */
+    @scope (body[data-ww-dashboard-stage-two] [data-dashboard-content]) to (
+      [data-print-mirror-document], [data-print-mirror-presentation],
+      [data-individual-table-chart-page], #printA4-individual-table,
+      [data-dashboard-artwork], [data-reception-room-canvas],
+      [data-slideshow-preview-stage], [data-signage-fit-preview],
+      [data-a4-preview-page], [data-dietary-a4-preview],
+      .ww-itc-preview, .ww-placecards-preview, .ww-invitations-preview,
+      .dietary-a4-preview, #qr-preview, [class*="previewStage"],
+      [class*="previewCanvas"], [class*="previewSheet"],
+      [class*="previewViewport"], [class*="boothCapturePreview"],
+      [data-dashboard-sidebar], [data-sidebar="sidebar"], img, canvas, video, iframe
+    ) {
+      :scope :is([class*="_page_"], [class*="LandingContent"], [class*="WorkspaceContent"]):not(.bg-card) {
+        background-color: transparent !important;
+        background-image: none !important;
+      }
+    }
+  }
+}
