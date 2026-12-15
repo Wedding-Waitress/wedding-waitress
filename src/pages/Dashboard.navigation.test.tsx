@@ -44,7 +44,7 @@ vi.mock('@/components/Dashboard/GuestListTable', () => ({
 }));
 vi.mock('@/components/Dashboard/QRCode/QRCodeSeatingChart', () => ({ QRCodeSeatingChart: () => <h1>QR content</h1> }));
 vi.mock('@/components/Dashboard/MyEventsPage', () => ({ MyEventsPage: () => <h1>My Events content</h1> }));
-vi.mock('@/components/Dashboard/DashboardOverview', () => ({ DashboardOverview: () => <h1>Budget content</h1> }));
+vi.mock('@/components/Dashboard/EventBudgetPlanner/EventBudgetPlanner', () => ({ EventBudgetPlanner: () => <h2>Budget content</h2> }));
 vi.mock('@/components/Dashboard/LiveSlideshow/LiveSlideshowSetup', () => ({ LiveSlideshowSetup: () => <h1>Live Slideshow setup</h1> }));
 vi.mock('@/components/Dashboard/Signage/SignagePage', () => ({
   SignagePage: () => {
@@ -59,6 +59,7 @@ vi.mock('@/hooks/useAccountSeats', () => ({ useAccountSeats: () => ({ used: 1, m
 vi.mock('@/hooks/useDashboardSession', () => ({ useDashboardSession: () => ({ session: { user: { id: 'user-1' } }, loading: false, error: null, retry: vi.fn() }) }));
 vi.mock('@/hooks/useEvents', () => ({ useEvents: () => ({ events: [{ id: 'event-1', name: 'Wedding', event_type: 'seated', guest_limit: 100 }], loading: false, loaded: true, activeEventId: null, setActiveEventId: vi.fn() }) }));
 vi.mock('@/hooks/useSelectedEvent', () => ({ useSelectedEvent: () => ({ selectedEventId: 'event-1', selectedEvent: { id: 'event-1', name: 'Wedding', event_type: 'seated', guest_limit: 100 }, status: 'selected', setSelectedEventId: vi.fn() }) }));
+vi.mock('@/hooks/useRsvpPurchase', () => ({ useRsvpPurchase: () => ({ overageGuests: 0 }) }));
 vi.mock('@/hooks/useProfile', () => ({ useProfile: () => ({ profile: {}, loading: false, error: null }) }));
 vi.mock('@/hooks/useTables', () => ({ useTables: () => ({ tables: [], loading: false, createTable: vi.fn(), updateTable: vi.fn(), deleteTable: vi.fn(), fetchTables: vi.fn() }) }));
 vi.mock('@/hooks/useRealtimeGuests', () => ({ useRealtimeGuests: () => ({ guests: [], loading: false, moveGuest: vi.fn(), reorderGuestsWithSeats: vi.fn() }) }));
@@ -75,6 +76,7 @@ vi.mock('@/components/Dashboard/ExpiryWarningBanner', () => ({ ExpiryWarningBann
 // This navigation unit suite does not exercise background account downloads.
 // Keep its idle preloader local to the test so it cannot outlive teardown.
 vi.mock('@/lib/authenticatedRoutePreload', () => ({
+  allowSpeculativeRouteLoading: () => false,
   loadAccountRoute: vi.fn(async () => ({})),
   scheduleIdleWork: () => () => undefined,
 }));
