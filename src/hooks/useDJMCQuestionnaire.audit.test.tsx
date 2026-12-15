@@ -1,12 +1,12 @@
 import {describe,it,expect,vi,beforeEach,afterEach} from 'vitest';
 import {renderHook,act,waitFor} from '@testing-library/react';
 import {DEFAULT_SECTION_TEMPLATES} from '@/lib/djMCQuestionnaireTemplates';
-const api=vi.hoisted(()=>({reads:[] as string[],writes:[] as any[],toast:vi.fn(),delay:null as Promise<void>|null,persisted:null as any,q:{id:'q',event_id:'event'},sections:[{id:'s',questionnaire_id:'q',section_type:'main_event',order_index:0}],items:[{id:'i',section_id:'s',order_index:0,row_label:'Song',song_title_artist:'Existing song',is_bold:true}]}));
+const api=vi.hoisted(()=>({bundle:false,reads:[] as string[],writes:[] as any[],toast:vi.fn(),delay:null as Promise<void>|null,persisted:null as any,q:{id:'q',event_id:'event'},sections:[{id:'s',questionnaire_id:'q',section_type:'main_event',order_index:0}],items:[{id:'i',section_id:'s',order_index:0,row_label:'Song',song_title_artist:'Existing song',is_bold:true}]}));
 vi.mock('@/hooks/use-toast',()=>({useToast:()=>({toast:api.toast})}));
 vi.mock('@/integrations/supabase/client',()=>({supabase:{from:(table:string)=>{
- let mode='read',payload:any;const chain:any={select(){return chain},eq(){return chain},in(){return chain},order(){return chain},single(){return chain},maybeSingle(){return chain},update(value:any){mode='update';payload=value;return chain},insert(value:any){mode='insert';payload=value;return chain},then(resolve:any){if(mode!=='read')api.writes.push({table,mode,payload});else api.reads.push(table);const pause=mode==='update'?api.delay:null;if(pause)api.delay=null;return Promise.resolve(pause).then(()=>{if(mode==='update'&&payload.value_text!==undefined)api.persisted=payload.value_text;return {error:null,data:mode==='insert'?{id:'new',...payload}:table==='dj_mc_questionnaires'?api.q:table==='dj_mc_sections'?api.sections:table==='dj_mc_items'?api.items:[]}}).then(resolve)}};return chain},channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:vi.fn()}}));
+ let mode='read',payload:any,columns='',eventId='event';const chain:any={select(value=''){columns=value;return chain},eq(key:string,value:string){if(key==='event_id')eventId=value;return chain},in(){return chain},order(){return chain},single(){return chain},maybeSingle(){return chain},update(value:any){mode='update';payload=value;return chain},insert(value:any){mode='insert';payload=value;return chain},then(resolve:any){if(mode!=='read')api.writes.push({table,mode,payload});else api.reads.push(table);const pause=mode==='update'?api.delay:null;if(pause)api.delay=null;return Promise.resolve(pause).then(()=>{if(mode==='update'&&payload.value_text!==undefined)api.persisted=payload.value_text;return {error:null,data:mode==='insert'?{id:'new',...payload}:table==='dj_mc_questionnaires'?(api.bundle&&columns.includes('dj_mc_sections(')?{...api.q,id:'q-'+eventId,event_id:eventId,dj_mc_sections:[{...api.sections[0],dj_mc_items:[{...api.items[0],value_text:'Song for '+eventId}]}],dj_mc_share_tokens:[]}:api.q):table==='dj_mc_sections'?api.sections:table==='dj_mc_items'?api.items:[]}}).then(resolve)}};return chain},channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:vi.fn()}}));
 import {useDJMCQuestionnaire} from '@/hooks/useDJMCQuestionnaire';
-beforeEach(()=>{api.writes.length=0;api.reads.length=0;api.delay=null;api.persisted=null;});
+beforeEach(()=>{api.bundle=false;api.writes.length=0;api.reads.length=0;api.delay=null;api.persisted=null;});
 afterEach(()=>vi.useRealTimers());
 describe('Questionnaire defaults and saving',()=>{
  it('includes all entrance songs before cake cutting for every new questionnaire',()=>{
@@ -63,4 +63,23 @@ it('shows rapid Undos before a slow old save resolves, then persists the newest 
  for(const text of ['ABCD','ABC','AB','A','']){const rows=structuredClone(h.result.current.questionnaire!.sections);rows[0].items[0].value_text=text;act(()=>h.result.current.restoreLocalTextUndo(rows));expect(h.result.current.questionnaire!.sections[0].items[0].value_text).toBe(text);expect(h.result.current.loading).toBe(false);}
  await act(async()=>{await vi.advanceTimersByTimeAsync(300)});expect(api.writes).toHaveLength(1);expect(api.persisted).toBeNull();
  await act(async()=>{release();await Promise.resolve()});expect(api.writes).toHaveLength(2);expect(api.persisted).toBe('');
+});
+
+it('loads the existing questionnaire with one metadata read and starts the share lookup before the item read', async () => {
+ const {result}=renderHook(()=>useDJMCQuestionnaire('event'));
+ await waitFor(()=>expect(result.current.questionnaire?.sections).toHaveLength(1));
+ expect(api.reads.filter(table=>table==='dj_mc_questionnaires')).toHaveLength(1);
+ expect(api.reads.indexOf('dj_mc_share_tokens')).toBeGreaterThanOrEqual(0);
+ expect(api.reads.indexOf('dj_mc_share_tokens')).toBeLessThan(api.reads.indexOf('dj_mc_items'));
+ expect(api.writes).toHaveLength(0);
+});
+
+it('loads sections and links in a single read for each event without carrying data across events',async()=>{
+ api.bundle=true;
+ const h=renderHook(({id})=>useDJMCQuestionnaire(id),{initialProps:{id:'first-fixture'}});
+ await waitFor(()=>expect(h.result.current.questionnaire?.sections[0].items[0].value_text).toBe('Song for first-fixture'));
+ h.rerender({id:'second-fixture'});
+ await waitFor(()=>expect(h.result.current.questionnaire?.sections[0].items[0].value_text).toBe('Song for second-fixture'));
+ expect(api.reads).toEqual(['dj_mc_questionnaires','dj_mc_questionnaires']);
+ expect(api.writes).toHaveLength(0);
 });

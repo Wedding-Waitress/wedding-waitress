@@ -3,6 +3,7 @@ import { render, screen, waitFor, cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const fixtures = vi.hoisted(() => ({
+  guestReads: [] as string[],
   guests: Array.from({ length: 13 }, (_, i) => ({
     id: `guest-${i}`, first_name: `Guest ${i}`, last_name: 'Example', email: null, mobile: null,
     rsvp: i < 4 ? 'Attending' : 'Pending', rsvp_date: i < 4 ? '2026-10-02T00:00:00Z' : null,
@@ -17,6 +18,9 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
     const result = { data: table === 'guests' ? fixtures.guests : [], error: null };
     const chain: any = { then: (resolve: any) => Promise.resolve(result).then(resolve) };
     for (const method of ['select', 'eq', 'order', 'limit']) chain[method] = () => chain;
+    let selection = '';
+    chain.select = (fields: string) => { selection = fields; return chain; };
+    chain.eq = (key: string, value: string) => { if (table === 'guests' && selection.includes('first_name') && key === 'event_id') fixtures.guestReads.push(value); return chain; };
     chain.maybeSingle = async () => ({ data: null, error: null });
     return chain;
   },
@@ -27,8 +31,9 @@ vi.mock('@/components/Dashboard/SmartSmsCreditStatus', () => ({
   getCreditHealth: () => ({ state: 'healthy', message: 'Healthy', toneClasses: '', iconColor: '' }),
 }));
 
-import { SmartRsvpAnalyticsPanel } from './SmartRsvpAnalyticsPanel';
-afterEach(cleanup);
+import { SmartRsvpAnalyticsPanel, warmCommunicationsCentre } from './SmartRsvpAnalyticsPanel';
+import { clearAllCaches, setCacheUserId } from '@/lib/cacheRegistry';
+afterEach(() => { cleanup(); clearAllCaches(); setCacheUserId(null); fixtures.guestReads.length = 0; });
 
 describe('messaging analytics rendered cohorts', () => {
   it('renders one invitation and 100% invited response, while retaining the overall 31% RSVP rate', async () => {
@@ -40,4 +45,25 @@ describe('messaging analytics rendered cohorts', () => {
     expect(screen.queryByText('Delivered')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Search communication history' })).toBeInTheDocument();
   });
+});
+
+it('reuses a warm read once, then refreshes the next time the drawer opens', async () => {
+ setCacheUserId('owner-fixture');
+ warmCommunicationsCentre('event'); warmCommunicationsCentre('event');
+ const h = render(<SmartRsvpAnalyticsPanel eventId="event" open onOpenChange={() => {}} />);
+ await waitFor(() => expect(screen.getByText('Invited Response Rate').parentElement).toHaveTextContent('100%'));
+ expect(fixtures.guestReads).toEqual(['event']);
+ h.unmount();
+ render(<SmartRsvpAnalyticsPanel eventId="event" open onOpenChange={() => {}} />);
+ await waitFor(() => expect(fixtures.guestReads).toEqual(['event','event']));
+});
+
+it('never consumes a warm read from another account or event', async () => {
+ setCacheUserId('owner-a'); warmCommunicationsCentre('first');
+ setCacheUserId('owner-b');
+ const h=render(<SmartRsvpAnalyticsPanel eventId="first" open onOpenChange={() => {}} />);
+ await waitFor(() => expect(fixtures.guestReads).toEqual(['first','first']));
+ h.unmount(); warmCommunicationsCentre('first');
+ render(<SmartRsvpAnalyticsPanel eventId="second" open onOpenChange={() => {}} />);
+ await waitFor(() => expect(fixtures.guestReads).toEqual(['first','first','first','second']));
 });

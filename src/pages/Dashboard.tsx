@@ -12,7 +12,6 @@ import { StatsBar } from "@/components/Dashboard/StatsBar";
 import { AppSidebar } from "@/components/Dashboard/AppSidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import myEventsStyles from "@/components/Dashboard/MyEventsPage.module.css";
-import { DashboardOverview } from "@/components/Dashboard/DashboardOverview";
 import dashboardOverviewStyles from "@/components/Dashboard/DashboardOverview.module.css";
 import { TablesExportControls } from '@/components/Dashboard/Tables/TablesExportControls';
 import { TableCard } from "@/components/Dashboard/TableCard";
@@ -47,6 +46,8 @@ import fullSeatingChartStyles from '@/components/Dashboard/FullSeatingChart/Full
 import photoVideoManagementStyles from '@/components/Dashboard/PhotoVideoGallery/photoVideoSharingManagement.module.css';
 
 // Lazy-loaded tab pages for faster initial load
+const loadBudgetDashboard = () => import('@/components/Dashboard/DashboardOverview');
+const DashboardOverview = lazy(() => loadBudgetDashboard().then(m => ({ default: m.DashboardOverview })));
 const MyEventsPage = lazy(() => import('@/components/Dashboard/MyEventsPage').then(m => ({ default: m.MyEventsPage })));
 const GuestListTable = lazy(() => import('@/components/Dashboard/GuestListTable').then(m => ({ default: m.GuestListTable })));
 const CreateTableModal = lazy(() => import('@/components/Dashboard/CreateTableModal').then(m => ({ default: m.CreateTableModal })));
@@ -80,7 +81,7 @@ import { PlanExpiredModal } from '@/components/Dashboard/PlanExpiredModal';
 import { useUserPlan } from '@/hooks/useUserPlan';
 import { ExpiryWarningBanner } from '@/components/Dashboard/ExpiryWarningBanner';
 import { useDashboardSession } from '@/hooks/useDashboardSession';
-import { scheduleIdleWork, loadAccountRoute } from '@/lib/authenticatedRoutePreload';
+import { allowSpeculativeRouteLoading, scheduleIdleWork, loadAccountRoute } from '@/lib/authenticatedRoutePreload';
 import { preloadAllDashboardPages, preloadDashboardPage } from '@/lib/dashboardPagePreload';
 import { calculateDashboardSeatStats } from '@/lib/dashboardSeatStats';
 import { effectiveEventGuestLimit, isTrialGuestPlan } from '@/lib/guestEntitlement';
@@ -260,9 +261,16 @@ const DashboardContent = () => {
 
   // Warm sidebar feature chunks after the first dashboard paint. Intent
   // preloading below remains the fastest path during the idle window.
-  useEffect(() => scheduleIdleWork(() => {
-    void preloadAllDashboardPages().then(() => loadAccountRoute()).catch(() => {});
-  }), []);
+  useEffect(() => {
+    if (authLoading || eventsLoading || !eventsLoaded || !session) return;
+    const connection = (navigator as Navigator & { connection?: Parameters<typeof allowSpeculativeRouteLoading>[0] }).connection;
+    if (!allowSpeculativeRouteLoading(connection)) return;
+    return scheduleIdleWork(() => {
+      if (document.visibilityState === 'visible' && allowSpeculativeRouteLoading(connection)) {
+        void preloadAllDashboardPages().then(() => loadAccountRoute()).catch(() => {});
+      }
+    });
+  }, [authLoading, eventsLoading, eventsLoaded, session?.user.id]);
 
   // Bulk selection state
   const [selectedGuestIds, setSelectedGuestIds] = useState<Set<string>>(new Set());
@@ -817,12 +825,12 @@ const DashboardContent = () => {
 
   // Route changes are optimistic; cached/realtime data remains mounted in this shell.
   const handleTabChange = (tabId: string) => {
-    void preloadDashboardPage(tabId)?.catch(() => {});
+    void (tabId === 'dashboard' ? loadBudgetDashboard() : preloadDashboardPage(tabId))?.catch(() => {});
     setActiveTab(tabId);
   };
 
   const handleTabIntent = (tabId: string) => {
-    void preloadDashboardPage(tabId)?.catch(() => {});
+    void (tabId === 'dashboard' ? loadBudgetDashboard() : preloadDashboardPage(tabId))?.catch(() => {});
   };
 
   // Only block on authentication check — data loads in background with cached UI

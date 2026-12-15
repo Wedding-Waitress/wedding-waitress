@@ -14,7 +14,7 @@ import { publicGuestSearchRows } from '@/i18n/publicGuestSearchCopy';
 import { publicGuestLoadingRows } from '@/i18n/publicGuestLoadingCopy';
 import { eventCalendarDayDistance, isInitialSearchAvailable, matchesGuestSearch } from '@/lib/guestNameSearch';
 import { ResponsiveWelcomeVideo } from '@/components/GuestLookup/ResponsiveWelcomeVideo';
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { loadGoogleFont } from '@/lib/googleFonts';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -55,11 +55,19 @@ import { TableVisualization } from '@/components/GuestLookup/TableVisualization'
 import { GuestProfileModal } from '@/components/GuestLookup/GuestProfileModal';
 import { GuestUpdateModal } from '@/components/GuestLookup/GuestUpdateModal';
 import { GuestSongRequestsModal } from '@/components/GuestLookup/GuestSongRequestsModal';
-import { ReadOnlyCeremonyFloorPlan } from '@/components/GuestView/ReadOnlyCeremonyFloorPlan';
-import { ReadOnlyReceptionFloorPlan } from '@/components/GuestView/ReadOnlyReceptionFloorPlan';
 import { PublicAddGuestModal } from '@/components/GuestLookup/PublicAddGuestModal';
 import styles from './GuestLookup.module.css';
 import { resolveWelcomeVideoUrl } from '@/lib/liveViewMediaConfig';
+
+const loadCeremonyPlan = () => import('@/components/GuestView/ReadOnlyCeremonyFloorPlan');
+const loadReceptionPlan = () => import('@/components/GuestView/ReadOnlyReceptionFloorPlan');
+const ReadOnlyCeremonyFloorPlan = lazy(() => loadCeremonyPlan().then(m => ({ default: m.ReadOnlyCeremonyFloorPlan })));
+const ReadOnlyReceptionFloorPlan = lazy(() => loadReceptionPlan().then(m => ({ default: m.ReadOnlyReceptionFloorPlan })));
+const warmCeremonyPlan = () => { void loadCeremonyPlan().catch(() => {}); };
+const warmReceptionPlan = () => { void loadReceptionPlan().catch(() => {}); };
+const FloorPlanLoading = () => <div className="flex items-center justify-center py-12" aria-busy="true">
+  <div className="animate-spin w-8 h-8 border-2 border-current border-t-transparent rounded-full" aria-hidden="true" />
+</div>;
 
 interface Guest {
   id: string;
@@ -138,7 +146,7 @@ const ExistingFloorPlanView: React.FC<{
     );
   }
 
-  return <ReadOnlyCeremonyFloorPlan data={ceremonyFloorPlan} />;
+  return <Suspense fallback={<FloorPlanLoading />}><ReadOnlyCeremonyFloorPlan data={ceremonyFloorPlan} /></Suspense>;
 };
 
 export const GuestLookup: React.FC = () => {
@@ -922,6 +930,9 @@ export const GuestLookup: React.FC = () => {
                 )}
                 {liveViewSettings?.show_floor_plan && (
                   <button
+                    onPointerEnter={warmCeremonyPlan}
+                    onPointerDown={warmCeremonyPlan}
+                    onFocus={warmCeremonyPlan}
                     onClick={() => setShowFloorPlanModal(true)}
                     className={styles.moduleButton}
                   >
@@ -931,6 +942,9 @@ export const GuestLookup: React.FC = () => {
                 )}
                 {liveViewSettings?.show_reception_floor_plan && (
                   <button
+                    onPointerEnter={warmReceptionPlan}
+                    onPointerDown={warmReceptionPlan}
+                    onFocus={warmReceptionPlan}
                     onClick={() => setShowReceptionFloorPlanModal(true)}
                     className={styles.moduleButton}
                   >
@@ -1381,9 +1395,9 @@ export const GuestLookup: React.FC = () => {
                 className={styles.inviteImage}
               />
             ) : moduleSettings?.reception_floor_plan_config?.source === 'existing' ? (
-              <ReadOnlyReceptionFloorPlan
-                token={moduleSettings.reception_floor_plan_config.share_token}
-              />
+              <Suspense fallback={<FloorPlanLoading />}>
+                <ReadOnlyReceptionFloorPlan token={moduleSettings.reception_floor_plan_config.share_token} />
+              </Suspense>
             ) : (
               <div className="text-center py-12">
                 <MapPin className="w-16 h-16 mx-auto text-muted-foreground mb-4" />

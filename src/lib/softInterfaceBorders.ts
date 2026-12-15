@@ -37,7 +37,18 @@ function isNeutralInterfaceBorder(color:string){
 }
 
 export function updateSoftInterfaceBorders(scope:ParentNode=document.body,changedScopes?:readonly ParentNode[]) {
- const elements=[...new Set((changedScopes??[scope]).flatMap(root=>{
+ // A mutation batch can contain both a newly inserted panel and every row
+ // appended to it. Walk each live subtree only once.
+ const roots = new Set(changedScopes ?? [scope]);
+ const uniqueScopes = [...roots].filter(root => {
+  if (!(root instanceof Element)) return true;
+  if (scope.isConnected && !root.isConnected) return false;
+  for (let ancestor = root.parentNode; ancestor; ancestor = ancestor.parentNode) {
+   if (roots.has(ancestor as ParentNode)) return false;
+  }
+  return true;
+ });
+ const elements=[...new Set(uniqueScopes.flatMap(root=>{
   const nodes=Array.from(root.querySelectorAll<HTMLElement>("*"));
   if(root instanceof HTMLElement)nodes.unshift(root);
   return nodes;
@@ -47,11 +58,11 @@ export function updateSoftInterfaceBorders(scope:ParentNode=document.body,change
  const refining=refinedPage||Boolean(document.querySelector("[data-ww-auth-dialog]"));
  const rendered=createRenderedInterfaceFilter();
  const candidates=elements.filter(element=>{
-  if(!(element instanceof HTMLElement)||!(element.closest("#root")||element.closest(PORTALS))||!rendered(element))return false;
+  if(!(element instanceof HTMLElement)||!(element.closest("#root")||element.closest(PORTALS)))return false;
   // Guest List owns borderless text wrappers and semantic status/action controls.
   const row=element.closest('.ww-guest-list-page [data-guest-id]');
   if(row&&element!==row&&element.closest('[data-tone],[data-stage-two-rsvp],[data-record-action-pair],[role="checkbox"],[role="radio"]'))return false;
-  return !row||element===row||element.matches('button,input,textarea,select,[role="combobox"],[class*="border"],[class*="badge" i],[class*="pill" i],[style*="border"]');
+  return (!row||element===row||element.matches('button,input,textarea,select,[role="combobox"],[class*="border"],[class*="badge" i],[class*="pill" i],[style*="border"]'))&&rendered(element);
  });
  if(!candidates.length)return;
  // Preserve author-border measurements during a genuine CSS border transition.
@@ -73,7 +84,7 @@ export function updateSoftInterfaceBorders(scope:ParentNode=document.body,change
    if(refining&&(element.hasAttribute('data-ww-dashboard-divider')||SIDES.some(side=>element.hasAttribute('data-ww-dashboard-border-'+side)||element.hasAttribute('data-ww-soft-border-'+side)))){
     pause(element);element.setAttribute('data-ww-border-measuring','');measuring.add(element);
    }
-   for(const side of SIDES)element.removeAttribute('data-ww-soft-border-'+side);
+   for(const side of SIDES){const marker='data-ww-soft-border-'+side;if(element.hasAttribute(marker))element.removeAttribute(marker);}
   }
   const measurements=candidates.map(element=>{
    if(element.closest(SOFT_BORDER_EXCLUSIONS)||element.closest('[aria-invalid=true]'))return {element,borders:[],divider:false};

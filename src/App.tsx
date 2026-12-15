@@ -1,7 +1,7 @@
 import { PublicMusicProvider } from '@/components/Layout/PublicMusicContext';
 import { flags } from '@/lib/featureFlags';
 import { useEffect, lazy, Suspense } from "react";
-import { loadVideoWishesRoute } from '@/lib/guestRoutePreload';
+import { loadGuestLookupRoute, loadVideoWishesRoute } from '@/lib/guestRoutePreload';
 import "./App.css";
 import { DashboardInterfaceStyleScope } from '@/components/Dashboard/DashboardInterfaceStyleScope';
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
@@ -21,6 +21,7 @@ import {
   loadAdminRoute,
   loadDashboardRoute,
   loadUpgradeCheckoutRoute,
+  preloadAuthenticatedDestination,
 } from '@/lib/authenticatedRoutePreload';
 // Route entry points stay isolated so authenticated users never download the
 // marketing site or guest media uploader before the dashboard can render.
@@ -40,7 +41,7 @@ const AccountRecovery = lazy(() => import("./pages/AccountRecovery"));
 const AcceptTeamInvitation = lazy(() => import("./pages/AcceptTeamInvitation").then(m => ({ default: m.AcceptTeamInvitation })));
 const Admin = lazy(() => loadAdminRoute().then(m => ({ default: m.Admin })));
 const OrganiserGuestPreview = lazy(() => import('./pages/OrganiserGuestPreview'));
-const GuestLookup = lazy(() => import("./pages/GuestLookup").then(m => ({ default: m.GuestLookup })));
+const GuestLookup = lazy(() => loadGuestLookupRoute().then(m => ({ default: m.GuestLookup })));
 const LiveSlideshowView = lazy(() => import("./pages/LiveSlideshowView").then(m => ({ default: m.LiveSlideshowView })));
 const ResetPassword = lazy(() => import("./pages/ResetPassword").then(m => ({ default: m.ResetPassword })));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy").then(m => ({ default: m.PrivacyPolicy })));
@@ -154,13 +155,17 @@ const GlobalPaymentOverlay = () => {
   return <PaymentProcessingOverlay />;
 };
 
-const AuthenticatedRouteScope = () => (
-  <PrelaunchAccessGate>
-  <AuthenticatedSessionProvider>
-    <AuthenticatedRouteGate />
-  </AuthenticatedSessionProvider>
-  </PrelaunchAccessGate>
-);
+const AuthenticatedRouteScope = () => {
+  const { pathname } = useLocation();
+  useEffect(() => { preloadAuthenticatedDestination(pathname); }, [pathname]);
+  return (
+    <PrelaunchAccessGate>
+      <AuthenticatedSessionProvider>
+        <AuthenticatedRouteGate />
+      </AuthenticatedSessionProvider>
+    </PrelaunchAccessGate>
+  );
+};
 
 // Scroll to top on route change
 const ScrollToTop = () => {
@@ -204,7 +209,6 @@ const App = () => {
         <CurrencyProvider>
         <PaymentProcessingProvider>
         <BrowserRouter>
-          <PublicLanguageBoundary>
           <PublicMusicProvider>
           <ScrollToTop />
           <DashboardInterfaceStyleScope />
@@ -213,6 +217,7 @@ const App = () => {
           <Toaster />
           <Sonner />
           <GlobalPaymentOverlay />
+          <PublicLanguageBoundary fallback={<RouteFallback />}>
           <Suspense fallback={<RouteFallback />}>
           <Routes>
           {import.meta.env.DEV && <Route path="/dev/live-streaming" element={LiveStreamingPreview ? <LiveStreamingPreview /> : <Navigate to="/dashboard?tab=dashboard" replace />} />}
@@ -358,8 +363,8 @@ const App = () => {
           <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
-          </PublicMusicProvider>
           </PublicLanguageBoundary>
+          </PublicMusicProvider>
         </BrowserRouter>
         </PaymentProcessingProvider>
         </CurrencyProvider>

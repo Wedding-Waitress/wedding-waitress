@@ -166,8 +166,8 @@ const warmGuestListPanels = () => guestPanelPreload ??= Promise.allSettled([
 
 type GuestListCentre = 'communications' | 'delivery' | 'intelligence' | 'sms' | 'guest-live-view' | null;
 
-const preloadGuestCentre = (centre: Exclude<GuestListCentre, null>) => {
-  const request = centre === 'communications' ? import('./SmartRsvpAnalyticsPanel')
+const preloadGuestCentre = (centre: Exclude<GuestListCentre, null>, eventId: string) => {
+  const request = centre === 'communications' ? import('./SmartRsvpAnalyticsPanel').then(module => module.warmCommunicationsCentre(eventId))
     : centre === 'delivery' ? import('./ResendSmartRsvpModal')
     : centre === 'intelligence' ? import('./GuestIntelligence/GuestIntelligencePanel')
     : import('./GuestListUtilityDrawer');
@@ -1724,7 +1724,7 @@ export const GuestListTable: React.FC<GuestListTableProps> = ({
               {/* Smart RSVP premium feature strip — sits above Step 1/2/3 */}
               {selectedEventId && (
                 <SmartRsvpFeatureStrip
-                  onCentreIntent={preloadGuestCentre}
+                  onCentreIntent={(centre) => preloadGuestCentre(centre, selectedEventId)}
                   className={`${styles.featureStrip} mb-4`}
                   onCommandCentre={() => {
                     document

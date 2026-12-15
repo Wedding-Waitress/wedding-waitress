@@ -51,7 +51,7 @@ export const isManrope14Regular = (style: CSSStyleDeclaration) =>
   style.fontWeight === "400";
 
 const elementQualifies = (element: Element) => {
-  if (!isAppOwned(element) || !hasRenderedText(element)) return false;
+  if (!hasRenderedText(element) || !isAppOwned(element)) return false;
   // Guest List owns a 13px/600 typography contract. Its ordinary text cannot
   // qualify for the global 14px/400 correction; explicit font overrides still can.
   if (element.closest(".ww-guest-list-page,.ww-guest-list-typography,.ww-guest-list-dialog,.ww-guest-list-drawer,.ww-guest-analytics-drawer,.ww-guest-intelligence-drawer,.ww-guest-list-menu") &&
@@ -88,7 +88,9 @@ export const normalizeAppOwnedTypography = (scope: ParentNode = document.body, c
   };
 
   const rendered = createRenderedInterfaceFilter();
-  const visibleCandidates = candidates.filter(rendered);
+  const visibleCandidates = candidates.filter(element =>
+    (element.hasAttribute(MANROPE_14_MEDIUM_MARKER) || hasRenderedText(element)) && rendered(element),
+  );
   const previouslyMarked = visibleCandidates.filter((element) =>
     element.hasAttribute(MANROPE_14_MEDIUM_MARKER),
   );

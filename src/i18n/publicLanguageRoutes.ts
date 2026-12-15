@@ -10,8 +10,10 @@ const publicPaths = new Set([
   '/running-sheet-product',
 ]);
 
+export const isPublicQrLanguageRoute = (pathname: string) => /^\/s\/[^/]+(?:\/video-wishes)?\/?$/.test(pathname);
+
 export function isPublicLanguageRoute(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, '') || '/';
-  return /^\/s\/[^/]+(?:\/video-wishes)?$/.test(path) || publicPaths.has(path) || ['/products/', '/features/', '/events/', '/blog/'].some(prefix => path.startsWith(prefix));
+  return isPublicQrLanguageRoute(path) || publicPaths.has(path) || ['/products/', '/features/', '/events/', '/blog/'].some(prefix => path.startsWith(prefix));
 }
 

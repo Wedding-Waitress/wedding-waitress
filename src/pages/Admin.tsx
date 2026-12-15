@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, CalendarDays, CreditCard, Tag, LayoutDashboard, LogOut, Menu, RotateCcw, ShieldCheck, Users, X, type LucideIcon } from 'lucide-react';
 import { Navigate, NavLink, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
@@ -9,10 +9,15 @@ import { ProfileAvatar } from '@/components/Account/ProfileAvatar';
 import { SeoHead } from '@/components/SEO/SeoHead';
 import { clearAllCaches } from '@/lib/cacheRegistry';
 import { AdminOverviewPage, AdminCustomersPage, AdminSubscriptionsPaymentsPage, AdminPromotionsPage, AdminAccountLifecyclePage } from '@/components/Admin/AdminCentrePages';
-import { AdminSupportPage, AdminMessagesCreditsPage, AdminSystemHealthPage, AdminActivityPage } from '@/components/Admin/AdminOperationsPages';
 import logoImage from '@/assets/wedding-waitress-full-logo.png';
 import styles from './Admin.module.css';
-import { AdminCustomerAccountPreview } from '@/components/Admin/AdminCustomerAccountPreview';
+const loadOperations = () => import('@/components/Admin/AdminOperationsPages');
+const warmOperations = () => { void loadOperations().catch(() => {}); };
+const AdminSupportPage = lazy(() => loadOperations().then(m => ({ default: m.AdminSupportPage })));
+const AdminMessagesCreditsPage = lazy(() => loadOperations().then(m => ({ default: m.AdminMessagesCreditsPage })));
+const AdminSystemHealthPage = lazy(() => loadOperations().then(m => ({ default: m.AdminSystemHealthPage })));
+const AdminActivityPage = lazy(() => loadOperations().then(m => ({ default: m.AdminActivityPage })));
+const AdminCustomerAccountPreview = lazy(() => import('@/components/Admin/AdminCustomerAccountPreview').then(m => ({ default: m.AdminCustomerAccountPreview })));
 
 export type AdminSection = 'overview' | 'customers' | 'subscriptions-payments' | 'promotions-codes' | 'account-lifecycle' | 'support' | 'messages-credits' | 'system-health' | 'admin-activity';
 type Item = { id: AdminSection; label: string; description: string; icon: LucideIcon };
@@ -34,6 +39,7 @@ const groups: Array<{ label: string; items: Item[] }> = [
   ] },
 ];
 const items = groups.flatMap((group) => group.items);
+const operationsSections = new Set(groups.find(group => group.label === 'Operations')?.items.map(item => item.id));
 const valid = new Set(items.map((item) => item.id));
 const legacy: Record<string, AdminSection> = {
   users: 'customers', venues: 'customers', subscriptions: 'subscriptions-payments', payments: 'subscriptions-payments',
@@ -141,7 +147,7 @@ export const Admin: React.FC = () => {
   const sidebar = <div className={styles.sidebarInner}>
     <div className={styles.brand}><img src={logoImage} alt="Wedding Waitress" /><span>Admin Centre</span></div>
     <div className={styles.adminCard}><ProfileAvatar profile={profile} className={styles.avatar} /><div><strong>{name}</strong><span>{profile?.email || 'Authorised administrator'}</span><em><ShieldCheck />Owner Administrator · Verified</em></div></div>
-    <nav className={styles.navigation} aria-label="Admin Centre navigation">{groups.map((group) => <section key={group.label}>{group.items.map((item) => { const Icon = item.icon; return <NavLink key={item.id} to={`/admin/${item.id}`} onClick={() => setMobileOpen(false)} className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}><Icon /><span>{item.label}</span></NavLink>; })}</section>)}</nav>
+    <nav className={styles.navigation} aria-label="Admin Centre navigation">{groups.map((group) => <section key={group.label}>{group.items.map((item) => { const Icon = item.icon; return <NavLink key={item.id} to={`/admin/${item.id}`} onClick={() => setMobileOpen(false)} onPointerEnter={operationsSections.has(item.id) ? warmOperations : undefined} onPointerDown={operationsSections.has(item.id) ? warmOperations : undefined} onFocus={operationsSections.has(item.id) ? warmOperations : undefined} className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}><Icon /><span>{item.label}</span></NavLink>; })}</section>)}</nav>
     <div className={styles.actions}><NavLink to="/dashboard" className={styles.back}><ArrowLeft />Back to Wedding Waitress</NavLink><button type="button" className={styles.logout} onClick={() => void signOut()}><LogOut />Log Out</button></div>
   </div>;
   return <div className={`${styles.adminCentre} ww-application-background`} data-admin-shell>
@@ -149,7 +155,7 @@ export const Admin: React.FC = () => {
     <aside className={`${styles.desktop} ww-sidebar-background`}>{sidebar}</aside>
     <button type="button" className={styles.mobileTrigger} onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen} aria-controls="admin-mobile-nav"><Menu />Admin Centre</button>
     {mobileOpen && <div className={styles.mobileLayer}><button type="button" className={styles.backdrop} onClick={() => setMobileOpen(false)} aria-label="Close Admin Centre navigation" /><aside id="admin-mobile-nav" className={`${styles.drawer} ww-sidebar-background`} role="dialog" aria-modal="true" aria-label="Admin Centre navigation"><button type="button" className={styles.close} onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X /></button>{sidebar}</aside></div>}
-    <main className={styles.main}>{accessError && <div role="alert"><p>{accessError}</p><button onClick={retryAccess}>Try administrator verification again</button></div>}{checking && <p role="status">Checking administrator access…</p>}<header className={styles.pageHeader}><h1>{definition.label}</h1><p>{definition.description}</p></header><div className={styles.content} {...(checking || accessError || !isAdmin || !currentGrant ? { inert: '' } : {})}>{active==='customers'&&params.get('preview')?<AdminCustomerAccountPreview key={params.get('preview')} customerId={params.get('preview')!}/>:content[active]}</div></main>
+    <main className={styles.main}>{accessError && <div role="alert"><p>{accessError}</p><button onClick={retryAccess}>Try administrator verification again</button></div>}{checking && <p role="status">Checking administrator access…</p>}<header className={styles.pageHeader}><h1>{definition.label}</h1><p>{definition.description}</p></header><div className={styles.content} {...(checking || accessError || !isAdmin || !currentGrant ? { inert: '' } : {})}><Suspense fallback={<p role="status">Loading {definition.label}…</p>}>{active==='customers'&&params.get('preview')?<AdminCustomerAccountPreview key={params.get('preview')} customerId={params.get('preview')!}/>:content[active]}</Suspense></div></main>
   </div>;
 };
 export default Admin;

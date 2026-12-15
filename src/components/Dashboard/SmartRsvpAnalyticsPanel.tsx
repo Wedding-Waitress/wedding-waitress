@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
+import { getCacheGeneration, getCacheUserId, registerCache, registerEventCache } from '@/lib/cacheRegistry';
 import { DeliveryAnalyticsPanel } from './DeliveryAnalyticsPanel';
 import { GuestDeliveryBadges } from './GuestDeliveryBadges';
 import { SmartSmsCreditStatus, getCreditHealth } from './SmartSmsCreditStatus';
@@ -80,6 +81,54 @@ interface EmailLog {
 type MethodFilter = 'all' | 'email' | 'sms' | 'both';
 type SortKey = 'name' | 'sent' | 'status';
 
+const readAnalytics = (eventId: string) => Promise.all([
+  supabase.from('guests')
+    .select('id, first_name, last_name, email, mobile, rsvp, rsvp_invite_status, rsvp_invite_sent_at, rsvp_date')
+    .eq('event_id', eventId),
+  supabase.from('sms_send_logs')
+    .select('guest_id, status, delivery_method, created_at, delivered_at, failed_at, last_status_at, error_message, twilio_error_code, twilio_error_message')
+    .eq('event_id', eventId),
+  supabase.from('rsvp_invite_logs')
+    .select('guest_id, status, sent_at')
+    .eq('event_id', eventId).eq('channel', 'email'),
+  supabase.from('rsvp_invite_purchases')
+    .select('delivery_method').eq('event_id', eventId).eq('status', 'completed')
+    .order('created_at', { ascending: false }).limit(1).maybeSingle(),
+]);
+
+// A warm request can be consumed once, for the same account and event.
+// Later opens refresh normally; this never stores guest data persistently.
+type WarmAnalytics = { userId: string; eventId: string; generation: number; expires: number; read: ReturnType<typeof readAnalytics> };
+let warmAnalytics: WarmAnalytics | undefined;
+registerCache(() => { warmAnalytics = undefined; });
+registerEventCache(eventId => { if (warmAnalytics?.eventId === eventId) warmAnalytics = undefined; });
+
+export function warmCommunicationsCentre(eventId: string) {
+  const userId = getCacheUserId();
+  if (!userId) return;
+  const generation = getCacheGeneration();
+  if (warmAnalytics?.userId === userId && warmAnalytics.eventId === eventId &&
+      warmAnalytics.generation === generation && warmAnalytics.expires > Date.now()) return;
+  const read = readAnalytics(eventId);
+  const candidate = { userId, eventId, generation, expires: Date.now() + 4_000, read };
+  warmAnalytics = candidate;
+  // Keep an unused result only during the short pointer/focus intent window.
+  setTimeout(() => { if (warmAnalytics === candidate) warmAnalytics = undefined; }, 4_000);
+  void read.catch(() => { if (warmAnalytics === candidate) warmAnalytics = undefined; });
+}
+
+async function takeAnalytics(eventId: string) {
+  const candidate = warmAnalytics;
+  if (!candidate || candidate.eventId !== eventId || candidate.userId !== getCacheUserId() ||
+      candidate.generation !== getCacheGeneration() || candidate.expires <= Date.now()) return readAnalytics(eventId);
+  warmAnalytics = undefined;
+  try { return await candidate.read; }
+  catch (error) {
+    if (candidate.generation !== getCacheGeneration() || candidate.userId !== getCacheUserId()) throw error;
+    return readAnalytics(eventId);
+  }
+}
+
 export const SmartRsvpAnalyticsPanel: React.FC<Props> = ({ eventId, open, onOpenChange }) => {
   const [guests, setGuests] = useState<GuestRow[]>([]);
   const [smsLogs, setSmsLogs] = useState<SmsLog[]>([]);
@@ -95,24 +144,12 @@ export const SmartRsvpAnalyticsPanel: React.FC<Props> = ({ eventId, open, onOpen
   useEffect(() => {
     if (!open || !eventId) return;
     let cancelled = false;
+    const generation = getCacheGeneration();
     (async () => {
       setLoading(true);
       try {
-        const [g, s, e, p] = await Promise.all([
-          supabase.from('guests')
-            .select('id, first_name, last_name, email, mobile, rsvp, rsvp_invite_status, rsvp_invite_sent_at, rsvp_date')
-            .eq('event_id', eventId),
-          supabase.from('sms_send_logs')
-            .select('guest_id, status, delivery_method, created_at, delivered_at, failed_at, last_status_at, error_message, twilio_error_code, twilio_error_message')
-            .eq('event_id', eventId),
-          supabase.from('rsvp_invite_logs')
-            .select('guest_id, status, sent_at')
-            .eq('event_id', eventId).eq('channel', 'email'),
-          supabase.from('rsvp_invite_purchases')
-            .select('delivery_method').eq('event_id', eventId).eq('status', 'completed')
-            .order('created_at', { ascending: false }).limit(1).maybeSingle(),
-        ]);
-        if (cancelled) return;
+        const [g, s, e, p] = await takeAnalytics(eventId);
+        if (cancelled || generation !== getCacheGeneration()) return;
         setGuests((g.data ?? []) as GuestRow[]);
         setSmsLogs((s.data ?? []) as SmsLog[]);
         setEmailLogs((e.data ?? []) as EmailLog[]);

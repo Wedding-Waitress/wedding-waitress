@@ -5,7 +5,9 @@ import { HelmetProvider } from "react-helmet-async";
 import "@fontsource/manrope/latin.css";
 import App from "./App.tsx";
 import "./index.css";
-import "./i18n/config";
+import { preloadPublicLanguage } from './i18n/PublicLanguageBoundary';
+
+preloadPublicLanguage(window.location.pathname);
 
 createRoot(document.getElementById("root")!).render(
   <HelmetProvider>

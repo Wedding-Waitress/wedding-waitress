@@ -23,7 +23,7 @@ describe('public-only language preference', () => {
   it.each(['/pricing','/s/test-wedding'])('uses Arabic and RTL on the public route %s', async (route) => {
     await publicI18n.changeLanguage('ar');
     render(<MemoryRouter initialEntries={[route]}><PublicLanguageBoundary><Probe /></PublicLanguageBoundary></MemoryRouter>);
-    expect(screen.getByTestId('language').textContent).toMatch(/^ar:/);
+    expect((await screen.findByTestId('language')).textContent).toMatch(/^ar:/);
     await waitFor(() => expect(document.documentElement.dir).toBe('rtl'));
   });
   it('keeps dashboards English/LTR without erasing the saved Arabic preference', async () => {

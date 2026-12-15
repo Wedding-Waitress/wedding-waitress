@@ -57,19 +57,18 @@ const allSections = sectionGroups.flatMap((group) => group.items);
 const validSections = new Set<AccountSection>(allSections.map((section) => section.id));
 
 const accountSectionLoaders = {
-  'account-info': () => import('@/components/Account/AccountInfoCard'),
+  'account-info': () => import('@/components/Account/AccountInfoPanels'),
   'team-access': () => import('@/components/Account/AccountAccessCard'),
   'plan-billing': () => import('@/components/Account/PlanBillingSection'),
   'help-support': () => import('@/components/Account/AccountDestinations'),
 } as const;
 
-const AccountInfoPanels = lazy(() => import('@/components/Account/AccountInfoPanels').then(module => ({ default: module.AccountInfoPanels })));
+const AccountInfoPanels = lazy(() => accountSectionLoaders['account-info']().then(module => ({ default: module.AccountInfoPanels })));
 
 const securityAccountLoader = () => import('@/components/Account/SecurityCard');
 
 const preloadAccountSection = (section: AccountSection) => accountSectionLoaders[section]();
 
-const AccountInfoCard = lazy(() => accountSectionLoaders['account-info']().then((module) => ({ default: module.AccountInfoCard })));
 const AccountAccessCard = lazy(() => accountSectionLoaders['team-access']().then((module) => ({ default: module.AccountAccessCard })));
 const SecurityCard = lazy(() => securityAccountLoader().then((module) => ({ default: module.SecurityCard })));
 const PlanBillingSection = lazy(() => accountSectionLoaders['plan-billing']().then((module) => ({ default: module.PlanBillingSection })));

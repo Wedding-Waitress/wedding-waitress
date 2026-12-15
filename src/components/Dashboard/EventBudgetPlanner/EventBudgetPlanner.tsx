@@ -18,7 +18,6 @@ import {
 } from '@/lib/eventBudget';
 import type { CurrencyCode } from '@/lib/currencyPricing';
 import { CURRENCY_PREFIX } from '@/lib/liveCurrencyPricing';
-import { createEventBudgetPdf, exportEventBudgetPdf } from '@/lib/eventBudgetPdfExporter';
 import { openPdfPrintFrame, type PdfPrintJob } from '@/lib/pdfPrint';
 import { ExpenseDrawer } from './ExpenseDrawer';
 import { EventBudgetPrintDocument } from './EventBudgetPrintDocument';
@@ -184,6 +183,8 @@ export const EventBudgetPlannerView: React.FC<{event:BudgetPlannerEvent;exportTa
       let job:PdfPrintJob|undefined;
       setExporting(true);
       try {
+        const { createEventBudgetPdf, exportEventBudgetPdf } = await import('@/lib/eventBudgetPdfExporter');
+        if(!isCurrent())return;
         if(pendingPrintAction==='print'){
           const pdf=await createEventBudgetPdf(printRoot);
           if(!isCurrent())throw Error('The selected event changed. Please print again.');

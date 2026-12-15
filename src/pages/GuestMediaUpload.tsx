@@ -56,10 +56,19 @@ const importPhotoBooth = async (): Promise<PhotoBoothModule> => {
  * One lazy instance is memoised per boundary attempt.
  */
 const photoBoothLazyCache = new Map<number, React.LazyExoticComponent<PhotoBoothModule['GuestPhotoBooth']>>();
+let photoBoothModule: Promise<PhotoBoothModule> | undefined;
+const loadPhotoBooth = () => {
+  photoBoothModule ??= importPhotoBooth().catch(error => {
+    photoBoothModule = undefined;
+    throw error;
+  });
+  return photoBoothModule;
+};
+const warmPhotoBooth = () => { void loadPhotoBooth().catch(() => {}); };
 const getPhotoBoothLazy = (attempt: number) => {
   let cached = photoBoothLazyCache.get(attempt);
   if (!cached) {
-    cached = React.lazy(async () => ({ default: (await importPhotoBooth()).GuestPhotoBooth }));
+    cached = React.lazy(async () => ({ default: (await loadPhotoBooth()).GuestPhotoBooth }));
     photoBoothLazyCache.set(attempt, cached);
   }
   return cached;
@@ -657,6 +666,9 @@ export const GuestMediaUpload: React.FC = () => {
               <button
                 key={tab}
                 type="button"
+                onPointerEnter={tab === 'booth' ? warmPhotoBooth : undefined}
+                onPointerDown={tab === 'booth' ? warmPhotoBooth : undefined}
+                onFocus={tab === 'booth' ? warmPhotoBooth : undefined}
                 onClick={() => setActiveTab(tab)}
                 className={cls}
                 aria-current={active ? 'page' : undefined}

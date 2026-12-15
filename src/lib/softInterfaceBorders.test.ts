@@ -120,3 +120,11 @@ it('still pauses an in-flight author border transition before measurement',()=>{
  try{updateSoftInterfaceBorders(target);expect(log.indexOf('pause')).toBeLessThan(log.indexOf('read'));expect(target).toHaveAttribute('data-ww-dashboard-border-top');}
  finally{read.mockRestore();write.mockRestore();Object.defineProperty(document,'getAnimations',{configurable:true,value:original});document.body.removeAttribute('data-ww-dashboard-stage-two');}
 });
+
+it('does not rescan a nested dirty subtree already covered by an inserted parent',()=>{
+ document.body.innerHTML='<div id="root"><section id="parent"><div id="child"><button style="border:1px solid black">Edit</button></div></section></div>';
+ const parent=document.getElementById('parent')!, child=document.getElementById('child')!;
+ const scan=vi.spyOn(child,'querySelectorAll');
+ try {updateSoftInterfaceBorders(document.body,[parent,child]);expect(scan).not.toHaveBeenCalled();expect(child.querySelector('button')).toHaveAttribute('data-ww-soft-border-top');}
+ finally {scan.mockRestore();}
+});

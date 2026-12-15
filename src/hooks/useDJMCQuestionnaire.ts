@@ -12,6 +12,7 @@
 import {textUndoUpdates} from '@/lib/djmcTextUndo';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import type { Tables } from '@/integrations/supabase/types';
 import { useToast } from '@/hooks/use-toast';
 import { DJMCQuestionnaire, DJMCSection, DJMCItem, DJMCShareToken, SectionType } from '@/types/djMCQuestionnaire';
 import { DEFAULT_SECTION_TEMPLATES, SECTION_ORDER } from '@/lib/djMCQuestionnaireTemplates';
@@ -93,21 +94,35 @@ export function useDJMCQuestionnaire(eventId: string | null) {
       setLoading(true);
     }
     try {
-      // First, try to get existing questionnaire
-      const { data: existingQ, error: fetchError } = await supabase
+      const { data: bundled, error: bundleError } = await supabase
         .from('dj_mc_questionnaires')
-        .select('*')
+        .select('*, dj_mc_sections(*, dj_mc_items(*)), dj_mc_share_tokens(*)')
         .eq('event_id', eventId)
+        .order('order_index', { referencedTable: 'dj_mc_sections' })
+        .order('order_index', { referencedTable: 'dj_mc_sections.dj_mc_items' })
+        .order('created_at', { referencedTable: 'dj_mc_share_tokens', ascending: false })
         .maybeSingle();
-
-      if (fetchError) throw fetchError;
+      if (bundleError && !['PGRST200', 'PGRST201'].includes(bundleError.code)) throw bundleError;
+      const existing = bundleError ? await supabase.from('dj_mc_questionnaires').select('*').eq('event_id', eventId).maybeSingle() : { data: bundled, error: null };
+      if (existing.error) throw existing.error;
       if (currentEvent.current !== eventId || getCacheGeneration() !== generation) return;
 
-      let questionnaireId: string;
+      if (bundled?.event_id === eventId && Array.isArray(bundled.dj_mc_sections) &&
+          bundled.dj_mc_sections.every(section => Array.isArray(section.dj_mc_items)) &&
+          Array.isArray(bundled.dj_mc_share_tokens)) {
+        const { dj_mc_sections, dj_mc_share_tokens, ...questionnaireRecord } = bundled;
+        setCachedQuestionnaire({
+          ...questionnaireRecord,
+          sections: dj_mc_sections.map(({ dj_mc_items, ...section }) => ({ ...section, items: dj_mc_items }) as DJMCSection),
+        });
+        const tokens = dj_mc_share_tokens as DJMCShareToken[];
+        setShareTokens(tokens);
+        shareTokensCache.set(eventId, tokens);
+        return;
+      }
 
-      if (existingQ) {
-        questionnaireId = existingQ.id;
-      } else {
+      let record = existing.data;
+      if (!record) {
         // Create new questionnaire
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) throw new Error('Not authenticated');
@@ -120,19 +135,20 @@ export function useDJMCQuestionnaire(eventId: string | null) {
           .single();
 
         if (createError) throw createError;
-        questionnaireId = newQ.id;
+        record = newQ;
 
         // Create default sections and items
-        await createDefaultSections(questionnaireId);
+        await createDefaultSections(record.id);
       }
 
-      // Fetch full questionnaire with sections and items
-      const fullQuestionnaire = await fetchFullQuestionnaire(questionnaireId);
+      if (currentEvent.current !== eventId || getCacheGeneration() !== generation) return;
+      // Share links and sections are independent once the questionnaire is known.
+      const [fullQuestionnaire] = await Promise.all([
+        fetchFullQuestionnaire(record),
+        fetchShareTokens(record.id),
+      ]);
       if (currentEvent.current !== eventId || getCacheGeneration() !== generation) return;
       setCachedQuestionnaire(fullQuestionnaire);
-
-      // Fetch share tokens
-      await fetchShareTokens(questionnaireId);
     } catch (error) {
       if (currentEvent.current !== eventId || getCacheGeneration() !== generation) return;
       console.error('Error fetching questionnaire:', error);
@@ -188,14 +204,8 @@ export function useDJMCQuestionnaire(eventId: string | null) {
   };
 
   // Fetch full questionnaire with all relations
-  const fetchFullQuestionnaire = async (questionnaireId: string): Promise<DJMCQuestionnaire> => {
-    const { data: q, error: qError } = await supabase
-      .from('dj_mc_questionnaires')
-      .select('*')
-      .eq('id', questionnaireId)
-      .single();
-
-    if (qError) throw qError;
+  const fetchFullQuestionnaire = async (q: Tables<'dj_mc_questionnaires'>): Promise<DJMCQuestionnaire> => {
+    const questionnaireId = q.id;
 
     const { data: sections, error: sectionsError } = await supabase
       .from('dj_mc_sections')

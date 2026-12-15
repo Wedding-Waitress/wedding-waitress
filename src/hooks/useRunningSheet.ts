@@ -102,17 +102,21 @@ export function useRunningSheet(eventId: string | null) {
     const hasCached = sheetCache.has(eventId);
     if (!hasCached) setLoading(true);
     try {
-      const { data: existing, error: fetchErr } = await supabase
+      // Read existing rows and links in one RLS-protected request. Environments
+      // without a fresh relationship cache can still use the existing reads.
+      const { data: bundled, error: bundleError } = await supabase
         .from('running_sheets')
-        .select('*')
+        .select('*, running_sheet_items(*), running_sheet_share_tokens(*)')
         .eq('event_id', eventId)
+        .order('order_index', { referencedTable: 'running_sheet_items' })
+        .order('created_at', { referencedTable: 'running_sheet_share_tokens', ascending: false })
         .maybeSingle();
-      if (fetchErr) throw fetchErr;
+      if (bundleError && !['PGRST200', 'PGRST201'].includes(bundleError.code)) throw bundleError;
+      const existing = bundleError ? await supabase.from('running_sheets').select('*').eq('event_id', eventId).maybeSingle() : { data: bundled, error: null };
+      if (existing.error) throw existing.error;
 
-      let sheetId: string;
-      if (existing) {
-        sheetId = existing.id;
-      } else {
+      let sheetData = existing.data;
+      if (!sheetData) {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) throw new Error('Not authenticated');
         const { data: newSheet, error: createErr } = await supabase
@@ -121,7 +125,8 @@ export function useRunningSheet(eventId: string | null) {
           .select()
           .single();
         if (createErr) throw createErr;
-        sheetId = newSheet.id;
+        sheetData = newSheet;
+        const sheetId = newSheet.id;
 
         // Create default rows
         const rowsToInsert = DEFAULT_ROWS.map(r => ({ ...r, sheet_id: sheetId }));
@@ -132,19 +137,18 @@ export function useRunningSheet(eventId: string | null) {
         }
       }
 
-      // Fetch items
-      const { data: items, error: itemsErr } = await supabase
-        .from('running_sheet_items')
-        .select('*')
-        .eq('sheet_id', sheetId)
-        .order('order_index');
+      if (version !== fetchVersion.current || activeEvent.current !== eventId) return;
+      const sheetId = sheetData.id;
+      // Both collections only need the sheet ID; metadata came from the first read.
+      const [{ data: items, error: itemsErr }, { data: tokens }] = bundled &&
+        Array.isArray(bundled.running_sheet_items) && Array.isArray(bundled.running_sheet_share_tokens)
+        ? [{ data: bundled.running_sheet_items, error: null }, { data: bundled.running_sheet_share_tokens }]
+        : await Promise.all([
+          supabase.from('running_sheet_items').select('*').eq('sheet_id', sheetId).order('order_index'),
+          supabase.from('running_sheet_share_tokens').select('*').eq('sheet_id', sheetId)
+            .order('created_at', { ascending: false }),
+        ]);
       if (itemsErr) throw itemsErr;
-
-      const { data: sheetData } = await supabase
-        .from('running_sheets')
-        .select('*')
-        .eq('id', sheetId)
-        .single();
 
       if (version !== fetchVersion.current || activeEvent.current !== eventId) return;
       setSheet({ id: sheetId, event_id: eventId, user_id: sheetData?.user_id || '', items: items || [] });
@@ -154,13 +158,7 @@ export function useRunningSheet(eventId: string | null) {
       }
       if (sheetData?.section_notes !== undefined) setSectionNotes(sheetData.section_notes);
 
-      // Fetch share tokens
-      const { data: tokens } = await supabase
-        .from('running_sheet_share_tokens')
-        .select('*')
-        .eq('sheet_id', sheetId)
-        .order('created_at', { ascending: false });
-      if (version === fetchVersion.current && activeEvent.current === eventId) setShareTokens((tokens as RunningSheetShareToken[]) || []);
+      setShareTokens((tokens as RunningSheetShareToken[]) || []);
     } catch (error) {
       console.error('Error fetching running sheet:', error);
       toast({ title: 'Error', description: 'Failed to load running sheet', variant: 'destructive' });
