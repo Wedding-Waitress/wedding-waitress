@@ -152,11 +152,11 @@ export const TermsOfService = () => {
               <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
                 <li><PublicCopy text={"Essential includes 150 credits, Premium includes 250 credits, and Ultimate includes 450 credits"} /></li>
                 <li><PublicCopy text={"Each successfully delivered RSVP email or SMS uses one credit"} /></li>
-                <li><PublicCopy text={"Top up with 10 shared credits for A$11 or 100 for A$53.90, including 10% GST."} /></li>
+                <li><PublicCopy text={"Top up with 10 shared credits for A$11 or 100 for A$53.90."} /></li>
               </ul>
 
               <h3 className="text-xl font-semibold text-foreground mb-3 mt-6"><PublicCopy text={"Plan Expiry & Recovery Period"} /></h3>
-              <p className="text-muted-foreground leading-relaxed"><PublicCopy text={"Each couple plan covers one event and provides exactly 12 months of active planning access. You can extend for one month or any number of whole months at A$22 per month, paid upfront. Includes 10% GST worldwide."} /></p>
+              <p className="text-muted-foreground leading-relaxed"><PublicCopy text={"Each couple plan covers one event and provides exactly 12 months of active planning access. You can extend for one month or any number of whole months at A$22 per month, paid upfront."} /></p>
 
               <h3 className="text-xl font-semibold text-foreground mb-3 mt-6"><PublicCopy text={"Promotional Codes"} /></h3>
               <p className="text-muted-foreground leading-relaxed"><PublicCopy text={"We may offer promotional codes or discounts from time to time. These codes:"} /></p>
@@ -227,7 +227,7 @@ export const TermsOfService = () => {
               <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
                 <li><PublicCopy text={"One-time payment"} />: {Object.values(PUBLIC_COUPLE_PLAN_DETAILS).map((plan,index) => <React.Fragment key={plan.name}>{index > 0 ? ', ' : ''}<PublicCopy text={plan.name} /> <bdi dir="ltr">A${gstInclusiveAud(plan.priceAud).toFixed(2)}</bdi></React.Fragment>)}</li>
                 <li><PublicCopy text={"One event for 12 months"} /></li>
-                <li><PublicCopy text={"Prices are in AUD and include 10% GST worldwide. Discounts apply before GST."} /></li>
+                <li><PublicCopy text={"Prices are in AUD. Discounts apply before GST."} /></li>
                 <li><PublicCopy text={"Access is activated after successful payment verification."} /></li>
               </ul>
 
