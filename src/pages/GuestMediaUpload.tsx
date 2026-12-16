@@ -12,6 +12,7 @@ import { useGuestMediaUpload } from '@/hooks/useGuestMediaUpload';
 import { useGalleryGuestName, useGalleryGuestNameValidation } from '@/hooks/useGalleryGuestName';
 import { useFilePicker } from '@/hooks/useFilePicker';
 import { guestMediaRpcRetry } from '@/lib/guestMediaRpcRetry';
+import { guestUploadCapacityCopy } from '@/i18n/guestUploadCapacityCopy';
 import { Camera, Upload, Loader2, CheckCircle2, AlertCircle, AlertTriangle, X, Heart, Info, Images, BookOpen, ArrowLeft, ChevronDown } from 'lucide-react';
 import { formatBytes, validateFile, ValidationResult, ValidationStage } from '@/lib/mediaValidation';
 import { SeoHead } from '@/components/SEO/SeoHead';
@@ -135,10 +136,11 @@ interface GalleryUsage {
 }
 
 export const GuestMediaUpload: React.FC = () => {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
+  const capacityCopy = guestUploadCapacityCopy(i18n?.resolvedLanguage || i18n?.language);
   const { token } = useParams<{ token: string }>();
   const [gallery, setGallery] = useState<GalleryPublic | null>(null);
-  const [usage, setUsage] = useState<GalleryUsage | null>(null);
+  const [usageCheck, setUsageCheck] = useState<{ token: string; usage: GalleryUsage | null } | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -167,13 +169,7 @@ export const GuestMediaUpload: React.FC = () => {
   const { uploadFiles, progress, uploading, reset } = useGuestMediaUpload();
 
 
-  // Warm the Photo Booth chunk in the background so the first tap on the tab opens instantly.
-  useEffect(() => {
-    const id = window.setTimeout(() => { importPhotoBooth().catch(() => {}); }, 1200);
-    return () => window.clearTimeout(id);
-  }, []);
-
-
+  // Photo Booth code warms only through intent on its enabled tab.
 
   useEffect(() => {
     if (!token) return;
@@ -202,13 +198,6 @@ export const GuestMediaUpload: React.FC = () => {
     } catch { /* Restricted history access must not interrupt sharing. */ }
   }, [token, loading, activeTab]);
 
-  const loadUsage = useCallback(async () => {
-    if (!token) return;
-    const { data } = await (supabase as any).rpc('get_event_media_gallery_usage_public', { _token: token });
-    const row = Array.isArray(data) ? data[0] : data;
-    if (row) setUsage(row as GalleryUsage);
-  }, [token]);
-
   useEffect(() => {
     if (!token) { setNotFound(true); setLoading(false); return; }
     let cancelled = false;
@@ -217,10 +206,7 @@ export const GuestMediaUpload: React.FC = () => {
     setNotFound(false);
     (async () => {
       try {
-        const [{ data, error }] = await Promise.all([
-          guestMediaRpcRetry<any>(() => (supabase as any).rpc('get_event_media_gallery_public', { _token: token })),
-          loadUsage().catch(() => {}),
-        ]);
+        const { data, error } = await guestMediaRpcRetry<any>(() => (supabase as any).rpc('get_event_media_gallery_public', { _token: token }));
         if (cancelled) return;
         if (error) throw error;
         const row = Array.isArray(data) ? data[0] : data;
@@ -233,14 +219,54 @@ export const GuestMediaUpload: React.FC = () => {
       }
     })();
     return () => { cancelled = true; };
-  }, [token, loadUsage, loadAttempt]);
+  }, [token, loadAttempt]);
 
-  // Refresh usage after uploads finish so the gate reflects newly added files.
+  const uploadOn = !!gallery && gallery.guest_upload_enabled !== false;
+  const galleryOn = !!gallery && gallery.gallery_view_enabled !== false;
+  const boothOn = !!gallery?.photo_booth_enabled;
+  const guestbookOn = !!gallery?.guestbook_text_enabled || !!gallery?.video_guestbook_enabled;
+  const activeFeatureOn = { upload: uploadOn, gallery: galleryOn, booth: boothOn, guestbook: guestbookOn }[activeTab];
+  const uploadVisible = uploadOn && (activeTab === 'upload' || !activeFeatureOn);
+  const canCheckUsage = !!token && !loading && !loadError && !notFound && !!gallery?.is_open &&
+    (!gallery.password_required || unlocked) && uploadVisible;
+  const completedUploads = uploading ? 0 : progress.filter(p => p.status === 'done').length;
+
+  // Capacity affects Upload only. A slow count never delays the guest page or other tabs.
+  // If it is unavailable, the server still enforces every quota when registering an upload.
   useEffect(() => {
-    if (!uploading && progress.length > 0 && progress.some(p => p.status === 'done')) {
-      loadUsage();
-    }
-  }, [uploading, progress, loadUsage]);
+    if (!token || !canCheckUsage) return;
+    let cancelled = false;
+    const finish = (usage: GalleryUsage | null) => {
+      if (cancelled) return;
+      setUsageCheck(previous => !usage && previous?.token === token ? previous : { token, usage });
+    };
+    const timeout = window.setTimeout(() => finish(null), 5000);
+    (async () => {
+      try {
+        const { data, error } = await (supabase as any).rpc('get_event_media_gallery_usage_public', { _token: token });
+        finish(error ? null : (Array.isArray(data) ? data[0] : data) ?? null);
+      } catch { finish(null); }
+      finally { window.clearTimeout(timeout); }
+    })();
+    return () => { cancelled = true; window.clearTimeout(timeout); };
+  }, [token, canCheckUsage, completedUploads]);
+
+  const usage = usageCheck?.token === token ? usageCheck?.usage : null;
+  const checkingUsage = canCheckUsage && usageCheck?.token !== token;
+  const photosFull = !!usage && usage.photos_used >= usage.max_photos;
+  const videosFull = !!usage && usage.videos_used >= usage.max_videos;
+  const storageFull = !!usage && usage.bytes_used >= usage.max_total_bytes;
+  const allFull = storageFull || (photosFull && videosFull);
+  const blockedByCapacity = (item: ValidationResult) => {
+    if (!item.ok) return undefined;
+    const prior = progress.find(entry => entry.file === item.file);
+    // Already attempted files may have reserved a slot. Their retry must be handled by the server.
+    if (prior?.status === 'done' || (prior?.status === 'error' && prior.timings)) return undefined;
+    if (storageFull) return capacityCopy.storageLimit;
+    if (item.kind === 'photo' && photosFull) return capacityCopy.photoLimit;
+    if (item.kind === 'video' && videosFull) return capacityCopy.videoLimit;
+    return undefined;
+  };
 
   const openPicker = useCallback(() => {
     setPickerHint(null);
@@ -249,7 +275,7 @@ export const GuestMediaUpload: React.FC = () => {
 
   const onFiles = useCallback(async (picked: FileList | null) => {
     finishPicker();
-    if (!gallery) return;
+    if (!gallery || checkingUsage || allFull || uploading || validating) return;
     if (!picked || picked.length === 0) {
       setPickerHint(null);
       return;
@@ -291,23 +317,31 @@ export const GuestMediaUpload: React.FC = () => {
             reason: 'file_unreadable', reasonText: 'Photo or video could not be loaded from device/iCloud',
           };
         }
-        setItems(prev => prev.map((it, j) => j === idx ? result : it));
+        setItems(prev => prev.map(it => it.file === arr[i] ? result : it));
         setStages(prev => ({ ...prev, [idx]: 'ready' }));
       }
     };
     await Promise.all([prepareFiles(), prepareFiles()]);
     setValidating(false);
     if (fileInput.current) fileInput.current.value = '';
-  }, [gallery, items.length, finishPicker]);
+  }, [gallery, items.length, finishPicker, checkingUsage, allFull, uploading, validating]);
 
   const removeItem = (i: number) => {
+    if (validating || uploading) return;
     setItems(prev => prev.filter((_, idx) => idx !== i));
-    setStages(prev => { const n = { ...prev }; delete n[i]; return n; });
+    setStages(prev => Object.fromEntries(Object.entries(prev)
+      .filter(([idx]) => Number(idx) !== i)
+      .map(([idx, stage]) => [Number(idx) > i ? Number(idx) - 1 : Number(idx), stage])));
   };
 
   const onSubmit = async () => {
-    if (!gallery || !token || items.length === 0 || !validateName()) return;
-    await uploadFiles(items, {
+    if (!gallery || !token || checkingUsage || uploading || validating) return;
+    const ready = items.map(item => {
+      const reasonText = blockedByCapacity(item);
+      return reasonText ? { ...item, ok: false, reasonText } : item;
+    });
+    if (!ready.some(item => item.ok) || !validateName()) return;
+    await uploadFiles(ready, {
       token,
       uploaderName: name.trim(),
       caption: '',
@@ -496,7 +530,7 @@ export const GuestMediaUpload: React.FC = () => {
   }
 
 
-  const validCount = items.filter(i => i.ok).length;
+  const validCount = items.filter(item => item.ok && !blockedByCapacity(item)).length;
 
   const heroBg = theme.coverImageUrl;
   const heroBackdrop = heroBg || DEFAULT_HERO_BG;
@@ -610,10 +644,6 @@ export const GuestMediaUpload: React.FC = () => {
       {/* ---------- TABS + CONTENT ---------- */}
       <div id="gallery-explore" className="px-4 pt-1 pb-6 scroll-mt-4" style={{ backgroundColor: '#000000' }}>
       {(() => {
-        const uploadOn = gallery.guest_upload_enabled !== false;
-        const galleryOn = gallery.gallery_view_enabled !== false;
-        const boothOn = !!gallery.photo_booth_enabled;
-        const guestbookOn = !!gallery.guestbook_text_enabled || !!gallery.video_guestbook_enabled;
         type TabKey = 'upload' | 'gallery' | 'booth' | 'guestbook';
         const tabs = ([
           uploadOn ? 'upload' : null,
@@ -711,9 +741,6 @@ export const GuestMediaUpload: React.FC = () => {
 
 
           {(() => {
-            const photosFull = !!usage && usage.photos_used >= usage.max_photos;
-            const videosFull = !!usage && usage.videos_used >= usage.max_videos;
-            const storageFull = !!usage && usage.bytes_used >= usage.max_total_bytes;
             const anyFull = photosFull || videosFull || storageFull;
             const fullParts: string[] = [];
             if (photosFull) fullParts.push('photos');
@@ -727,9 +754,10 @@ export const GuestMediaUpload: React.FC = () => {
               <div className={`mb-4 flex items-start gap-2 rounded-xl border p-4 text-sm ${publicUploadStyles.capacityNotice}`}>
                 <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
                 <div>
-                  <div className="font-medium">The gallery is full</div>
+                  <div className="font-medium">{allFull ? 'The gallery is full' : photosFull ? capacityCopy.photoLimit : capacityCopy.videoLimit}</div>
                   <div className="text-xs mt-0.5">
-                    The {fullParts.join(' and ')} limit has been reached. Please check back later — the hosts may make more room soon. Thanks for wanting to share!
+                    {allFull ? <>The {fullParts.join(' and ')} limit has been reached. Please check back later — the hosts may make more room soon. Thanks for wanting to share!</>
+                      : photosFull ? capacityCopy.videosAvailable : capacityCopy.photosAvailable}
                   </div>
                 </div>
               </div>
@@ -739,7 +767,11 @@ export const GuestMediaUpload: React.FC = () => {
               ref={fileInput}
               type="file"
               multiple
-              accept={[...gallery.allowed_photo_mimes, ...gallery.allowed_video_mimes, '.mov', '.mp4', '.m4v'].join(',')}
+              accept={[
+                ...(photosFull ? [] : gallery.allowed_photo_mimes),
+                ...(videosFull ? [] : [...gallery.allowed_video_mimes, '.mov', '.mp4', '.m4v']),
+              ].join(',')}
+              disabled={checkingUsage || uploading || validating || allFull}
               className="hidden"
               onChange={e => onFiles(e.target.files)}
             />
@@ -747,13 +779,15 @@ export const GuestMediaUpload: React.FC = () => {
               type="button"
               className={`w-full h-14 text-base font-semibold rounded-xl px-3 ${publicUploadStyles.secondaryAction}`}
               onClick={openPicker}
-              disabled={uploading || validating || awaitingPicker || anyFull}
+              disabled={checkingUsage || uploading || validating || awaitingPicker || allFull}
             >
               {awaitingPicker
                 ? <><Loader2 className="animate-spin h-5 w-5 mr-2" /> Waiting for picker…</>
                 : validating
                   ? <><Loader2 className="animate-spin h-5 w-5 mr-2" /> Preparing selected media…</>
-                  : anyFull
+                  : checkingUsage
+                    ? <><Loader2 className="animate-spin h-5 w-5 mr-2" /> {t('loading')}</>
+                    : allFull
                     ? <><AlertCircle className="h-5 w-5 mr-2" /> Gallery full</>
                     : <><Upload className={publicUploadStyles.actionIcon} /> Choose Photos or Videos</>}
             </Button>
@@ -783,7 +817,8 @@ export const GuestMediaUpload: React.FC = () => {
                   const p = progress.some(entry => entry.file) ? progress.find(entry => entry.file === it.file) : progress[i];
                   const status = p?.status;
                   const stage = stages[i];
-                  const errMsg = p?.error || it.reasonText;
+                  const capacityError = blockedByCapacity(it);
+                  const errMsg = p?.error || it.reasonText || capacityError;
                   const isVideo = it.kind === 'video' || /\.(mov|mp4|m4v|qt)$/i.test(it.fileName);
                   const stillValidating = stage && stage !== 'ready';
                   const durationText =
@@ -800,7 +835,7 @@ export const GuestMediaUpload: React.FC = () => {
                             {durationText ? ` • ${durationText}` : ''}
                           </div>
                         </div>
-                        {!uploading && status !== 'done' && !stillValidating && (
+                        {!uploading && !validating && status !== 'done' && !stillValidating && (
                           <button
                             type="button"
                             aria-label={`Remove ${it.fileName}`}
@@ -825,7 +860,7 @@ export const GuestMediaUpload: React.FC = () => {
                           <span className={`text-xs flex items-center gap-1 ${publicUploadStyles.statusError}`}>
                             <AlertCircle className="h-3 w-3" /> {it.reasonText}
                           </span>
-                        ) : status === 'error' ? (
+                        ) : capacityError || status === 'error' ? (
                           <span className={`text-xs flex items-center gap-1 ${publicUploadStyles.statusError}`}>
                             <AlertCircle className="h-3 w-3" /> {errMsg}
                           </span>
@@ -868,7 +903,7 @@ export const GuestMediaUpload: React.FC = () => {
           <div className="pt-1">
             <Button
               className={`w-full h-14 text-base font-semibold rounded-xl px-3 leading-tight ${publicUploadStyles.primaryAction}`}
-              disabled={uploading || validating || validCount === 0}
+              disabled={checkingUsage || uploading || validating || validCount === 0}
               onClick={onSubmit}
             >
               {uploading

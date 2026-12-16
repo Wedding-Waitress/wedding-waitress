@@ -43,6 +43,29 @@ it('does not open hundreds of video decoders and releases thumbnails while the v
   expect(screen.getByRole('dialog')).toBeInTheDocument();
   expect(document.querySelectorAll('video')).toHaveLength(1);
 });
+it('pauses hidden-tab polls, refreshes on stale return and avoids overlapping background requests', async () => {
+  vi.useFakeTimers();
+  let visibility: DocumentVisibilityState = 'visible';
+  vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
+  render(<GuestBrowseGallery {...props} />);
+  await act(async () => {});
+  expect(api.invoke).toHaveBeenCalledTimes(1);
+  visibility = 'hidden';
+  fireEvent(document, new Event('visibilitychange'));
+  await act(() => vi.advanceTimersByTimeAsync(21100));
+  expect(api.invoke).toHaveBeenCalledTimes(1);
+  let finish!: (response: unknown) => void;
+  api.invoke.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  visibility = 'visible';
+  fireEvent(document, new Event('visibilitychange'));
+  expect(api.invoke).toHaveBeenCalledTimes(2);
+  fireEvent(document, new Event('visibilitychange'));
+  expect(api.invoke).toHaveBeenCalledTimes(2);
+  await act(async () => { finish({ data: { items: [photo('new')], ttl: 600 } }); });
+  expect(screen.getByText('1 memory shared')).toBeVisible();
+  fireEvent(document, new Event('visibilitychange'));
+  expect(api.invoke).toHaveBeenCalledTimes(2);
+});
 it('ignores a late response from the previous event', async () => {
   let finish!: (response: any) => void;
   api.invoke.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));

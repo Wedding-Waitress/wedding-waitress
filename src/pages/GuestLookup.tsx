@@ -12,6 +12,7 @@ import { GuestSeatingResult } from '@/components/GuestLookup/GuestSeatingResult'
 import { publicGuestSeatingRows } from '@/i18n/publicGuestSeatingCopy';
 import { publicGuestSearchRows } from '@/i18n/publicGuestSearchCopy';
 import { publicGuestLoadingRows } from '@/i18n/publicGuestLoadingCopy';
+import { formatGuestEventDate, guestEventStart } from '@/lib/guestEventDate';
 import { eventCalendarDayDistance, isInitialSearchAvailable, matchesGuestSearch } from '@/lib/guestNameSearch';
 import { ResponsiveWelcomeVideo } from '@/components/GuestLookup/ResponsiveWelcomeVideo';
 import React, { lazy, Suspense, useState, useEffect, useMemo, useRef, useCallback } from 'react';
@@ -174,6 +175,10 @@ export const GuestLookup: React.FC = () => {
   const [guests, setGuests] = useState<Guest[]>([]);
   const [event, setEvent] = useState<Event | null>(null);
   const verification = useGuestVerification(event?.id);
+  const eventTimezone = verification.eventTimezone || event?.event_timezone;
+  const guestEventDate = useMemo(() => formatGuestEventDate(event?.date), [event?.date]);
+  const eventStart = useMemo(() => eventTimezone ? guestEventStart(event?.date, event?.start_time, eventTimezone) : null,
+    [event?.date, event?.start_time, eventTimezone]);
   const verifiedGuests = useMemo(() => guests.map(guest => verification.party.find(member => member.id === guest.id) || guest), [guests, verification.party]);
   useEffect(()=>{let active=true;setWishesEnabled(false);if(event?.id)(supabase as any).rpc('video_wishes_available',{_event_id:event.id}).then(({data}:any)=>{if(active)setWishesEnabled(data===true);});return()=>{active=false;};},[event?.id]);
   const [loading, setLoading] = useState(true);
@@ -357,12 +362,18 @@ export const GuestLookup: React.FC = () => {
       setGuests([]);
       setRecipientGuestId(null);
       try {
-        // Use the new public RPC function that bypasses RLS
-        const { data: publicData, error: rpcError } = await withLookupTimeout(signal => supabase
-          .rpc('qr_guest_public_event', { event_slug: eventSlug, access_token: null })
-          .abortSignal(signal));
-
+        // These reads are independent. Do not expose a personal invitation
+        // until the returned recipient is checked against this event's rows.
+        const [publicResult, recipientResult] = await Promise.all([
+          withLookupTimeout(signal => supabase
+            .rpc('qr_guest_public_event', { event_slug: eventSlug, access_token: null })
+            .abortSignal(signal)),
+          inviteToken ? withLookupTimeout<{ data: { guest_id: string }[] | null; error: unknown }>(signal => (supabase as any)
+            .rpc('qr_guest_invite_recipient', { _access_token: inviteToken })
+            .abortSignal(signal)) : null,
+        ]);
         if (cancelled) return;
+        const { data: publicData, error: rpcError } = publicResult;
 
         if (rpcError) throw rpcError;
 
@@ -395,7 +406,6 @@ export const GuestLookup: React.FC = () => {
               allow_guest_plus_ones: !!(firstRow as any).event_allow_guest_plus_ones,
               collect_guest_addresses: !!(firstRow as any).event_collect_guest_addresses,
             };
-        setEvent(eventData);
 
         // Song request settings are fetched by a dedicated effect keyed on event.id
 
@@ -435,15 +445,9 @@ export const GuestLookup: React.FC = () => {
             address_received: !!(row as any).guest_address_received,
           }));
 
-        setGuests(transformedGuests);
-
         if (inviteToken) {
-          const { data: tokenGuest, error: tokenError } = await withLookupTimeout<{ data: { guest_id: string }[] | null; error: unknown }>(signal => (supabase as any)
-            .rpc('qr_guest_invite_recipient', { _access_token: inviteToken })
-            .abortSignal(signal));
-          if (cancelled) return;
-          const recipientId = tokenGuest?.[0]?.guest_id;
-          if (tokenError) throw tokenError;
+          const recipientId = recipientResult?.data?.[0]?.guest_id;
+          if (recipientResult?.error) throw recipientResult.error;
           if (!recipientId || !transformedGuests.some((guest) => guest.id === recipientId)) {
             setEvent(null);
             return;
@@ -453,6 +457,9 @@ export const GuestLookup: React.FC = () => {
           setSearchTerm(`${recipient.first_name} ${recipient.last_name}`.trim());
           setSelectedSearchGuestId(recipientId);
         }
+
+        setEvent(eventData);
+        setGuests(transformedGuests);
 
         // Extract live view settings from RPC response (already fetched securely)
         if (firstRow) {
@@ -474,6 +481,7 @@ export const GuestLookup: React.FC = () => {
         }
       } catch (error) {
         if (cancelled) return;
+        lookupControllers.forEach(controller => controller.abort());
         console.error('Error fetching event data:', error);
         setEvent(null);
         setRecipientGuestId(null);
@@ -795,18 +803,10 @@ export const GuestLookup: React.FC = () => {
       {/* Event Date, Venue & Countdown - between hero and buttons */}
       <div className={`${styles.eventDetails} w-full py-4 px-4`}>
         <div className="max-w-4xl mx-auto text-center space-y-2">
-          <div data-live-body className="flex items-center justify-center text-foreground text-sm md:text-base font-medium">
+          {guestEventDate && <div data-live-body className="flex items-center justify-center text-foreground text-sm md:text-base font-medium">
             <Calendar className="w-4 h-4 mr-2 text-primary" />
-            <span>{(() => {
-              const d = new Date(event.date);
-              const dayName = d.toLocaleDateString('en-US', { weekday: 'long' });
-              const day = d.getDate();
-              const suffix = [11,12,13].includes(day) ? 'th' : ['st','nd','rd'][(day % 10) - 1] || 'th';
-              const month = d.toLocaleDateString('en-US', { month: 'long' });
-              const year = d.getFullYear();
-              return `${dayName} ${day}${suffix} ${month} ${year}`;
-            })()}</span>
-          </div>
+            <span>{guestEventDate}</span>
+          </div>}
           {(() => {
             const hasCeremony = !!(event.ceremony_venue || event.ceremony_start_time || event.ceremony_finish_time);
             const formatRange = (start?: string | null, finish?: string | null) => {
@@ -848,15 +848,8 @@ export const GuestLookup: React.FC = () => {
           })()}
           {/* Countdown */}
           {(() => {
-            const eventDate = new Date(event.date);
-            if (event.start_time) {
-              const [h, m] = event.start_time.split(':').map(Number);
-              eventDate.setHours(h, m, 0, 0);
-            } else {
-              eventDate.setHours(0, 0, 0, 0);
-            }
-            const now = new Date();
-            const diff = eventDate.getTime() - now.getTime();
+            if (eventStart === null) return null;
+            const diff = eventStart - searchClock;
             if (diff <= 0) return null;
 
             const totalHours = Math.floor(diff / (1000 * 60 * 60));
@@ -873,6 +866,7 @@ export const GuestLookup: React.FC = () => {
             if (remainingDays > 0) parts.push(`${remainingDays} ${remainingDays === 1 ? 'Day' : 'Days'}`);
             if (hours > 0) parts.push(`${hours} ${hours === 1 ? 'Hour' : 'Hours'}`);
 
+            if (!parts.length) return null;
             return (
               <p className="text-foreground font-medium text-sm md:text-base mt-1 flex items-center justify-center gap-1.5">
                 <Hourglass className="h-4 w-4 text-primary" />
@@ -1023,7 +1017,7 @@ export const GuestLookup: React.FC = () => {
                             filteredGuests.map((guest) => (
                               <React.Fragment key={guest.id}>
                               {isOpenSearchMode ? (
-                                <GuestSeatingResult guest={guest} eventId={event.id} copy={seatingCopy} />
+                                <GuestSeatingResult guest={guest} eventId={event.id} copy={seatingCopy} loadCopy={loadCopy} />
                               ) : !verification.verifiedFor(guest.id) ? (
                                 <GuestVerificationGate eventId={event.id} guestId={guest.id} fullName={`${guest.first_name} ${guest.last_name}`} copy={verificationCopy} onVerified={verification.accept} />
                               ) : (<>
@@ -1140,6 +1134,7 @@ export const GuestLookup: React.FC = () => {
                           const tableGuest = filteredGuests.find(g => g.table_id === tableId);
                           return (tableGuest?.table_no || tableGuest?.table_id) ? (
                             <TableVisualization
+                              loadCopy={loadCopy}
                               navigation={homeButton}
                               key={tableId}
                               tableId={tableId!}

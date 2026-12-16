@@ -53,7 +53,7 @@ describe('RSVP invitation public seating links', () => {
     const guestLookup = readFileSync('src/pages/GuestLookup.tsx', 'utf8');
     expect(app).toContain('<Route path="/qr/:code" element={<QRRedirect />} />');
     expect(app).toContain('<Route path="/s/:eventSlug" element={<GuestLookup />} />');
-    expect(guestLookup).toContain("get_public_event_with_data_secure");
+    expect(guestLookup).toContain("qr_guest_public_event");
     expect(guestLookup).toContain('Event Not Found');
   });
 

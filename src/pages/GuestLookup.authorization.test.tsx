@@ -67,6 +67,39 @@ describe('guest update action authorization', () => {
     expect(invoke.mock.calls[0][1].body).toMatchObject({action:'request',full_name:'Nader Elalfy'});
     expect(invoke.mock.calls[0][1].body).not.toHaveProperty('mobile');
   });
+  it('starts both personal invite reads together without exposing the event before recipient verification', async () => {
+    const fallback = rpc.getMockImplementation()!;
+    let eventReady!: (value: unknown) => void;
+    let recipientReady!: (value: unknown) => void;
+    rpc.mockImplementation((name, args) => {
+      if (name !== 'qr_guest_public_event' && name !== 'qr_guest_invite_recipient') return fallback(name, args);
+      const result = new Promise(resolve => {
+        if (name === 'qr_guest_public_event') eventReady = resolve;
+        else recipientReady = resolve;
+      });
+      return Object.assign(result, { abortSignal: () => result });
+    });
+    mount('?invite=personal-token');
+    await waitFor(() => { expect(eventReady).toBeTypeOf('function'); expect(recipientReady).toBeTypeOf('function'); });
+    await act(async () => eventReady({ data: rows, error: null }));
+    expect(screen.queryByText('Test Wedding')).not.toBeInTheDocument();
+    await act(async () => recipientReady({ data: [{ guest_id: 'not-in-this-event' }], error: null }));
+    expect(await screen.findByText('Event Not Found')).toBeInTheDocument();
+    expect(screen.queryByText('Test Wedding')).not.toBeInTheDocument();
+  });
+
+  it('omits a hidden date and countdown rather than showing the epoch', async () => {
+    const fallback = rpc.getMockImplementation()!;
+    rpc.mockImplementation((name, args) => {
+      if (name !== 'qr_guest_public_event') return fallback(name, args);
+      const result = Promise.resolve({ data: rows.map(row => ({ ...row, event_date: null })), error: null });
+      return Object.assign(result, { abortSignal: () => result });
+    });
+    mount();
+    await screen.findByText('Test Wedding');
+    expect(screen.queryByText(/January 1970|to go/)).not.toBeInTheDocument();
+  });
+
   it('does not grant editing by searching a name on the general QR destination', async () => {
     mount();
     await search('Nader Elalfy');

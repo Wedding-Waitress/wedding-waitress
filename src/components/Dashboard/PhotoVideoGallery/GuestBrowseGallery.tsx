@@ -83,6 +83,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
   const openIndex = openId === null ? null : items.findIndex(item => item.id === openId);
   const feedRequest = useRef(0);
   const feedController = useRef<AbortController | null>(null);
+  const lastFeedSuccess = useRef<number | null>(null);
   const mediaLinks = useRef(new Map<string, { url: string; expires: number }>());
   const [slideshow, setSlideshow] = useState(false);
   const canDelete = useMediaDeletionPermission(null, token);
@@ -95,6 +96,8 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
   const load = useCallback(async (showSpinner: boolean) => {
+    // Only explicit refreshes can replace an in-flight request. Background polling must not interrupt it.
+    if (!showSpinner && feedController.current) return;
     const request = ++feedRequest.current;
     feedController.current?.abort();
     const controller = new AbortController();
@@ -116,6 +119,7 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
 
       // Polling must not restart every image/video with a fresh URL signature.
       const now = Date.now();
+      lastFeedSuccess.current = now;
       const ttl = Math.max(1, Number(data?.ttl) || 600) * 1000;
       const nextLinks = new Map<string, { url: string; expires: number }>();
       const next = rows.filter(row => isPublicGalleryMedia(row) || row.source_category === 'video_wishes').map(row => {
@@ -132,26 +136,36 @@ export const GuestBrowseGallery: React.FC<Props> = ({ token, theme, accent, refr
       if (mounted.current && request === feedRequest.current && showSpinner && !mediaLinks.current.size) setError((e as Error).message || 'Could not load the gallery');
     } finally {
       window.clearTimeout(timeout);
+      if (feedController.current === controller) feedController.current = null;
       if (mounted.current && request === feedRequest.current) setLoading(false);
     }
   }, [token]);
 
   useEffect(() => {
     mediaLinks.current.clear();
+    lastFeedSuccess.current = null;
     setItems([]);
     setOpenId(null);
     setSlideshow(false);
     setError(null);
-    return () => { feedRequest.current++; feedController.current?.abort(); };
+    return () => { feedRequest.current++; feedController.current?.abort(); feedController.current = null; };
   }, [token]);
 
   useEffect(() => { load(true); }, [load, refreshKey]);
 
   useEffect(() => {
-    const id = window.setInterval(() => {
+    const refreshIfVisible = () => {
       if (document.visibilityState !== 'hidden') void load(false);
-    }, POLL_MS);
-    return () => window.clearInterval(id);
+    };
+    const onVisibilityChange = () => {
+      if (lastFeedSuccess.current === null || Date.now() - lastFeedSuccess.current >= POLL_MS) refreshIfVisible();
+    };
+    const id = window.setInterval(refreshIfVisible, POLL_MS);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, [load]);
 
   const count = items.length;

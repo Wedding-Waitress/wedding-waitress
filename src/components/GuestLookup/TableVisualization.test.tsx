@@ -87,7 +87,22 @@ it('clears previous seating while switching tables and ignores late responses', 
   view.rerender(<TableVisualization tableId="third" tableNumber={3} eventId="event"/>);
   expect(screen.queryByTitle('second Guest')).not.toBeInTheDocument();
   await act(async()=>pending.get('third')!({data:null,error:new Error('Denied')}));
-  expect(await screen.findByText('Table information not available')).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
+});
+
+it('retains verified assignment and retries missing diagram details without drawing incorrect seats', async () => {
+  const onTableReady = vi.fn();
+  let semanticsOk = false;
+  rpc.mockImplementation(async (name: string) => name === 'get_public_table_semantics'
+    ? (semanticsOk ? { error: null, data: { table_purpose: 'standard' } } : { error: new Error('Temporary failure'), data: null })
+    : { error: null, data: [{ table_id: 'table', table_no: 7, table_name: 'Orchid', limit_seats: 4, guest_id: 'fixture', guest_first_name: 'Test', guest_last_name: 'Guest', guest_seat_no: 2 }] });
+  const view = render(<TableVisualization tableId="table" eventId="event" tableNumber={7} onTableReady={onTableReady} />);
+  const retry = await screen.findByRole('button', { name: 'Try again' });
+  expect(onTableReady).toHaveBeenLastCalledWith({ tableNumber: 7, tableName: 'Orchid', seats: { fixture: 2 } });
+  expect(view.container.querySelector('[data-round-guest-table]')).not.toBeInTheDocument();
+  semanticsOk = true;
+  await act(async () => retry.click());
+  expect(await screen.findByText('Seated Guests')).toBeInTheDocument();
 });
 
 it('marks only the selected name by ID, including duplicate names and similar names', async () => {

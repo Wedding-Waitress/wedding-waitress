@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { publicGuestLoadingRows } from '@/i18n/publicGuestLoadingCopy';
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Utensils } from 'lucide-react';
 import {useGuestExperienceClient} from '@/contexts/GuestExperiencePreviewContext';
@@ -34,6 +36,7 @@ interface TableVisualizationProps {
   selectedGuestId?: string | null;
   onTableReady?: (summary: TableAssignmentSummary | null) => void;
   navigation?: React.ReactNode;
+  loadCopy?: readonly string[];
   tableId: string;
   tableNumber: number;
   eventId: string;
@@ -44,12 +47,15 @@ export const TableVisualization: React.FC<TableVisualizationProps> = ({
   tableId,
   tableNumber,
   navigation,
+  loadCopy = publicGuestLoadingRows.en,
   onTableReady,
   eventId
 }) => {
   const supabase=useGuestExperienceClient();
   const [tableData, setTableData] = useState<TableData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [diagramUnavailable, setDiagramUnavailable] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const headViewport = useRef<HTMLDivElement>(null);
   const headDiagram = useRef<HTMLDivElement>(null);
   const [headFit, setHeadFit] = useState({ width: 560, height: 200 });
@@ -70,19 +76,20 @@ export const TableVisualization: React.FC<TableVisualizationProps> = ({
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setDiagramUnavailable(false);
     setTableData(null);
     onTableReady?.(null);
     const fetchTableData = async () => {
       try {
         // Use public RPC function to fetch table data (bypasses RLS)
-        const [{ data, error }, { data: semanticData, error: semanticError }] = await Promise.all([
+        const [{ data, error }, semanticResult] = await Promise.all([
           supabase.rpc('get_public_table_data', { p_table_id: tableId, p_event_id: eventId }),
-          (supabase.rpc as any)('get_public_table_semantics', { p_table_id: tableId, p_event_id: eventId }),
+          Promise.resolve().then(() => (supabase.rpc as any)('get_public_table_semantics', { p_table_id: tableId, p_event_id: eventId }))
+            .then(result => ({ data: result.data, error: !!result.error }), () => ({ data: null, error: true })),
         ]);
 
         if (cancelled) return;
         if (error) throw error;
-        if (semanticError) throw semanticError;
 
         if (!data || data.length === 0) {
           setTableData(null);
@@ -91,7 +98,7 @@ export const TableVisualization: React.FC<TableVisualizationProps> = ({
 
         // Transform RPC response into TableData format
         const firstRow = data[0];
-        const semantics = (semanticData ?? {}) as Record<string, unknown>;
+        const semantics = (semanticResult.data ?? {}) as Record<string, unknown>;
         const tableInfo: TableData = {
           id: firstRow.table_id,
           table_no: firstRow.table_no,
@@ -114,11 +121,18 @@ export const TableVisualization: React.FC<TableVisualizationProps> = ({
             }))
         };
 
-        setTableData(tableInfo);
         onTableReady?.({ tableNumber: tableInfo.table_no, tableName: tableInfo.name, seats: Object.fromEntries(tableInfo.guests.map(guest => [guest.id, guest.seat_no])) });
+        // An independently validated assignment is still useful, but without
+        // the geometry we must not silently draw a possible head table as round.
+        if (semanticResult.error) {
+          setDiagramUnavailable(true);
+          return;
+        }
+        setTableData(tableInfo);
       } catch (error) {
         if (cancelled) return;
         console.error('Error fetching table data:', error);
+        setDiagramUnavailable(true);
         setTableData(null);
       } finally {
         if (!cancelled) setLoading(false);
@@ -131,7 +145,7 @@ export const TableVisualization: React.FC<TableVisualizationProps> = ({
       setLoading(false);
     }
     return () => { cancelled = true; };
-  }, [tableId, eventId, onTableReady]);
+  }, [tableId, eventId, onTableReady, attempt]);
 
   if (loading) {
     return (
@@ -153,7 +167,8 @@ export const TableVisualization: React.FC<TableVisualizationProps> = ({
         {navigation}
         <CardContent className="p-6 text-center text-muted-foreground">
           <MapPin className="w-12 h-12 mx-auto mb-2 opacity-50" />
-          <p>Table information not available</p>
+          <p role="status">{diagramUnavailable ? loadCopy[1] : 'Table information not available'}</p>
+          {diagramUnavailable && <Button type="button" variant="outline" className="mt-3" onClick={() => setAttempt(previous => previous + 1)}>{loadCopy[2]}</Button>}
         </CardContent>
       </Card>
     );

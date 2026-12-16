@@ -119,6 +119,7 @@ const renderPage = () => render(
 async function chooseMedia(container: HTMLElement, files: File[]) {
   const input = container.querySelector('input[type="file"]') as HTMLInputElement;
   expect(input).toBeInTheDocument();
+  await waitFor(() => expect(input).toBeEnabled());
   const validationCallsBeforeSelection = mocks.validateFile.mock.calls.length;
   fireEvent.change(input, { target: { files } });
   await waitFor(() => expect(mocks.validateFile).toHaveBeenCalledTimes(validationCallsBeforeSelection + files.length));
@@ -205,6 +206,49 @@ describe('guest-facing Photo & Video Sharing Upload experience', () => {
     vi.clearAllMocks();
   });
 
+  it('renders the guest page before a slow capacity check and leaves Gallery usable', async () => {
+    let finishUsage!: (result: {data: typeof usage[]; error: null}) => void;
+    const deferredUsage = new Promise<{data: typeof usage[]; error: null}>(resolve => { finishUsage = resolve; });
+    mocks.rpc.mockImplementation((name: string) => name === 'get_event_media_gallery_usage_public'
+      ? deferredUsage : Promise.resolve({ data: [gallery], error: null }));
+    const {container} = renderPage();
+    expect(await screen.findByRole('heading', { name: gallery.event_name, level: 1 })).toBeVisible();
+    expect(container.querySelector('input[type=file]')).toBeDisabled();
+    const nav = within(container.querySelector('[data-public-upload-navigation]') as HTMLElement);
+    fireEvent.click(nav.getByRole('button', { name: 'Gallery' }));
+    expect(screen.getByTestId('guest-gallery')).toBeVisible();
+    await act(async () => { finishUsage({ data: [usage], error: null }); });
+  });
+
+  it.each(['photo', 'video'] as const)('keeps the other media kind available when the %s limit is reached', async kind => {
+    const full = { ...usage, ...(kind === 'photo' ? { photos_used: usage.max_photos } : { videos_used: usage.max_videos }) };
+    mocks.rpc.mockImplementation(async (name: string) => ({data: name === 'get_event_media_gallery_public' ? [gallery] : [full], error: null}));
+    mocks.validateFile.mockImplementation(async (file: File) => ({ ...validated(file), kind: file.type.startsWith('image/') ? 'photo' : 'video' }));
+    const {container} = renderPage();
+    const remaining = kind === 'photo' ? 'videos' : 'photos';
+    expect(await screen.findByText('You can still share ' + remaining + '.')).toBeVisible();
+    const input = container.querySelector('input[type=file]') as HTMLInputElement;
+    expect(input).toBeEnabled();
+    expect(input.accept).toContain(kind === 'photo' ? 'video/mp4' : 'image/jpeg');
+    expect(input.accept).not.toContain(kind === 'photo' ? 'image/jpeg' : 'video/mp4');
+    const photo = new File(['fixture'], 'sample.jpg', {type:'image/jpeg'});
+    const video = new File(['fixture'], 'sample.mp4', {type:'video/mp4'});
+    await chooseMedia(container, [photo, video]);
+    expect(screen.getAllByText('The ' + kind + ' limit has been reached.')).toHaveLength(2);
+    fireEvent.change(screen.getByLabelText(/Please Add Your Full Name First/), {target:{value:'Fixture Guest'}});
+    fireEvent.click(screen.getByRole('button', {name:'Share 1 Photo or Video'}));
+    await waitFor(() => expect(mocks.uploadFiles).toHaveBeenCalledOnce());
+    const submitted = mocks.uploadFiles.mock.calls[0][0] as ValidationResult[];
+    expect(submitted.filter(file => file.ok).map(file => file.kind)).toEqual([kind === 'photo' ? 'video' : 'photo']);
+  });
+
+  it('blocks the whole picker when the total storage limit is reached', async () => {
+    mocks.rpc.mockImplementation(async (name: string) => ({ data: name === 'get_event_media_gallery_public' ? [gallery] : [{...usage, bytes_used: usage.max_total_bytes}], error: null }));
+    const {container} = renderPage();
+    expect(await screen.findByRole('button', {name:'Gallery full'})).toBeDisabled();
+    expect(container.querySelector('input[type=file]')).toBeDisabled();
+  });
+
   it('prepares at most two files together, preserves selection order and retains individual failures', async () => {
     const files = ['first.jpg','second.jpg','unreadable.jpg'].map(name=>new File(['fixture'],name,{type:'image/jpeg'}));
     const pending: Array<{resolve:(value:ValidationResult)=>void;reject:(error:Error)=>void}> = [];
@@ -215,6 +259,7 @@ describe('guest-facing Photo & Video Sharing Upload experience', () => {
     expect(screen.getByRole('button',{name:/^Share .*Photo/})).toBeDisabled();
     await act(async()=>{pending[1].resolve(validated(files[1]));});
     await waitFor(()=>expect(mocks.validateFile).toHaveBeenCalledTimes(3));
+    expect(screen.queryByRole('button', { name: 'Remove second.jpg' })).not.toBeInTheDocument();
     expect(screen.getByRole('button',{name:/^Share .*Photo/})).toBeDisabled();
     await act(async()=>{pending[2].reject(new Error('Unreadable device file'));pending[0].resolve(validated(files[0]));});
     await waitFor(()=>expect(screen.getByRole('button',{name:/^Share .*Photo/})).toBeEnabled());
@@ -321,11 +366,13 @@ describe('guest-facing Photo & Video Sharing Upload experience', () => {
   });
 
   it('uses the shared green for each calculated progress fill and retains the existing track', async () => {
-    mocks.uploadState.uploading = true;
-    mocks.uploadState.progress = [{ fileName: 'uploading.jpg', status: 'uploading', percent: 64 }];
-    const { container } = renderPage();
+    const view = renderPage();
     await screen.findByRole('heading', { name: gallery.event_name });
-    await chooseMedia(container, [new File(['photo'], 'uploading.jpg', { type: 'image/jpeg' })]);
+    const file = new File(['photo'], 'uploading.jpg', { type: 'image/jpeg' });
+    await chooseMedia(view.container, [file]);
+    mocks.uploadState.uploading = true;
+    mocks.uploadState.progress = [{ file, fileName: file.name, status: 'uploading', percent: 64 }];
+    view.rerender(<MemoryRouter initialEntries={['/gallery/public-token']}><Routes><Route path='/gallery/:token' element={<GuestMediaUpload />} /></Routes></MemoryRouter>);
 
     expect(screen.getByRole('button', { name: 'Uploading…' })).toBeDisabled();
     const progressbar = screen.getByRole('progressbar', { name: 'Uploading uploading.jpg' });

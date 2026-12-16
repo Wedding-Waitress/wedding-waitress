@@ -66,6 +66,9 @@ function harness(options: { emailFail?: boolean; smsFail?: boolean; noConfig?: b
   for (const channel of ['email', 'sms']) {
     load(`supabase/functions/send-rsvp-${channel}/index.ts`, {
       ...deps, ...sms, ...email, ...publicRsvpLink, guardSuspendedCustomer: async () => null,
+      requirePlanningEventOwner: async (_client: unknown, userId: string) => userId,
+      loadInvitationHero: async () => null,
+      renderInvitationEmail: () => ({ html: "<p>Fictional invitation</p>", text: "Fictional invitation" }),
       Deno: { env, serve: (handler: (req: Request) => Promise<Response>) => { handlers[channel] = handler; } },
     });
   }
