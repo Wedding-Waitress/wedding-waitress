@@ -13,7 +13,9 @@ export const publicLegalTermsSources = [
   "This does not affect any refund, cancellation, compensation or other remedy you are entitled to under the Australian Consumer Law or other applicable law.",
   "For help with payment errors or service failures, contact support@weddingwaitress.com.au.",
   "Any change, suspension or discontinuation is subject to Section 12 and your non-excludable legal rights.",
-  "This section is subject to Section 12 and does not require you to cover loss caused by our own negligence, fraud, wilful misconduct, or breach of these Terms or applicable law."
+  "This section is subject to Section 12 and does not require you to cover loss caused by our own negligence, fraud, wilful misconduct, or breach of these Terms or applicable law.",
+  "Top up with 10 shared credits for A$11 or 100 for A$53.90.",
+  "Prices are in AUD. Discounts apply before GST."
 ];
 export const publicLegalTermsRows: Record<string,string[]> = {en:publicLegalTermsSources,
 "it":[
@@ -30,7 +32,9 @@ export const publicLegalTermsRows: Record<string,string[]> = {en:publicLegalTerm
   "Ciò non pregiudica alcun rimborso, cancellazione, risarcimento o altro rimedio a cui hai diritto ai sensi della Australian Consumer Law o di altre leggi applicabili.",
   "Per assistenza relativa a errori di pagamento o disservizi, contatta support@weddingwaitress.com.au.",
   "Qualsiasi modifica, sospensione o interruzione definitiva è soggetta alla Sezione 12 e ai tuoi diritti legali non escludibili.",
-  "Questa sezione è soggetta alla Sezione 12 e non ti impone di sostenere perdite causate da nostra negligenza, frode, condotta dolosa o violazione di queste Condizioni o della legge applicabile."
+  "Questa sezione è soggetta alla Sezione 12 e non ti impone di sostenere perdite causate da nostra negligenza, frode, condotta dolosa o violazione di queste Condizioni o della legge applicabile.",
+  "Ricarica con 10 crediti condivisi per A$11 o 100 per A$53.90.",
+  "I prezzi sono in AUD. Gli sconti si applicano prima della GST."
 ],
 "ar":[
   "6.3 الاحتفاظ بنسخ من بياناتك",
@@ -46,7 +50,9 @@ export const publicLegalTermsRows: Record<string,string[]> = {en:publicLegalTerm
   "لا يؤثر ذلك على أي حق لك في استرداد الأموال أو الإلغاء أو التعويض أو أي سبيل انتصاف آخر بموجب قانون المستهلك الأسترالي أو أي قانون آخر واجب التطبيق.",
   "للمساعدة بشأن أخطاء الدفع أو الإخفاقات في الخدمة، تواصل عبر support@weddingwaitress.com.au.",
   "يخضع أي تعديل أو تعليق أو إيقاف نهائي للقسم 12 ولحقوقك القانونية التي لا يجوز استبعادها.",
-  "يخضع هذا القسم للقسم 12، ولا يلزمك بتغطية خسائر ناتجة عن إهمالنا أو احتيالنا أو سوء سلوكنا المتعمد أو مخالفتنا لهذه الشروط أو للقانون واجب التطبيق."
+  "يخضع هذا القسم للقسم 12، ولا يلزمك بتغطية خسائر ناتجة عن إهمالنا أو احتيالنا أو سوء سلوكنا المتعمد أو مخالفتنا لهذه الشروط أو للقانون واجب التطبيق.",
+  "اشحن الرصيد بـ10 أرصدة مشتركة مقابل A$11 أو 100 مقابل A$53.90.",
+  "الأسعار بالدولار الأسترالي. تُطبّق الخصومات قبل الضريبة."
 ],
 "zh":[
   "6.3 保留您的数据副本",
@@ -62,7 +68,9 @@ export const publicLegalTermsRows: Record<string,string[]> = {en:publicLegalTerm
   "这不会影响您根据《澳大利亚消费者法》或其他适用法律享有的任何退款、取消、赔偿或其他救济权利。",
   "如需付款错误或服务故障方面的帮助，请联系 support@weddingwaitress.com.au。",
   "任何变更、暂停或终止均受第12节及您依法不得排除的权利约束。",
-  "本节受第12节约束，不要求您承担因我们的疏忽、欺诈、故意不当行为，或违反本条款或适用法律而造成的损失。"
+  "本节受第12节约束，不要求您承担因我们的疏忽、欺诈、故意不当行为，或违反本条款或适用法律而造成的损失。",
+  "充值10个共用点数需A$11，100个需A$53.90。",
+  "价格以澳元计价。折扣在税前计算。"
 ],
 "vi":[
   "6.3 Giữ bản sao dữ liệu của bạn",
@@ -78,7 +86,9 @@ export const publicLegalTermsRows: Record<string,string[]> = {en:publicLegalTerm
   "Điều này không ảnh hưởng đến quyền được hoàn tiền, hủy, bồi thường hoặc biện pháp khắc phục khác theo Luật Người tiêu dùng Úc hoặc luật áp dụng khác.",
   "Để được hỗ trợ về lỗi thanh toán hoặc sự cố dịch vụ, hãy liên hệ support@weddingwaitress.com.au.",
   "Mọi thay đổi, tạm ngừng hoặc chấm dứt đều tuân theo Mục 12 và các quyền pháp lý không thể bị loại trừ của bạn.",
-  "Mục này tuân theo Mục 12 và không yêu cầu bạn gánh chịu tổn thất do sự bất cẩn, gian lận, hành vi sai trái cố ý của chúng tôi, hoặc việc chúng tôi vi phạm các Điều khoản này hay luật áp dụng gây ra."
+  "Mục này tuân theo Mục 12 và không yêu cầu bạn gánh chịu tổn thất do sự bất cẩn, gian lận, hành vi sai trái cố ý của chúng tôi, hoặc việc chúng tôi vi phạm các Điều khoản này hay luật áp dụng gây ra.",
+  "Nạp 10 tín dụng dùng chung với A$11 hoặc 100 với A$53.90.",
+  "Giá tính bằng AUD. Giảm giá được áp dụng trước GST."
 ],
 "hi":[
   "6.3 अपने डेटा की प्रतियाँ रखना",
@@ -94,7 +104,9 @@ export const publicLegalTermsRows: Record<string,string[]> = {en:publicLegalTerm
   "इससे ऑस्ट्रेलियाई उपभोक्ता कानून या अन्य लागू कानून के तहत आपको मिलने वाली किसी धनवापसी, रद्दीकरण, मुआवज़े या अन्य उपचार का अधिकार प्रभावित नहीं होता।",
   "भुगतान संबंधी त्रुटियों या सेवा की विफलता में सहायता के लिए support@weddingwaitress.com.au से संपर्क करें।",
   "कोई भी बदलाव, निलंबन या सेवा बंद करना धारा 12 और आपके उन कानूनी अधिकारों के अधीन है जिन्हें बाहर नहीं किया जा सकता।",
-  "यह धारा, धारा 12 के अधीन है और आपको हमारी लापरवाही, धोखाधड़ी, जानबूझकर किए गए कदाचार या इन शर्तों अथवा लागू कानून के उल्लंघन से हुई हानि को वहन करने के लिए बाध्य नहीं करती।"
+  "यह धारा, धारा 12 के अधीन है और आपको हमारी लापरवाही, धोखाधड़ी, जानबूझकर किए गए कदाचार या इन शर्तों अथवा लागू कानून के उल्लंघन से हुई हानि को वहन करने के लिए बाध्य नहीं करती।",
+  "10 साझा क्रेडिट A$11 में या 100 क्रेडिट A$53.90 में जोड़ें।",
+  "कीमतें AUD में हैं। छूट GST से पहले लागू होती है।"
 ],
 "tr":[
   "6.3 Verilerinizin kopyalarını saklama",
@@ -110,7 +122,9 @@ export const publicLegalTermsRows: Record<string,string[]> = {en:publicLegalTerm
   "Bu durum, Avustralya Tüketici Yasası veya diğer geçerli kanunlar uyarınca sahip olduğunuz iade, iptal, tazminat veya başka hukuki başvuru haklarını etkilemez.",
   "Ödeme hataları veya hizmet kusurlarıyla ilgili yardım için support@weddingwaitress.com.au adresine başvurun.",
   "Her türlü değişiklik, askıya alma veya sona erdirme, Bölüm 12’ye ve hariç tutulamayacak yasal haklarınıza tabidir.",
-  "Bu bölüm, Bölüm 12’ye tabidir ve kendi ihmalimiz, dolandırıcılığımız, kasıtlı hukuka aykırı davranışımız veya bu Koşulları ya da geçerli hukuku ihlalimizden kaynaklanan kayıpları karşılamanızı gerektirmez."
+  "Bu bölüm, Bölüm 12’ye tabidir ve kendi ihmalimiz, dolandırıcılığımız, kasıtlı hukuka aykırı davranışımız veya bu Koşulları ya da geçerli hukuku ihlalimizden kaynaklanan kayıpları karşılamanızı gerektirmez.",
+  "A$11 karşılığında 10 veya A$53.90 karşılığında 100 ortak kredi yükleyin.",
+  "Fiyatlar AUD cinsindedir. İndirimler GST hesaplanmadan önce uygulanır."
 ],
 "de":[
   "6.3 Kopien Ihrer Daten aufbewahren",
@@ -126,7 +140,9 @@ export const publicLegalTermsRows: Record<string,string[]> = {en:publicLegalTerm
   "Dies berührt keine Ansprüche auf Erstattung, Kündigung, Entschädigung oder andere Rechtsbehelfe, die Ihnen nach dem Australian Consumer Law oder anderem anwendbarem Recht zustehen.",
   "Bei Zahlungsfehlern oder Dienstleistungsmängeln wenden Sie sich an support@weddingwaitress.com.au.",
   "Jede Änderung, Aussetzung oder Einstellung unterliegt Abschnitt 12 und Ihren gesetzlich nicht ausschließbaren Rechten.",
-  "Dieser Abschnitt unterliegt Abschnitt 12 und verpflichtet Sie nicht, Verluste zu tragen, die durch unsere eigene Fahrlässigkeit, unseren Betrug, vorsätzliches Fehlverhalten oder unseren Verstoß gegen diese Bedingungen oder anwendbares Recht entstehen."
+  "Dieser Abschnitt unterliegt Abschnitt 12 und verpflichtet Sie nicht, Verluste zu tragen, die durch unsere eigene Fahrlässigkeit, unseren Betrug, vorsätzliches Fehlverhalten oder unseren Verstoß gegen diese Bedingungen oder anwendbares Recht entstehen.",
+  "Laden Sie 10 gemeinsame Guthabeneinheiten für A$11 oder 100 für A$53.90 auf.",
+  "Die Preise sind in AUD angegeben. Rabatte gelten vor der GST."
 ],
 "es":[
   "6.3 Conservación de copias de tus datos",
@@ -142,7 +158,9 @@ export const publicLegalTermsRows: Record<string,string[]> = {en:publicLegalTerm
   "Esto no afecta a ningún reembolso, cancelación, indemnización u otro recurso al que tengas derecho conforme a la Ley Australiana del Consumidor u otra legislación aplicable.",
   "Para obtener ayuda con errores de pago o fallos del servicio, contacta con support@weddingwaitress.com.au.",
   "Cualquier modificación, suspensión o interrupción definitiva está sujeta a la Sección 12 y a tus derechos legales que no puedan excluirse.",
-  "Esta sección está sujeta a la Sección 12 y no te obliga a asumir pérdidas causadas por nuestra propia negligencia, fraude, conducta dolosa o incumplimiento de estas Condiciones o de la legislación aplicable."
+  "Esta sección está sujeta a la Sección 12 y no te obliga a asumir pérdidas causadas por nuestra propia negligencia, fraude, conducta dolosa o incumplimiento de estas Condiciones o de la legislación aplicable.",
+  "Recarga 10 créditos compartidos por A$11 o 100 por A$53.90.",
+  "Los precios están en AUD. Los descuentos se aplican antes del GST."
 ],
 "fr":[
   "6.3 Conserver des copies de vos données",
@@ -158,7 +176,9 @@ export const publicLegalTermsRows: Record<string,string[]> = {en:publicLegalTerm
   "Cela n’affecte aucun droit à remboursement, résiliation, indemnisation ou autre recours prévu par l’Australian Consumer Law ou toute autre loi applicable.",
   "Pour toute aide concernant une erreur de paiement ou une défaillance du service, contactez support@weddingwaitress.com.au.",
   "Toute modification, suspension ou cessation est soumise à la Section 12 et à vos droits légaux ne pouvant être exclus.",
-  "Cette section est soumise à la Section 12 et ne vous oblige pas à prendre en charge des pertes causées par notre propre négligence, fraude, faute intentionnelle ou violation de ces Conditions ou du droit applicable."
+  "Cette section est soumise à la Section 12 et ne vous oblige pas à prendre en charge des pertes causées par notre propre négligence, fraude, faute intentionnelle ou violation de ces Conditions ou du droit applicable.",
+  "Ajoutez 10 crédits partagés pour A$11 ou 100 pour A$53.90.",
+  "Les prix sont en AUD. Les remises s’appliquent avant la GST."
 ],
 "nl":[
   "6.3 Kopieën van uw gegevens bewaren",
@@ -174,7 +194,9 @@ export const publicLegalTermsRows: Record<string,string[]> = {en:publicLegalTerm
   "Dit doet geen afbreuk aan uw recht op terugbetaling, beëindiging, vergoeding of een ander rechtsmiddel op grond van de Australian Consumer Law of andere toepasselijke wetgeving.",
   "Neem voor hulp bij betalingsfouten of tekortkomingen in de dienst contact op met support@weddingwaitress.com.au.",
   "Elke wijziging, opschorting of stopzetting is onderworpen aan Artikel 12 en uw wettelijke rechten die niet mogen worden uitgesloten.",
-  "Dit artikel is onderworpen aan Artikel 12 en verplicht u niet tot vergoeding van verlies veroorzaakt door onze eigen nalatigheid, fraude, opzettelijk wangedrag of schending van deze Voorwaarden of toepasselijke wetgeving."
+  "Dit artikel is onderworpen aan Artikel 12 en verplicht u niet tot vergoeding van verlies veroorzaakt door onze eigen nalatigheid, fraude, opzettelijk wangedrag of schending van deze Voorwaarden of toepasselijke wetgeving.",
+  "Koop 10 gedeelde credits voor A$11 of 100 voor A$53.90.",
+  "De prijzen zijn in AUD. Kortingen worden vóór GST toegepast."
 ],
 "ja":[
   "6.3 データのコピーの保管",
@@ -190,7 +212,9 @@ export const publicLegalTermsRows: Record<string,string[]> = {en:publicLegalTerm
   "これは、オーストラリア消費者法その他の適用法に基づく、返金、解約、補償その他の救済を受ける権利に影響を与えません。",
   "支払いの誤りやサービスの不具合についてのご相談は、support@weddingwaitress.com.au までご連絡ください。",
   "変更、停止または提供終了には、第12条および法律上排除できないお客様の権利が適用されます。",
-  "本条は第12条に従うものであり、当社自身の過失、詐欺、故意の不正行為、または本規約もしくは適用法への違反によって生じた損失をお客様に負担させるものではありません。"
+  "本条は第12条に従うものであり、当社自身の過失、詐欺、故意の不正行為、または本規約もしくは適用法への違反によって生じた損失をお客様に負担させるものではありません。",
+  "共通クレジット10件分をA$11、100件分をA$53.90で追加できます。",
+  "価格はAUD建てです。割引はGST計算前に適用されます。"
 ],
 "el":[
   "6.3 Διατήρηση αντιγράφων των δεδομένων σας",
@@ -206,6 +230,8 @@ export const publicLegalTermsRows: Record<string,string[]> = {en:publicLegalTerm
   "Αυτό δεν επηρεάζει κανένα δικαίωμά σας σε επιστροφή χρημάτων, ακύρωση, αποζημίωση ή άλλο μέσο έννομης προστασίας βάσει της αυστραλιανής νομοθεσίας για τους καταναλωτές ή άλλης εφαρμοστέας νομοθεσίας.",
   "Για βοήθεια σχετικά με σφάλματα πληρωμών ή αστοχίες υπηρεσίας, επικοινωνήστε στο support@weddingwaitress.com.au.",
   "Κάθε αλλαγή, αναστολή ή διακοπή υπόκειται στην Ενότητα 12 και στα νόμιμα δικαιώματά σας που δεν μπορούν να αποκλειστούν.",
-  "Η παρούσα ενότητα υπόκειται στην Ενότητα 12 και δεν σας υποχρεώνει να καλύψετε απώλεια που προκαλείται από δική μας αμέλεια, απάτη, εκ προθέσεως παράνομη συμπεριφορά ή παραβίαση των παρόντων Όρων ή της εφαρμοστέας νομοθεσίας."
+  "Η παρούσα ενότητα υπόκειται στην Ενότητα 12 και δεν σας υποχρεώνει να καλύψετε απώλεια που προκαλείται από δική μας αμέλεια, απάτη, εκ προθέσεως παράνομη συμπεριφορά ή παραβίαση των παρόντων Όρων ή της εφαρμοστέας νομοθεσίας.",
+  "Προσθέστε 10 κοινές πιστώσεις με A$11 ή 100 με A$53.90.",
+  "Οι τιμές είναι σε AUD. Οι εκπτώσεις εφαρμόζονται πριν από το GST."
 ]
 };
